@@ -1,0 +1,426 @@
+import { USER_ROLES } from '../utils/constants';
+
+/**
+ * Initial seed dataset for CampusCrew MVP.
+ * Mirrors the planned MongoDB/Mongoose collections (Users, Tasks, Proposals, Orders, Reviews).
+ */
+
+export const INITIAL_USERS = [
+  {
+    id: 'user_client_1',
+    fullName: 'Rohan Chatterjee',
+    email: 'rohan.client@campuscrew.dev',
+    password: 'Password@123',
+    role: USER_ROLES.CLIENT,
+    college: 'Techno India University',
+    program: 'B.Tech Information Technology',
+    academicYear: '3rd Year',
+    avatar: '',
+    bio: 'Finalizing minor project demos and technical club event assets.',
+    createdAt: '2026-11-18T10:00:00Z',
+  },
+  {
+    id: 'user_client_2',
+    fullName: 'Sneha Mukherjee',
+    email: 'sneha.client@campuscrew.dev',
+    password: 'Password@123',
+    role: USER_ROLES.CLIENT,
+    college: 'Jadavpur University',
+    program: 'BBA Honours',
+    academicYear: '2nd Year',
+    avatar: '',
+    bio: 'Student entrepreneur looking for design, deck, and web help.',
+    createdAt: '2026-11-20T12:30:00Z',
+  },
+  {
+    id: 'user_freelancer_1',
+    fullName: 'Ananya Roy',
+    email: 'ananya.dev@campuscrew.dev',
+    password: 'Password@123',
+    role: USER_ROLES.FREELANCER,
+    college: 'Techno India University',
+    program: 'B.Tech Computer Science and Engineering',
+    academicYear: '3rd Year',
+    skills: ['React', 'Tailwind CSS', 'Node.js', 'MongoDB'],
+    bio: 'Full-stack student developer building clean web apps, dashboards, and React portfolios for peers and campus startups.',
+    avatar: '',
+    ratingAvg: 4.9,
+    ratingCount: 14,
+    completedProjects: 16,
+    portfolio: [
+      {
+        title: 'Placement Prep Tracker SPA',
+        category: 'Programming & Development',
+        description: 'Built a React + Tailwind tracker for DSA problems and mock interviews.',
+      },
+      {
+        title: 'TechFest Registration Portal',
+        category: 'Programming & Development',
+        description: 'Responsive event landing page and schedule explorer for 600+ attendees.',
+      },
+    ],
+    createdAt: '2026-10-12T09:15:00Z',
+  },
+  {
+    id: 'user_freelancer_2',
+    fullName: 'Arjun Nair',
+    email: 'arjun.design@campuscrew.dev',
+    password: 'Password@123',
+    role: USER_ROLES.FREELANCER,
+    college: 'NIT Durgapur',
+    program: 'B.Tech Electronics & Communication',
+    academicYear: '4th Year',
+    skills: ['Pitch Decks', 'PowerPoint', 'Figma', 'Canva'],
+    bio: 'Specializing in hackathon pitch decks, academic seminar slides, and crisp UI mockups.',
+    avatar: '',
+    ratingAvg: 4.8,
+    ratingCount: 11,
+    completedProjects: 12,
+    portfolio: [
+      {
+        title: 'Smart India Hackathon Pitch Deck',
+        category: 'Presentations & PPT',
+        description: '18-slide investor-grade deck that helped a team reach the national finals.',
+      },
+    ],
+    createdAt: '2026-10-25T14:20:00Z',
+  },
+  {
+    id: 'user_freelancer_3',
+    fullName: 'Priya Sen',
+    email: 'priya.media@campuscrew.dev',
+    password: 'Password@123',
+    role: USER_ROLES.FREELANCER,
+    college: 'St. Xavier’s College',
+    program: 'B.Sc Mass Communication & Videography',
+    academicYear: '3rd Year',
+    skills: ['Premiere Pro', 'After Effects', 'Reels Editing', 'Motion Graphics'],
+    bio: 'Video editor creating high-retention campus event aftermovies, hackathon promos, and club reels.',
+    avatar: '',
+    ratingAvg: 4.9,
+    ratingCount: 9,
+    completedProjects: 10,
+    portfolio: [
+      {
+        title: 'Annual Cultural Fest Aftermovie',
+        category: 'Video Editing',
+        description: '90-second beat-synced highlight film with clean kinetic typography.',
+      },
+    ],
+    createdAt: '2026-11-01T11:00:00Z',
+  },
+  {
+    id: 'user_freelancer_4',
+    fullName: 'Kabir Sharma',
+    email: 'kabir.docs@campuscrew.dev',
+    password: 'Password@123',
+    role: USER_ROLES.FREELANCER,
+    college: 'VIT Vellore',
+    program: 'M.Tech Data Science',
+    academicYear: 'Masters / PG',
+    skills: ['LaTeX', 'IEEE Formatting', 'Python', 'Research Synthesis'],
+    bio: 'Helping students structure IEEE project documentation, literature reviews, and clean Jupyter lab reports.',
+    avatar: '',
+    ratingAvg: 4.7,
+    ratingCount: 8,
+    completedProjects: 9,
+    portfolio: [
+      {
+        title: 'IEEE Conference Paper Formatting',
+        category: 'Research & Writing',
+        description: 'Converted rough draft + plots into camera-ready two-column LaTeX manuscript.',
+      },
+    ],
+    createdAt: '2026-11-05T16:40:00Z',
+  },
+];
+
+export const INITIAL_TASKS = [
+  {
+    id: 'task_101',
+    clientId: 'user_client_1',
+    clientName: 'Rohan Chatterjee',
+    clientCollege: 'Techno India University',
+    title: 'Responsive React Portfolio Website for Placement Season',
+    description:
+      'Need a fast, mobile-first developer portfolio built with React and Tailwind CSS featuring 4 project case studies, downloadable resume button, and clean dark/navy aesthetic.',
+    category: 'Programming & Development',
+    requiredSkills: ['React', 'Tailwind CSS', 'Responsive Design'],
+    budget: 1800,
+    deadline: '2026-12-18',
+    attachments: [{ fileName: 'portfolio-wireframe-notes.pdf', fileSize: '420 KB' }],
+    status: 'Open',
+    proposalCount: 4,
+    createdAt: '2026-12-06T09:30:00Z',
+  },
+  {
+    id: 'task_102',
+    clientId: 'user_client_2',
+    clientName: 'Sneha Mukherjee',
+    clientCollege: 'Jadavpur University',
+    title: '15-Slide Hackathon Pitch Deck with Clean Data Charts',
+    description:
+      'Looking for a designer to turn our rough Notion outline into a sharp 15-slide PowerPoint/Figma pitch deck for an upcoming inter-college entrepreneurship summit.',
+    category: 'Presentations & PPT',
+    requiredSkills: ['PowerPoint', 'Figma', 'Data Visualization'],
+    budget: 900,
+    deadline: '2026-12-13',
+    attachments: [{ fileName: 'pitch-outline-v2.docx', fileSize: '185 KB' }],
+    status: 'Open',
+    proposalCount: 6,
+    createdAt: '2026-12-07T11:15:00Z',
+  },
+  {
+    id: 'task_103',
+    clientId: 'user_client_1',
+    clientName: 'Rohan Chatterjee',
+    clientCollege: 'Techno India University',
+    title: 'Handwritten DBMS Practical Lab Copy & Assignment Sheets',
+    description:
+      'Need neat handwritten practical lab copy completion for 6 DBMS experiments on A4 ruled practical sheets, including cleanly drawn ER diagrams, schema tables, and index page.',
+    category: 'Assignments & Documentation',
+    requiredSkills: ['Handwritten Assignments', 'Lab Copies', 'ER Diagrams'],
+    budget: 650,
+    deadline: '2026-12-14',
+    attachments: [{ fileName: 'dbms-lab-experiments-list.pdf', fileSize: '310 KB' }],
+    status: 'Open',
+    proposalCount: 3,
+    createdAt: '2026-12-07T14:45:00Z',
+  },
+  {
+    id: 'task_104',
+    clientId: 'user_client_2',
+    clientName: 'Sneha Mukherjee',
+    clientCollege: 'Jadavpur University',
+    title: 'Hand-Drawn Engineering Graphics Sheets (Orthographic & Isometric)',
+    description:
+      'Looking for a student skilled in physical engineering drawing to complete 4 A2 drawing sheets by hand (orthographic projections and isometric views) with accurate pencil linework, dimensioning, and title blocks.',
+    category: 'Graphic Design',
+    requiredSkills: ['Engineering Graphics', 'Hand Drawing', 'Physical Sketching'],
+    budget: 950,
+    deadline: '2026-12-15',
+    attachments: [{ fileName: 'eg-problem-statements.pdf', fileSize: '520 KB' }],
+    status: 'Open',
+    proposalCount: 4,
+    createdAt: '2026-12-08T00:10:00Z',
+  },
+  {
+    id: 'task_105',
+    clientId: 'user_client_2',
+    clientName: 'Sneha Mukherjee',
+    clientCollege: 'Jadavpur University',
+    title: '60-Second Promo Reel for Coding Club Orientation',
+    description:
+      'We have raw clips from last year’s workshop and speaker intros. Need an energetic 60s vertical reel with clean captions, transitions, and royalty-free background audio.',
+    category: 'Video Editing',
+    requiredSkills: ['Premiere Pro', 'Reels Editing', 'Subtitles'],
+    budget: 1200,
+    deadline: '2026-12-16',
+    attachments: [{ fileName: 'club-brand-kit.zip', fileSize: '3.2 MB' }],
+    status: 'Open',
+    proposalCount: 5,
+    createdAt: '2026-12-07T18:20:00Z',
+  },
+  {
+    id: 'task_106',
+    clientId: 'user_client_2',
+    clientName: 'Sneha Mukherjee',
+    clientCollege: 'Jadavpur University',
+    title: 'Literature Review Summary on Sustainable Campus Logistics',
+    description:
+      'Need structured synthesis and proper APA citations for 12 provided research papers into a concise 2,000-word academic briefing.',
+    category: 'Research & Writing',
+    requiredSkills: ['Academic Writing', 'APA Citations', 'Research Synthesis'],
+    budget: 1100,
+    deadline: '2026-12-20',
+    attachments: [{ fileName: 'reading-list.pdf', fileSize: '640 KB' }],
+    status: 'Open',
+    proposalCount: 2,
+    createdAt: '2026-12-07T21:05:00Z',
+  },
+];
+
+export const CATEGORY_DETAILS = [
+  {
+    name: 'Programming & Development',
+    description: 'React sites, Python scripts, API integrations, bug fixes & mini-projects.',
+    taskCountLabel: '42 demo tasks',
+  },
+  {
+    name: 'Presentations & PPT',
+    description: 'Hackathon pitch decks, seminar slides, thesis defenses & data charts.',
+    taskCountLabel: '31 demo tasks',
+  },
+  {
+    name: 'Assignments & Documentation',
+    description:
+      'Handwritten assignments, practical lab copies, SRS docs, ER diagrams & technical guides.',
+    taskCountLabel: '38 demo tasks',
+  },
+  {
+    name: 'Graphic Design',
+    description:
+      'Engineering graphics sheets, hand-drawn physical sketches, club posters & UI mockups.',
+    taskCountLabel: '27 demo tasks',
+  },
+  {
+    name: 'Video Editing',
+    description: 'Campus aftermovies, Instagram reels, tutorials & motion typography.',
+    taskCountLabel: '19 demo tasks',
+  },
+  {
+    name: 'Research & Writing',
+    description: 'Literature syntheses, IEEE formatting, case studies & technical blogs.',
+    taskCountLabel: '24 demo tasks',
+  },
+];
+
+export const DEMO_PLATFORM_STATS = [
+  { label: 'Students Registered (Demo)', value: '1,400+' },
+  { label: 'Tasks Posted (Demo)', value: '380+' },
+  { label: 'Projects Completed (Demo)', value: '295+' },
+  { label: 'Skill Categories', value: '6' },
+];
+
+export const INITIAL_PROPOSALS = [
+  {
+    id: 'prop_201',
+    taskId: 'task_101',
+    freelancerId: 'user_freelancer_1',
+    freelancerName: 'Ananya Roy',
+    freelancerCollege: 'Techno India University',
+    freelancerRating: 4.9,
+    proposedPrice: 1700,
+    deliveryDays: 5,
+    coverMessage:
+      'I have built 4 React + Tailwind placement portfolios this semester. Happy to share live demos and deploy it on Vercel for you.',
+    status: 'Pending',
+    createdAt: '2026-12-06T12:15:00Z',
+  },
+  {
+    id: 'prop_202',
+    taskId: 'task_103',
+    freelancerId: 'user_freelancer_4',
+    freelancerName: 'Kabir Sharma',
+    freelancerCollege: 'VIT Vellore',
+    freelancerRating: 4.7,
+    proposedPrice: 600,
+    deliveryDays: 3,
+    coverMessage:
+      'I can write all 6 DBMS experiments neatly on ruled practical sheets with clean pencil ER diagrams and normalized tables.',
+    status: 'Pending',
+    createdAt: '2026-12-07T16:10:00Z',
+  },
+  {
+    id: 'prop_203',
+    taskId: 'task_102',
+    freelancerId: 'user_freelancer_2',
+    freelancerName: 'Arjun Nair',
+    freelancerCollege: 'NIT Durgapur',
+    freelancerRating: 4.8,
+    proposedPrice: 850,
+    deliveryDays: 2,
+    coverMessage:
+      'Built 10+ hackathon pitch decks including Smart India Hackathon finalist slides. Will include custom charts and speaker notes.',
+    status: 'Pending',
+    createdAt: '2026-12-07T13:30:00Z',
+  },
+  {
+    id: 'prop_204',
+    taskId: 'task_104',
+    freelancerId: 'user_freelancer_2',
+    freelancerName: 'Arjun Nair',
+    freelancerCollege: 'NIT Durgapur',
+    freelancerRating: 4.8,
+    proposedPrice: 900,
+    deliveryDays: 4,
+    coverMessage:
+      'Experienced with A2 orthographic and isometric engineering drawing sheets using H/2H pencil line weights and clean title blocks.',
+    status: 'Pending',
+    createdAt: '2026-12-08T00:35:00Z',
+  },
+];
+
+export const INITIAL_ORDERS = [
+  {
+    id: 'ord_301',
+    taskId: 'task_100_completed',
+    taskTitle: 'C++ Data Structures Lab Record & Flowcharts',
+    category: 'Assignments & Documentation',
+    clientId: 'user_client_1',
+    clientName: 'Rohan Chatterjee',
+    freelancerId: 'user_freelancer_1',
+    freelancerName: 'Ananya Roy',
+    agreedPrice: 750,
+    deliveryDays: 3,
+    status: 'Completed',
+    submission: {
+      message: 'All 8 DSA lab experiments written neatly with dry-run tables and complexity notes.',
+      files: [{ fileName: 'dsa-lab-copy-scans.pdf', fileSize: '2.1 MB' }],
+      submittedAt: '2026-12-03T17:00:00Z',
+    },
+    isReviewed: true,
+    completedAt: '2026-12-04T10:30:00Z',
+    createdAt: '2026-11-30T09:00:00Z',
+  },
+];
+
+export const INITIAL_REVIEWS = [
+  {
+    id: 'rev_401',
+    orderId: 'ord_301',
+    taskId: 'task_100_completed',
+    taskTitle: 'C++ Data Structures Lab Record & Flowcharts',
+    clientId: 'user_client_1',
+    clientName: 'Rohan Chatterjee',
+    clientCollege: 'Techno India University',
+    freelancerId: 'user_freelancer_1',
+    rating: 5,
+    comment:
+      'Super neat handwriting, clear flowcharts, and delivered a full day ahead of my lab submission deadline!',
+    createdAt: '2026-12-04T11:00:00Z',
+  },
+];
+
+export const INITIAL_CONVERSATIONS = [
+  {
+    id: 'conv_501',
+    orderId: 'ord_301',
+    taskId: 'task_100_completed',
+    taskTitle: 'C++ Data Structures Lab Record & Flowcharts',
+    participants: ['user_client_1', 'user_freelancer_1'],
+    clientId: 'user_client_1',
+    clientName: 'Rohan Chatterjee',
+    freelancerId: 'user_freelancer_1',
+    freelancerName: 'Ananya Roy',
+    lastMessage: 'Thank you Rohan! Glad the DSA lab copy helped.',
+    updatedAt: '2026-12-04T11:10:00Z',
+  },
+];
+
+export const INITIAL_MESSAGES = [
+  {
+    id: 'msg_601',
+    conversationId: 'conv_501',
+    senderId: 'user_client_1',
+    senderName: 'Rohan Chatterjee',
+    text: 'Hi Ananya, please include clean dry-run tables for QuickSort and MergeSort experiments.',
+    createdAt: '2026-11-30T10:15:00Z',
+  },
+  {
+    id: 'msg_602',
+    conversationId: 'conv_501',
+    senderId: 'user_freelancer_1',
+    senderName: 'Ananya Roy',
+    text: 'Sure! I have completed the first 5 experiments and will upload the full scanned PDF tomorrow.',
+    createdAt: '2026-12-01T18:40:00Z',
+  },
+  {
+    id: 'msg_603',
+    conversationId: 'conv_501',
+    senderId: 'user_freelancer_1',
+    senderName: 'Ananya Roy',
+    text: 'Thank you Rohan! Glad the DSA lab copy helped.',
+    createdAt: '2026-12-04T11:10:00Z',
+  },
+];

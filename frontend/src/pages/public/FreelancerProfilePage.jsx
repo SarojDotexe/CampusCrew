@@ -1,0 +1,205 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Award,
+  Briefcase,
+  CheckCircle2,
+  GraduationCap,
+  Star,
+} from 'lucide-react';
+import { PublicLayout } from '../../components/layout';
+import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
+import { ReviewCard } from '../../components/marketplace';
+import { freelancerService } from '../../services/freelancerService';
+
+export default function FreelancerProfilePage() {
+  const { id } = useParams();
+  const [profile, setProfile] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfile() {
+      setIsLoading(true);
+      setError('');
+      try {
+        const data = await freelancerService.getFreelancerProfile(id);
+        if (active) {
+          setProfile(data.freelancer);
+          setReviews(data.reviews);
+        }
+      } catch (err) {
+        if (active) setError(err.message || 'Freelancer not found.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  return (
+    <PublicLayout>
+      <div className="container-app py-6 sm:py-10 space-y-6">
+        <div>
+          <Link
+            to="/explore"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-navy-600 hover:text-brand-600"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Marketplace</span>
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <Loader label="Loading student freelancer profile..." />
+        ) : error || !profile ? (
+          <EmptyState
+            title="Freelancer profile not found"
+            description={error || 'This student profile could not be found.'}
+            action={
+              <Link to="/">
+                <Button variant="primary">Return Home</Button>
+              </Link>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Left Identity Column */}
+            <aside className="space-y-6 lg:col-span-4">
+              <section className="card-surface p-6 space-y-5">
+                <div className="flex flex-col items-center text-center space-y-3">
+                  <Avatar src={profile.avatar} name={profile.fullName} size="xl" />
+                  <div className="space-y-1">
+                    <h1 className="text-xl font-bold text-navy-900">{profile.fullName}</h1>
+                    <p className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy-700">
+                      <GraduationCap className="h-4 w-4 shrink-0 text-brand-600" />
+                      <span>{profile.college || 'University Student'}</span>
+                    </p>
+                    <p className="text-xs text-navy-500">
+                      {profile.program}
+                      {profile.academicYear ? ` • ${profile.academicYear}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Rating & Completed KPI Strip */}
+                <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 p-4 text-center">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                      Avg Rating
+                    </p>
+                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
+                      <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                      {profile.ratingAvg ? Number(profile.ratingAvg).toFixed(1) : 'New'}
+                    </p>
+                    <p className="text-[11px] text-navy-500">
+                      ({profile.ratingCount || reviews.length} reviews)
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                      Completed
+                    </p>
+                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      {profile.completedProjects || 0}
+                    </p>
+                    <p className="text-[11px] text-navy-500">projects</p>
+                  </div>
+                </div>
+
+                {/* Skills */}
+                <div className="space-y-2.5 border-t border-navy-100 pt-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-navy-500">
+                    Verified Skills
+                  </h2>
+                  {profile.skills?.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {profile.skills.map((skill) => (
+                        <Badge key={skill} variant="primary" size="sm">
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-navy-500">No skills listed yet.</p>
+                  )}
+                </div>
+              </section>
+            </aside>
+
+            {/* Right About, Work Samples & Reviews Column */}
+            <div className="space-y-6 lg:col-span-8">
+              {/* About */}
+              <section className="card-surface p-6 space-y-3">
+                <h2 className="text-base font-semibold text-navy-900">About</h2>
+                <p className="text-sm sm:text-base text-navy-700 leading-relaxed">
+                  {profile.bio || 'Student freelancer ready to collaborate on campus projects.'}
+                </p>
+              </section>
+
+              {/* Previous Work Samples */}
+              <section className="card-surface p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold text-navy-900">Previous Work Samples</h2>
+                  <Briefcase className="h-4 w-4 text-navy-400" />
+                </div>
+
+                {!profile.portfolio || profile.portfolio.length === 0 ? (
+                  <p className="text-sm text-navy-500">No work samples uploaded yet.</p>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {profile.portfolio.map((sample, idx) => (
+                      <div
+                        key={`${sample.title}_${idx}`}
+                        className="rounded-xl border border-navy-200/80 bg-navy-50/50 p-4 space-y-2"
+                      >
+                        <Badge variant="default" size="sm">
+                          {sample.category}
+                        </Badge>
+                        <h3 className="text-sm font-semibold text-navy-900">{sample.title}</h3>
+                        <p className="text-xs text-navy-600 leading-relaxed">
+                          {sample.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Reviews */}
+              <section className="card-surface p-6 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold text-navy-900">
+                    Client Reviews ({reviews.length})
+                  </h2>
+                  <Award className="h-4 w-4 text-amber-500" />
+                </div>
+
+                {reviews.length === 0 ? (
+                  <EmptyState
+                    title="No client reviews yet"
+                    description="Reviews appear here automatically after this student completes an order."
+                    className="border-0 bg-navy-50/60 py-8 shadow-none"
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {reviews.map((review) => (
+                      <ReviewCard key={review.id} review={review} />
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </div>
+        )}
+      </div>
+    </PublicLayout>
+  );
+}

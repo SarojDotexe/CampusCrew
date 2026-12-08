@@ -1,0 +1,125 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Calendar, FileText, GraduationCap, MessageSquare } from 'lucide-react';
+import { Avatar, Badge, Button } from '../common';
+import { formatCurrency, formatDate, formatDeadlineCountdown } from '../../utils/formatters';
+
+/**
+ * Reusable TaskCard for Landing Page and Explore Tasks marketplace.
+ */
+export default function TaskCard({ task }) {
+  const {
+    id,
+    title,
+    description,
+    category,
+    requiredSkills = [],
+    budget,
+    deadline,
+    clientName,
+    clientCollege,
+    proposalCount = 0,
+    createdAt,
+    status = 'Open',
+  } = task;
+
+  return (
+    <article className="card-interactive flex flex-col justify-between p-5">
+      <div className="space-y-3">
+        {/* Top Meta */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant="primary" size="sm">
+            {category}
+          </Badge>
+          <span className="text-xs font-medium text-navy-500">
+            Posted {formatDate(createdAt)}
+          </span>
+        </div>
+
+        {/* Title & Preview */}
+        <div>
+          <Link
+            to={`/tasks/${id}`}
+            className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
+          >
+            <h3 className="text-base sm:text-lg font-semibold text-navy-900 group-hover:text-brand-700 transition-colors line-clamp-2">
+              {title}
+            </h3>
+          </Link>
+          <p className="mt-1.5 text-sm text-navy-600 line-clamp-2 leading-relaxed">
+            {description}
+          </p>
+        </div>
+
+        {/* Skills */}
+        {requiredSkills.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {requiredSkills.slice(0, 3).map((skill) => (
+              <Badge key={skill} variant="default" size="sm">
+                {skill}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Budget, Deadline & Client Footer */}
+      <div className="mt-5 space-y-3.5 border-t border-navy-100 pt-4">
+        <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50/80 p-3">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+              Budget
+            </p>
+            <p className="mt-0.5 text-base font-bold text-navy-900">
+              {formatCurrency(budget)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+              Deadline
+            </p>
+            <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-navy-800">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+              <span className="truncate">{formatDeadlineCountdown(deadline)}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Avatar name={clientName} size="sm" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-navy-900">{clientName}</p>
+              {clientCollege && (
+                <p className="flex items-center gap-1 truncate text-[11px] text-navy-500">
+                  <GraduationCap className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{clientCollege}</span>
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-navy-500">
+              <MessageSquare className="h-3.5 w-3.5" />
+              {proposalCount} {proposalCount === 1 ? 'proposal' : 'proposals'}
+            </span>
+
+            <Link to={`/tasks/${id}`}>
+              <Button variant="primary" size="sm">
+                View Details
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {status !== 'Open' && (
+          <div className="flex items-center gap-1.5 text-xs text-navy-500">
+            <FileText className="h-3.5 w-3.5" />
+            <span>Status: {status}</span>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

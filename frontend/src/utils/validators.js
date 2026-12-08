@@ -1,0 +1,132 @@
+import { USER_ROLES } from '../utils/constants';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateEmail(email = '') {
+  if (!email.trim()) return 'Email address is required.';
+  if (!EMAIL_REGEX.test(email.trim())) return 'Please enter a valid email address.';
+  return '';
+}
+
+export function validateLoginForm({ email, password }) {
+  const errors = {};
+  const emailError = validateEmail(email);
+  if (emailError) errors.email = emailError;
+
+  if (!password) {
+    errors.password = 'Password is required.';
+  } else if (password.length < 6) {
+    errors.password = 'Password must be at least 6 characters.';
+  }
+  return errors;
+}
+
+export function validateRegistrationForm(values) {
+  const errors = {};
+
+  if (!values.fullName?.trim() || values.fullName.trim().length < 2) {
+    errors.fullName = 'Full name must be at least 2 characters.';
+  }
+
+  const emailError = validateEmail(values.email);
+  if (emailError) errors.email = emailError;
+
+  if (!values.password) {
+    errors.password = 'Password is required.';
+  } else if (values.password.length < 6) {
+    errors.password = 'Password must be at least 6 characters.';
+  }
+
+  if (!values.confirmPassword) {
+    errors.confirmPassword = 'Please confirm your password.';
+  } else if (values.password !== values.confirmPassword) {
+    errors.confirmPassword = 'Passwords do not match.';
+  }
+
+  if (values.role === USER_ROLES.FREELANCER) {
+    if (!values.college?.trim()) {
+      errors.college = 'College name is required for freelancers.';
+    }
+    if (!values.program?.trim()) {
+      errors.program = 'Program enrolled is required for freelancers.';
+    }
+    if (!values.academicYear?.trim()) {
+      errors.academicYear = 'Current academic year is required.';
+    }
+    const parsedSkills = parseSkillsInput(values.skillsInput);
+    if (parsedSkills.length === 0) {
+      errors.skillsInput = 'Add at least one skill (comma-separated).';
+    }
+    if (!values.bio?.trim() || values.bio.trim().length < 20) {
+      errors.bio = 'Write a short bio of at least 20 characters.';
+    }
+  }
+
+  return errors;
+}
+
+export function parseSkillsInput(skillsInput = '') {
+  return skillsInput
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .filter((skill, idx, arr) => arr.findIndex((x) => x.toLowerCase() === skill.toLowerCase()) === idx);
+}
+
+export function validateTaskForm(values) {
+  const errors = {};
+
+  if (!values.title?.trim() || values.title.trim().length < 6) {
+    errors.title = 'Task title must be at least 6 characters.';
+  }
+
+  if (!values.description?.trim() || values.description.trim().length < 20) {
+    errors.description = 'Provide a clear description of at least 20 characters.';
+  }
+
+  if (!values.category?.trim()) {
+    errors.category = 'Please select a category.';
+  }
+
+  if (parseSkillsInput(values.skillsInput).length === 0) {
+    errors.skillsInput = 'Add at least one required skill (comma-separated).';
+  }
+
+  const budgetNum = Number(values.budget);
+  if (!values.budget || Number.isNaN(budgetNum) || budgetNum < 100) {
+    errors.budget = 'Enter a valid student budget of at least ₹100.';
+  }
+
+  if (!values.deadline) {
+    errors.deadline = 'Please select a target deadline.';
+  } else {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const picked = new Date(values.deadline);
+    if (picked < today) {
+      errors.deadline = 'Deadline cannot be in the past.';
+    }
+  }
+
+  return errors;
+}
+
+export function validateProposalForm(values) {
+  const errors = {};
+
+  const priceNum = Number(values.proposedPrice);
+  if (!values.proposedPrice || Number.isNaN(priceNum) || priceNum < 100) {
+    errors.proposedPrice = 'Enter a proposed price of at least ₹100.';
+  }
+
+  const daysNum = Number(values.deliveryDays);
+  if (!values.deliveryDays || Number.isNaN(daysNum) || daysNum < 1 || daysNum > 90) {
+    errors.deliveryDays = 'Enter delivery time between 1 and 90 days.';
+  }
+
+  if (!values.coverMessage?.trim() || values.coverMessage.trim().length < 20) {
+    errors.coverMessage = 'Write a short cover message of at least 20 characters.';
+  }
+
+  return errors;
+}
