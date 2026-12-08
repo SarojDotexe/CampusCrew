@@ -27,6 +27,7 @@ export default function FileUpload({
 
     const mapped = selected.map((file) => ({
       id: `file_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      rawFile: file,
       fileName: file.name,
       fileSize: formatBytes(file.size),
       mimeType: file.type,

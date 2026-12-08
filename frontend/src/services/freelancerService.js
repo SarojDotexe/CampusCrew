@@ -1,24 +1,16 @@
-import { USER_ROLES } from '../utils/constants';
-import { getDb, sanitizeUser } from './mockDb';
-
-const delay = (ms = 150) => new Promise((resolve) => setTimeout(resolve, ms));
+import api from './api';
 
 export const freelancerService = {
+  async getFeaturedFreelancers() {
+    const { data } = await api.get('/freelancers');
+    return data.freelancers || [];
+  },
+
   async getFreelancerProfile(freelancerId) {
-    await delay(150);
-    const db = getDb();
-    const user = db.users.find(
-      (u) => u.id === freelancerId && u.role === USER_ROLES.FREELANCER
-    );
-    if (!user) throw new Error('Freelancer profile not found.');
-
-    const reviews = db.reviews
-      .filter((r) => r.freelancerId === freelancerId)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
+    const { data } = await api.get(`/freelancers/${freelancerId}`);
     return {
-      freelancer: sanitizeUser(user),
-      reviews,
+      freelancer: data.freelancer,
+      reviews: data.reviews || [],
     };
   },
 };

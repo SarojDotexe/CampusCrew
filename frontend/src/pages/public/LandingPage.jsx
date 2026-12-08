@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -11,14 +11,14 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
-import { Avatar, Badge, Button } from '../../components/common';
+import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
 import { CategoryCard, FreelancerCard, TaskCard } from '../../components/marketplace';
 import {
   CATEGORY_DETAILS,
   DEMO_PLATFORM_STATS,
 } from '../../data/mockData';
-import { getDb } from '../../services/mockDb';
-import { TASK_STATUSES, USER_ROLES } from '../../utils/constants';
+import { freelancerService } from '../../services/freelancerService';
+import { taskService } from '../../services/taskService';
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -49,16 +49,32 @@ const HOW_IT_WORKS_STEPS = [
  * Mobile-first layout connecting students, skills, and campus opportunities.
  */
 export default function LandingPage() {
-  const { featuredFreelancers, latestTasks } = useMemo(() => {
-    const db = getDb();
-    const freelancers = db.users
-      .filter((user) => user.role === USER_ROLES.FREELANCER)
-      .slice(0, 4);
-    const openTasks = db.tasks
-      .filter((task) => task.status === TASK_STATUSES.OPEN)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 4);
-    return { featuredFreelancers: freelancers, latestTasks: openTasks };
+  const [featuredFreelancers, setFeaturedFreelancers] = useState([]);
+  const [latestTasks, setLatestTasks] = useState([]);
+  const [isLoadingFeed, setIsLoadingFeed] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPublicFeed() {
+      try {
+        const [freelancers, tasks] = await Promise.all([
+          freelancerService.getFeaturedFreelancers(),
+          taskService.getMarketplaceTasks({ limit: 4 }),
+        ]);
+        if (active) {
+          setFeaturedFreelancers(freelancers.slice(0, 4));
+          setLatestTasks(tasks.slice(0, 4));
+        }
+      } catch {
+        // Keep page clean if backend is still waking up
+      } finally {
+        if (active) setIsLoadingFeed(false);
+      }
+    }
+    loadPublicFeed();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -274,11 +290,20 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredFreelancers.map((freelancer) => (
-              <FreelancerCard key={freelancer.id} freelancer={freelancer} />
-            ))}
-          </div>
+          {isLoadingFeed ? (
+            <Loader label="Loading featured student talent..." />
+          ) : featuredFreelancers.length === 0 ? (
+            <EmptyState
+              title="Be one of the first featured freelancers"
+              description="Register a student freelancer account to showcase your skills here."
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredFreelancers.map((freelancer) => (
+                <FreelancerCard key={freelancer.id} freelancer={freelancer} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -299,11 +324,20 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {latestTasks.map((task) => (
-              <TaskCard key={task.id} task={task} />
-            ))}
-          </div>
+          {isLoadingFeed ? (
+            <Loader label="Loading latest open opportunities..." />
+          ) : latestTasks.length === 0 ? (
+            <EmptyState
+              title="No open tasks posted yet"
+              description="Post the first task or check back soon for new campus opportunities."
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {latestTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

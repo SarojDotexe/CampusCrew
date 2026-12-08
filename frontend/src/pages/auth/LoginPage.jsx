@@ -155,11 +155,11 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Quick Demo Fill */}
+            {/* Quick Test Accounts */}
             <div className="border-t border-navy-100 pt-4 space-y-2.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy-500">
                 <Sparkles className="h-3.5 w-3.5 text-brand-600" />
-                Quick Demo Accounts (MVP)
+                Seeded Test Accounts
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Button
@@ -168,7 +168,7 @@ export default function LoginPage() {
                   size="sm"
                   onClick={() => fillDemoAccount(USER_ROLES.CLIENT)}
                 >
-                  Fill Client Demo
+                  Fill Client Account
                 </Button>
                 <Button
                   type="button"
@@ -176,7 +176,7 @@ export default function LoginPage() {
                   size="sm"
                   onClick={() => fillDemoAccount(USER_ROLES.FREELANCER)}
                 >
-                  Fill Freelancer Demo
+                  Fill Freelancer Account
                 </Button>
               </div>
             </div>
@@ -194,8 +194,8 @@ export default function LoginPage() {
       <Modal
         isOpen={forgotModalOpen}
         onClose={() => setForgotModalOpen(false)}
-        title="Password Reset (Prototype Notice)"
-        description="Placeholder for future backend email recovery."
+        title="Password Reset"
+        description="Account password recovery notice."
         footer={
           <Button variant="primary" onClick={() => setForgotModalOpen(false)}>
             Understood
@@ -203,9 +203,9 @@ export default function LoginPage() {
         }
       >
         <p className="text-sm text-navy-600 leading-relaxed">
-          Self-service password reset links will be enabled once the Express.js + MongoDB backend
-          and email service are connected. For this V1 prototype, you can use the Quick Demo Account
-          buttons on the login form or register a new student account.
+          Automated email password recovery is not enabled in this release yet. You can sign in
+          with your existing CampusCrew credentials, use the seeded test account helpers for local
+          testing, or register a new student account.
         </p>
       </Modal>
     </PublicLayout>

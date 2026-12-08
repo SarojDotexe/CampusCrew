@@ -225,11 +225,15 @@ export default function TaskDetailsPage() {
                             variant="outline"
                             size="sm"
                             leftIcon={<Download className="h-4 w-4" />}
-                            onClick={() =>
-                              setAttachmentNotice(
-                                `"${file.fileName}" is a demo attachment in the V1 frontend prototype. Real file downloads via Multer storage will be active once the Express backend is connected.`
-                              )
-                            }
+                            onClick={() => {
+                              if (file.url) {
+                                window.open(file.url, '_blank', 'noopener,noreferrer');
+                              } else {
+                                setAttachmentNotice(
+                                  `"${file.fileName}" has no hosted file URL yet.`
+                                );
+                              }
+                            }}
                           >
                             Preview / Download
                           </Button>

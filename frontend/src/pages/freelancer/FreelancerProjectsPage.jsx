@@ -206,13 +206,40 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
 
                 <div className="shrink-0 rounded-xl bg-navy-50 px-4 py-2.5 text-left sm:text-right">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
-                    Agreed Price (Demo)
+                    Agreed Price
                   </p>
                   <p className="text-lg font-bold text-navy-900">
                     {formatCurrency(order.agreedPrice)}
                   </p>
                 </div>
               </div>
+
+              {(() => {
+                const agreed = Number(order.agreedPrice || 0);
+                const estFee =
+                  order.platformCommission ?? Number((agreed * 0.05).toFixed(2));
+                const estNet =
+                  order.freelancerEarnings ?? Number((agreed - estFee).toFixed(2));
+                return (
+                  <div className="grid grid-cols-1 gap-2 rounded-xl border border-navy-200/80 bg-navy-50/50 p-3 text-xs sm:grid-cols-3">
+                    <div>
+                      <p className="text-navy-500">Agreed Price</p>
+                      <p className="font-semibold text-navy-900">{formatCurrency(agreed)}</p>
+                    </div>
+                    <div>
+                      <p className="text-navy-500">Est. 5% Platform Fee</p>
+                      <p className="font-semibold text-navy-900">-{formatCurrency(estFee)}</p>
+                    </div>
+                    <div>
+                      <p className="text-navy-500">Est. Net Earnings</p>
+                      <p className="font-semibold text-emerald-700">{formatCurrency(estNet)}</p>
+                    </div>
+                    <p className="sm:col-span-3 text-[11px] text-navy-500">
+                      Estimate &bull; Payments not active ({order.paymentStatus || 'NOT_REQUIRED'})
+                    </p>
+                  </div>
+                );
+              })()}
 
               {order.submission && (
                 <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-2">
@@ -228,11 +255,23 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                   <p className="text-sm text-navy-700">{order.submission.message}</p>
                   {order.submission.files?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {order.submission.files.map((f, i) => (
-                        <Badge key={`${f.fileName}_${i}`} variant="default" size="sm">
-                          {f.fileName} ({f.fileSize})
-                        </Badge>
-                      ))}
+                      {order.submission.files.map((f, i) =>
+                        f.url ? (
+                          <a
+                            key={`${f.fileName}_${i}`}
+                            href={f.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center rounded-full border border-navy-200 bg-white px-2.5 py-0.5 text-xs font-medium text-brand-700 hover:bg-brand-50"
+                          >
+                            {f.fileName} ({f.fileSize})
+                          </a>
+                        ) : (
+                          <Badge key={`${f.fileName}_${i}`} variant="default" size="sm">
+                            {f.fileName} ({f.fileSize})
+                          </Badge>
+                        )
+                      )}
                     </div>
                   )}
                 </div>

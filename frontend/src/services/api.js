@@ -1,13 +1,26 @@
 import axios from 'axios';
-import { STORAGE_KEYS } from '../utils/constants';
 
-/**
- * Centralized Axios instance configured for future Express.js + MongoDB backend.
- * Currently, MVP services wrap localStorage mock data while preserving async contracts.
- */
+// In-memory JWT fallback for cross-origin deployments where third-party cookies may be blocked.
+// Never persisted in localStorage.
+let inMemoryToken = null;
+
+export function setAuthToken(token) {
+  inMemoryToken = token || null;
+}
+
+export function getAuthToken() {
+  return inMemoryToken;
+}
+
+const baseURL =
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://localhost:5000/api';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  timeout: 10000,
+  baseURL: baseURL.replace(/\/$/, ''),
+  timeout: 45000, // Allows Render free-tier cold start wake-up (30-60s)
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -15,9 +28,8 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (inMemoryToken) {
+      config.headers.Authorization = `Bearer ${inMemoryToken}`;
     }
     return config;
   },
@@ -27,6 +39,11 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.code === 'ECONNABORTED') {
+      return Promise.reject(
+        new Error('The server is waking up or timed out. Please wait a moment and try again.')
+      );
+    }
     const message =
       error?.response?.data?.message ||
       error?.message ||

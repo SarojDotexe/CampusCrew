@@ -78,26 +78,7 @@ export default function ClientTasksPage() {
     return map;
   }, [orders]);
 
-  // Include any completed/seeded orders whose task isn't in client's tasks list
-  const combinedTasks = useMemo(() => {
-    const existingTaskIds = new Set(tasks.map((t) => t.id));
-    const orphanOrderTasks = orders
-      .filter((o) => !existingTaskIds.has(o.taskId))
-      .map((o) => ({
-        id: o.taskId,
-        title: o.taskTitle,
-        description: o.submission?.message || 'Completed campus project order.',
-        category: o.category || 'Assignments & Documentation',
-        budget: o.agreedPrice,
-        deadline: o.completedAt || o.createdAt,
-        status: o.status,
-        proposalCount: 1,
-        requiredSkills: [],
-        attachments: [],
-        createdAt: o.createdAt,
-      }));
-    return [...tasks, ...orphanOrderTasks];
-  }, [tasks, orders]);
+  const combinedTasks = tasks;
 
   const filteredTasks = useMemo(() => {
     return combinedTasks.filter((task) => {
@@ -266,54 +247,90 @@ export default function ClientTasksPage() {
                 </div>
 
                 {/* Deliverable / Order Panel when an Order exists */}
-                {order && (
-                  <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-navy-700">
-                        Assigned Freelancer:{' '}
-                        <Link
-                          to={`/freelancers/${order.freelancerId}`}
-                          className="font-semibold text-brand-600 hover:underline"
-                        >
-                          {order.freelancerName}
-                        </Link>
-                      </span>
-                      <Badge variant={getStatusBadgeVariant(order.status)} size="sm">
-                        Order: {order.status}
-                      </Badge>
-                    </div>
+                {order && (() => {
+                  const agreed = Number(order.agreedPrice || 0);
+                  const estFee =
+                    order.platformCommission ?? Number((agreed * 0.05).toFixed(2));
+                  const estNet =
+                    order.freelancerEarnings ?? Number((agreed - estFee).toFixed(2));
 
-                    {order.submission && (
-                      <div className="rounded-lg border border-navy-200/70 bg-white p-3.5 space-y-2">
-                        <p className="flex items-center gap-1.5 text-xs font-semibold text-navy-800">
-                          <FileCheck2 className="h-4 w-4 text-emerald-600" />
-                          Submitted Deliverable ({formatDate(order.submission.submittedAt)})
-                        </p>
-                        <p className="text-sm text-navy-700">{order.submission.message}</p>
-                        {order.submission.files?.length > 0 && (
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {order.submission.files.map((f, idx) => (
-                              <Button
-                                key={`${f.fileName}_${idx}`}
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                leftIcon={<Download className="h-3.5 w-3.5" />}
-                                onClick={() =>
-                                  setDownloadNotice(
-                                    `"${f.fileName}" (${f.fileSize}) is stored as prototype metadata. Real file download via Multer will activate with the Express backend.`
-                                  )
-                                }
-                              >
-                                {f.fileName}
-                              </Button>
-                            ))}
-                          </div>
-                        )}
+                  return (
+                    <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-navy-700">
+                          Assigned Freelancer:{' '}
+                          <Link
+                            to={`/freelancers/${order.freelancerId}`}
+                            className="font-semibold text-brand-600 hover:underline"
+                          >
+                            {order.freelancerName}
+                          </Link>
+                        </span>
+                        <Badge variant={getStatusBadgeVariant(order.status)} size="sm">
+                          Order: {order.status}
+                        </Badge>
                       </div>
-                    )}
-                  </div>
-                )}
+
+                      <div className="grid grid-cols-1 gap-2 rounded-lg border border-navy-200/70 bg-white p-3 text-xs sm:grid-cols-3">
+                        <div>
+                          <p className="text-navy-500">Agreed Price</p>
+                          <p className="font-semibold text-navy-900">
+                            {formatCurrency(agreed)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-navy-500">Est. 5% Platform Fee</p>
+                          <p className="font-semibold text-navy-900">
+                            {formatCurrency(estFee)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-navy-500">Est. Freelancer Payout</p>
+                          <p className="font-semibold text-emerald-700">
+                            {formatCurrency(estNet)}
+                          </p>
+                        </div>
+                        <p className="sm:col-span-3 text-[11px] text-navy-500">
+                          Estimate only &bull; Payments not active ({order.paymentStatus || 'NOT_REQUIRED'})
+                        </p>
+                      </div>
+
+                      {order.submission && (
+                        <div className="rounded-lg border border-navy-200/70 bg-white p-3.5 space-y-2">
+                          <p className="flex items-center gap-1.5 text-xs font-semibold text-navy-800">
+                            <FileCheck2 className="h-4 w-4 text-emerald-600" />
+                            Submitted Deliverable ({formatDate(order.submission.submittedAt)})
+                          </p>
+                          <p className="text-sm text-navy-700">{order.submission.message}</p>
+                          {order.submission.files?.length > 0 && (
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {order.submission.files.map((f, idx) => (
+                                <Button
+                                  key={`${f.fileName}_${idx}`}
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  leftIcon={<Download className="h-3.5 w-3.5" />}
+                                  onClick={() => {
+                                    if (f.url) {
+                                      window.open(f.url, '_blank', 'noopener,noreferrer');
+                                    } else {
+                                      setDownloadNotice(
+                                        `Download link for "${f.fileName}" is unavailable.`
+                                      );
+                                    }
+                                  }}
+                                >
+                                  {f.fileName}
+                                </Button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-navy-100 pt-3.5 text-xs text-navy-600">
                   <div className="flex flex-wrap items-center gap-4">
@@ -333,13 +350,11 @@ export default function ClientTasksPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {task.id !== 'task_100_completed' && (
-                      <Link to={`/tasks/${task.id}`}>
-                        <Button variant="outline" size="sm">
-                          View Details
-                        </Button>
-                      </Link>
-                    )}
+                    <Link to={`/tasks/${task.id}`}>
+                      <Button variant="outline" size="sm">
+                        View Details
+                      </Button>
+                    </Link>
 
                     {task.status === TASK_STATUSES.OPEN && (
                       <>

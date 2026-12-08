@@ -1,31 +1,29 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw, Shield } from 'lucide-react';
+import { LogOut, Shield } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Badge, Button, Modal } from '../../components/common';
 import { useAuth } from '../../hooks/useAuth';
-import { STORAGE_KEYS } from '../../utils/constants';
 
 /**
- * Dashboard Settings view for prototype preferences and demo database reset.
+ * Dashboard Settings view for account session details and notification preferences.
  */
 export default function AccountSettingsPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [emailAlerts, setEmailAlerts] = useState(true);
-  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
 
-  const handleResetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEYS.DB);
-    logout();
-    setResetModalOpen(false);
+  const handleSignOut = async () => {
+    await logout();
+    setSignOutModalOpen(false);
     navigate('/login', { replace: true });
   };
 
   return (
     <DashboardLayout
       title="Account Settings"
-      subtitle="Manage prototype preferences and local demo data"
+      subtitle="Manage your session details and notification preferences"
     >
       <div className="mx-auto max-w-3xl space-y-5">
         <section className="card-surface p-5 sm:p-6 space-y-4">
@@ -39,19 +37,19 @@ export default function AccountSettingsPage() {
             </Badge>
           </div>
           <p className="text-sm text-navy-600">
-            Signed in as <span className="font-medium text-navy-900">{user?.email}</span>. Role
-            permissions are active for the frontend prototype and will be enforced via JWT on the
-            Express backend.
+            Signed in as <span className="font-medium text-navy-900">{user?.email}</span>. Your
+            session and role permissions are authenticated by the CampusCrew backend API via
+            HttpOnly JWT cookies.
           </p>
         </section>
 
         <section className="card-surface p-5 sm:p-6 space-y-4">
-          <h2 className="text-base font-semibold text-navy-900">Preferences (UI Preview)</h2>
+          <h2 className="text-base font-semibold text-navy-900">Notification Preferences</h2>
           <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 rounded-xl border border-navy-200 p-3.5">
             <div>
               <p className="text-sm font-medium text-navy-900">Proposal &amp; Message Updates</p>
               <p className="text-xs text-navy-500">
-                Placeholder toggle for future email/push notifications.
+                Email notifications are planned for a future release.
               </p>
             </div>
             <input
@@ -65,40 +63,41 @@ export default function AccountSettingsPage() {
 
         <section className="card-surface p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-semibold text-navy-900">Reset Prototype Demo Data</h2>
+            <h2 className="text-base font-semibold text-navy-900">Session Security</h2>
             <p className="text-xs sm:text-sm text-navy-600">
-              Restores tasks, proposals, and users in localStorage back to the initial seed dataset.
+              End your active authenticated session and clear cookie/in-memory credentials on this
+              device.
             </p>
           </div>
           <Button
             variant="outline"
-            onClick={() => setResetModalOpen(true)}
-            leftIcon={<RefreshCw className="h-4 w-4" />}
+            onClick={() => setSignOutModalOpen(true)}
+            leftIcon={<LogOut className="h-4 w-4" />}
             className="shrink-0"
           >
-            Reset Demo Data
+            Sign Out
           </Button>
         </section>
       </div>
 
       <Modal
-        isOpen={resetModalOpen}
-        onClose={() => setResetModalOpen(false)}
-        title="Reset Prototype Database?"
-        description="This clears custom tasks/proposals created in localStorage and signs you out."
+        isOpen={signOutModalOpen}
+        onClose={() => setSignOutModalOpen(false)}
+        title="Sign out of CampusCrew?"
+        description="This ends your active backend session on this browser."
         footer={
           <>
-            <Button variant="outline" onClick={() => setResetModalOpen(false)}>
+            <Button variant="outline" onClick={() => setSignOutModalOpen(false)}>
               Cancel
             </Button>
-            <Button variant="danger" onClick={handleResetDemoData}>
-              Reset &amp; Sign Out
+            <Button variant="danger" onClick={handleSignOut}>
+              Sign Out
             </Button>
           </>
         }
       >
         <p className="text-sm text-navy-600">
-          You can immediately sign back in using the Quick Demo Account buttons on the login page.
+          You can sign back in anytime with your CampusCrew student credentials.
         </p>
       </Modal>
     </DashboardLayout>

@@ -41,8 +41,10 @@ export default function ChatBox({
     const file = e.target.files?.[0];
     if (!file) return;
     setAttachment({
+      rawFile: file,
       fileName: file.name,
       fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+      mimeType: file.type,
     });
     e.target.value = '';
   };

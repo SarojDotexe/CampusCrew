@@ -1,37 +1,27 @@
 import { PROPOSAL_STATUSES, TASK_STATUSES } from '../utils/constants';
-import { getDb, sanitizeUser, saveDb } from './mockDb';
+import { authService } from './authService';
+import { orderService } from './orderService';
+import { proposalService } from './proposalService';
+import { taskService } from './taskService';
 
-const delay = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * Computes dashboard summaries and profile completion for Clients and Freelancers.
- */
 export const dashboardService = {
-  async getClientOverview(clientId) {
-    await delay(180);
-    const db = getDb();
+  async getClientOverview() {
+    const [myTasks, receivedProposals, { orders }] = await Promise.all([
+      taskService.getTasksByClient(),
+      proposalService.getProposalsForClient(),
+      orderService.getMyOrdersWithSummary(),
+    ]);
 
-    const myTasks = db.tasks
-      .filter((t) => t.clientId === clientId)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-    const myTaskIds = new Set(myTasks.map((t) => t.id));
-    const receivedProposals = db.proposals
-      .filter((p) => myTaskIds.has(p.taskId))
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map((p) => {
-        const task = myTasks.find((t) => t.id === p.taskId);
-        return { ...p, taskTitle: task?.title || 'Student Task' };
-      });
-
-    const myOrders = db.orders.filter((o) => o.clientId === clientId);
-    const completedFromOrders = myOrders.filter((o) => o.status === 'Completed').length;
+    const completedFromOrders = orders.filter((o) => o.status === TASK_STATUSES.COMPLETED).length;
     const completedFromTasks = myTasks.filter((t) => t.status === TASK_STATUSES.COMPLETED).length;
 
     const stats = {
       totalTasks: myTasks.length,
       activeTasks: myTasks.filter(
-        (t) => t.status === TASK_STATUSES.OPEN || t.status === TASK_STATUSES.IN_PROGRESS || t.status === TASK_STATUSES.SUBMITTED
+        (t) =>
+          t.status === TASK_STATUSES.OPEN ||
+          t.status === TASK_STATUSES.IN_PROGRESS ||
+          t.status === TASK_STATUSES.SUBMITTED
       ).length,
       completedTasks: Math.max(completedFromTasks, completedFromOrders),
       pendingProposals: receivedProposals.filter((p) => p.status === PROPOSAL_STATUSES.PENDING)
@@ -66,29 +56,20 @@ export const dashboardService = {
   },
 
   async getFreelancerOverview(user) {
-    await delay(180);
-    const db = getDb();
+    const [myProposals, { orders, summary }, openTasks] = await Promise.all([
+      proposalService.getProposalsByFreelancer(),
+      orderService.getMyOrdersWithSummary(),
+      taskService.getMarketplaceTasks({ limit: 8 }),
+    ]);
 
-    const myProposals = db.proposals
-      .filter((p) => p.freelancerId === user.id)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map((p) => {
-        const task = db.tasks.find((t) => t.id === p.taskId);
-        return { ...p, taskTitle: task?.title || 'Student Task' };
-      });
-
-    const myOrders = db.orders.filter((o) => o.freelancerId === user.id);
-    const activeOrders = myOrders.filter(
-      (o) => o.status === 'In Progress' || o.status === 'Submitted'
+    const activeOrders = orders.filter(
+      (o) => o.status === TASK_STATUSES.IN_PROGRESS || o.status === TASK_STATUSES.SUBMITTED
     );
-    const completedOrders = myOrders.filter((o) => o.status === 'Completed');
+    const completedOrders = orders.filter((o) => o.status === TASK_STATUSES.COMPLETED);
 
-    const demoEarnings = completedOrders.reduce((sum, o) => sum + (Number(o.agreedPrice) || 0), 0);
-
-    // Recommend open tasks matching freelancer skills first, then newest open tasks
     const freelancerSkills = (user.skills || []).map((s) => s.toLowerCase());
-    const openTasks = db.tasks
-      .filter((t) => t.status === TASK_STATUSES.OPEN && t.clientId !== user.id)
+    const recommendedTasks = openTasks
+      .filter((t) => t.clientId !== user.id)
       .map((task) => {
         const matchScore = (task.requiredSkills || []).filter((skill) =>
           freelancerSkills.some(
@@ -99,7 +80,6 @@ export const dashboardService = {
       })
       .sort((a, b) => b.matchScore - a.matchScore || new Date(b.createdAt) - new Date(a.createdAt));
 
-    // Calculate profile completion percentage
     const checklist = [
       { label: 'Full Name', done: Boolean(user.fullName?.trim()) },
       { label: 'College Name', done: Boolean(user.college?.trim()) },
@@ -118,7 +98,7 @@ export const dashboardService = {
         timestamp: p.createdAt,
         badge: p.status,
       })),
-      ...myOrders.slice(0, 2).map((o) => ({
+      ...orders.slice(0, 2).map((o) => ({
         id: `act_fo_${o.id}`,
         title: `${o.status}: "${o.taskTitle}"`,
         meta: `Client: ${o.clientName}`,
@@ -134,30 +114,16 @@ export const dashboardService = {
         totalProposals: myProposals.length,
         activeProjects: activeOrders.length,
         completedProjects: Math.max(completedOrders.length, user.completedProjects || 0),
-        demoEarnings,
+        estimatedEarnings: summary?.totalEstimatedEarnings ?? 0,
       },
       profileCompletion,
       profileChecklist: checklist,
-      recommendedTasks: openTasks.slice(0, 4),
+      recommendedTasks: recommendedTasks.slice(0, 4),
       activity,
     };
   },
 
-  async updateUserProfile(userId, updates) {
-    await delay(250);
-    const db = getDb();
-    const idx = db.users.findIndex((u) => u.id === userId);
-    if (idx === -1) throw new Error('User not found.');
-
-    const updatedUser = {
-      ...db.users[idx],
-      ...updates,
-    };
-
-    const nextUsers = [...db.users];
-    nextUsers[idx] = updatedUser;
-    saveDb({ ...db, users: nextUsers });
-
-    return sanitizeUser(updatedUser);
+  async updateUserProfile(_userId, updates) {
+    return authService.updateProfile(updates);
   },
 };

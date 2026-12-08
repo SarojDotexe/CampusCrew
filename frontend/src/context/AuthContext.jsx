@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
-import { STORAGE_KEYS } from '../utils/constants';
 
 export const AuthContext = createContext(null);
 
@@ -9,11 +8,21 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const session = authService.getStoredSession();
-    if (session?.user) {
-      setUser(session.user);
+    let active = true;
+    async function restoreSession() {
+      try {
+        const currentUser = await authService.getMe();
+        if (active) setUser(currentUser);
+      } catch {
+        if (active) setUser(null);
+      } finally {
+        if (active) setIsLoading(false);
+      }
     }
-    setIsLoading(false);
+    restoreSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = useCallback(async (credentials) => {
@@ -28,14 +37,13 @@ export function AuthProvider({ children }) {
     return createdUser;
   }, []);
 
-  const logout = useCallback(() => {
-    authService.logout();
+  const logout = useCallback(async () => {
+    await authService.logout();
     setUser(null);
   }, []);
 
   const updateSessionUser = useCallback((nextUser) => {
     setUser(nextUser);
-    localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(nextUser));
   }, []);
 
   return (

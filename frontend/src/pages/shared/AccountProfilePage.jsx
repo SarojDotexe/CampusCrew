@@ -82,7 +82,7 @@ export default function AccountProfilePage() {
             className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-            <span>Profile updated and persisted in localStorage.</span>
+            <span>Profile updated and saved to your account.</span>
           </div>
         )}
 

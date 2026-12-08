@@ -1,12 +1,14 @@
 /**
- * Format numeric amounts in INR (e.g., ₹1,200).
+ * Format numeric amounts in INR (e.g., ₹250 or ₹12.50).
  */
 export function formatCurrency(amount) {
   const num = Number(amount) || 0;
+  const hasDecimals = Math.round(num * 100) % 100 !== 0;
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: 2,
   }).format(num);
 }
 

@@ -78,9 +78,9 @@ export default function FreelancerDashboardPage() {
               tone="emerald"
             />
             <StatCard
-              label="Total Earnings (Demo)"
-              value={formatCurrency(overview?.stats.demoEarnings ?? 0)}
-              sublabel="Demo figure • No real payments"
+              label="Est. Net Earnings"
+              value={formatCurrency(overview?.stats.estimatedEarnings ?? 0)}
+              sublabel="After est. 5% fee • No payments active"
               icon={IndianRupee}
               tone="amber"
             />
