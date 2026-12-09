@@ -12,13 +12,34 @@ export function getAuthToken() {
   return inMemoryToken;
 }
 
-const baseURL =
-  import.meta.env.VITE_API_URL ||
-  import.meta.env.VITE_API_BASE_URL ||
-  'http://localhost:5000/api';
+/**
+ * Resolves and normalizes the backend API base URL so every service request
+ * targets `<origin>/api` without silently falling back to localhost in production.
+ */
+function resolveApiBaseUrl() {
+  const configuredUrl = (
+    import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_API_BASE_URL ||
+    ''
+  ).trim();
+
+  if (import.meta.env.PROD && !configuredUrl) {
+    throw new Error(
+      'Missing VITE_API_URL in production build. Configure VITE_API_URL in your deployment environment variables and redeploy without build cache.'
+    );
+  }
+
+  const rawBaseUrl = configuredUrl || 'http://localhost:5000/api';
+  const withoutTrailingSlashes = rawBaseUrl.replace(/\/+$/, '');
+  const withoutDuplicateApi = withoutTrailingSlashes.replace(/(?:\/api)+$/i, '');
+
+  return `${withoutDuplicateApi}/api`;
+}
+
+const baseURL = resolveApiBaseUrl();
 
 const api = axios.create({
-  baseURL: baseURL.replace(/\/$/, ''),
+  baseURL,
   timeout: 45000, // Allows Render free-tier cold start wake-up (30-60s)
   withCredentials: true,
   headers: {
