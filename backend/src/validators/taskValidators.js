@@ -24,6 +24,74 @@ function isFutureOrTodayDate(dateInput) {
   return parsed.getTime() >= startOfToday.getTime();
 }
 
+function normalizePickupPoint(raw) {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      locationName: '',
+      address: '',
+      city: '',
+      state: '',
+      pinCode: '',
+      instructions: '',
+    };
+  }
+  return {
+    locationName: String(raw.locationName || '').trim(),
+    address: String(raw.address || '').trim(),
+    city: String(raw.city || '').trim(),
+    state: String(raw.state || '').trim(),
+    pinCode: String(raw.pinCode || '').trim(),
+    instructions: String(raw.instructions || '').trim(),
+  };
+}
+
+function validateRequiredPickupFields(pickup, ctx) {
+  if (!pickup.locationName || pickup.locationName.length < 2) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['pickupPoint', 'locationName'],
+      message: 'Pickup point / location name is required.',
+    });
+  }
+  if (!pickup.address || pickup.address.length < 5) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['pickupPoint', 'address'],
+      message: 'Full pickup address is required (at least 5 characters).',
+    });
+  }
+  if (!pickup.city || pickup.city.length < 2) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['pickupPoint', 'city'],
+      message: 'City is required for physical pickup.',
+    });
+  }
+  if (!pickup.state || pickup.state.length < 2) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['pickupPoint', 'state'],
+      message: 'State is required for physical pickup.',
+    });
+  }
+  if (!/^\d{6}$/.test(pickup.pinCode)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['pickupPoint', 'pinCode'],
+      message: 'Enter a valid 6-digit PIN code.',
+    });
+  }
+}
+
+const pickupPointInputSchema = z.object({
+  locationName: z.string().trim().max(150).optional().default(''),
+  address: z.string().trim().max(500).optional().default(''),
+  city: z.string().trim().max(100).optional().default(''),
+  state: z.string().trim().max(100).optional().default(''),
+  pinCode: z.string().trim().max(12).optional().default(''),
+  instructions: z.string().trim().max(500).optional().default(''),
+});
+
 export const taskIdParamSchema = z.object({
   id: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
     message: 'Invalid task ID format.',
@@ -51,6 +119,8 @@ export const createTaskSchema = z
       message: 'Deadline must be a valid date today or in the future.',
     }),
     attachments: z.array(attachmentMetadataSchema).max(5).optional().default([]),
+    isPhysicalRequired: z.boolean().optional().default(false),
+    pickupPoint: pickupPointInputSchema.optional(),
   })
   .superRefine((data, ctx) => {
     const skills = normalizeSkills(data.requiredSkills ?? data.skillsInput);
@@ -61,6 +131,9 @@ export const createTaskSchema = z
         message: 'Provide at least one required skill.',
       });
     }
+    if (data.isPhysicalRequired) {
+      validateRequiredPickupFields(normalizePickupPoint(data.pickupPoint), ctx);
+    }
   })
   .transform((data) => ({
     title: data.title,
@@ -70,6 +143,10 @@ export const createTaskSchema = z
     budgetRupees: data.budget,
     deadline: new Date(data.deadline),
     attachments: data.attachments,
+    isPhysicalRequired: Boolean(data.isPhysicalRequired),
+    pickupPoint: data.isPhysicalRequired
+      ? normalizePickupPoint(data.pickupPoint)
+      : normalizePickupPoint(null),
   }));
 
 export const updateTaskSchema = z
@@ -86,6 +163,13 @@ export const updateTaskSchema = z
       })
       .optional(),
     status: z.enum(['Cancelled']).optional(),
+    isPhysicalRequired: z.boolean().optional(),
+    pickupPoint: pickupPointInputSchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.isPhysicalRequired === true) {
+      validateRequiredPickupFields(normalizePickupPoint(data.pickupPoint), ctx);
+    }
   })
   .transform((data) => {
     const out = {};
@@ -98,6 +182,12 @@ export const updateTaskSchema = z
     if (data.budget !== undefined) out.budgetRupees = data.budget;
     if (data.deadline !== undefined) out.deadline = new Date(data.deadline);
     if (data.status !== undefined) out.status = data.status;
+    if (data.isPhysicalRequired !== undefined) {
+      out.isPhysicalRequired = Boolean(data.isPhysicalRequired);
+      out.pickupPoint = data.isPhysicalRequired
+        ? normalizePickupPoint(data.pickupPoint)
+        : normalizePickupPoint(null);
+    }
     return out;
   });
 

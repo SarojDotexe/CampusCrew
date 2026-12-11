@@ -141,7 +141,7 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
           {isAuthenticated && user ? (
             <>
               <div className="flex items-center gap-2.5 pb-1">
-                <Avatar name={user.fullName} size="sm" />
+                <Avatar src={user.avatar} name={user.fullName} size="sm" />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-navy-900">{user.fullName}</p>
                   <p className="truncate text-xs text-navy-500 capitalize">{user.role}</p>

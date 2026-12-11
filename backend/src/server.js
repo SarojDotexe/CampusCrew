@@ -1,6 +1,8 @@
+import http from 'node:http';
 import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
+import { initSocketServer } from './socket/index.js';
 
 async function startServer() {
   try {
@@ -9,13 +11,16 @@ async function startServer() {
     }
     await connectDatabase(env.mongoUri);
 
-    const server = app.listen(env.port, () => {
+    const httpServer = http.createServer(app);
+    initSocketServer(httpServer);
+
+    httpServer.listen(env.port, () => {
       console.log(`CampusCrew API listening on port ${env.port} (${env.nodeEnv})`);
     });
 
     const shutdown = async () => {
       await disconnectDatabase();
-      server.close(() => process.exit(0));
+      httpServer.close(() => process.exit(0));
     };
 
     process.on('SIGINT', shutdown);

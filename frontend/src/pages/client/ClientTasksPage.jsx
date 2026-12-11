@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Badge, Button, EmptyState, Loader, Modal, SearchBar } from '../../components/common';
+import { PickupPointCard } from '../../components/marketplace';
 import { useAuth } from '../../hooks/useAuth';
 import { taskService } from '../../services/taskService';
 import { orderService } from '../../services/orderService';
@@ -226,6 +227,9 @@ export default function ClientTasksPage() {
                       <Badge variant="default" size="sm">
                         {task.category}
                       </Badge>
+                      <Badge variant={task.isPhysicalRequired ? 'warning' : 'info'} size="sm">
+                        {task.isPhysicalRequired ? 'Physical Task' : 'Online Task'}
+                      </Badge>
                       <span className="text-xs text-navy-500">
                         Posted {formatDate(task.createdAt)}
                       </span>
@@ -245,6 +249,13 @@ export default function ClientTasksPage() {
                     </p>
                   </div>
                 </div>
+
+                {task.isPhysicalRequired && task.pickupPoint && (
+                  <PickupPointCard
+                    isPhysicalRequired={task.isPhysicalRequired}
+                    pickupPoint={task.pickupPoint}
+                  />
+                )}
 
                 {/* Deliverable / Order Panel when an Order exists */}
                 {order && (() => {

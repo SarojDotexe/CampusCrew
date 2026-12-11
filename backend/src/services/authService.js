@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
@@ -69,6 +70,16 @@ export const authService = {
   },
 
   async updateProfile(userId, updates) {
+    let previousAvatarPublicId = '';
+    if (updates.profilePicture && typeof User.findById === 'function') {
+      try {
+        const existing = await User.findById(userId);
+        previousAvatarPublicId = existing?.profilePicture?.publicId || '';
+      } catch {
+        previousAvatarPublicId = '';
+      }
+    }
+
     const user = await User.findByIdAndUpdate(
       userId,
       { $set: updates },
@@ -77,6 +88,17 @@ export const authService = {
     if (!user) {
       throw new AppError('User not found.', 404, 'USER_NOT_FOUND');
     }
+
+    if (
+      updates.profilePicture &&
+      previousAvatarPublicId &&
+      previousAvatarPublicId !== updates.profilePicture.publicId &&
+      !env.isTest &&
+      isCloudinaryConfigured()
+    ) {
+      cloudinary.uploader.destroy(previousAvatarPublicId).catch(() => {});
+    }
+
     return toUserDTO(user);
   },
 };

@@ -5,12 +5,13 @@ import { formatDate } from '../../utils/formatters';
 import { cn } from '../../utils/cn';
 
 /**
- * ConversationList displaying active/completed order chats.
+ * ConversationList displaying active/completed order chats with unread counts and avatars.
  */
 export default function ConversationList({
   conversations = [],
   activeConversationId,
   currentUserId,
+  unreadByConversation = {},
   onSelect,
 }) {
   if (conversations.length === 0) {
@@ -31,7 +32,9 @@ export default function ConversationList({
       {conversations.map((conv) => {
         const isClient = conv.clientId === currentUserId;
         const peerName = isClient ? conv.freelancerName : conv.clientName;
+        const peerAvatar = isClient ? conv.freelancerAvatar : conv.clientAvatar;
         const isSelected = conv.id === activeConversationId;
+        const unreadCount = Number(unreadByConversation[conv.id] ?? conv.unreadCount ?? 0);
 
         return (
           <li key={conv.id}>
@@ -44,16 +47,45 @@ export default function ConversationList({
                 isSelected ? 'bg-brand-50/80' : 'hover:bg-navy-50 active:bg-navy-100'
               )}
             >
-              <Avatar name={peerName} size="md" />
+              <div className="relative shrink-0">
+                <Avatar src={peerAvatar} name={peerName} size="md" />
+                {unreadCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-rose-600 ring-2 ring-white"
+                  />
+                )}
+              </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate text-sm font-semibold text-navy-900">{peerName}</p>
+                  <p
+                    className={cn(
+                      'truncate text-sm text-navy-900',
+                      unreadCount > 0 ? 'font-bold' : 'font-semibold'
+                    )}
+                  >
+                    {peerName}
+                  </p>
                   <span className="shrink-0 text-[11px] text-navy-400">
                     {formatDate(conv.updatedAt)}
                   </span>
                 </div>
-                <p className="truncate text-xs font-medium text-brand-600">{conv.taskTitle}</p>
-                <p className="mt-0.5 truncate text-xs text-navy-500">{conv.lastMessage}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-xs font-medium text-brand-600">{conv.taskTitle}</p>
+                  {unreadCount > 0 && (
+                    <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </div>
+                <p
+                  className={cn(
+                    'mt-0.5 truncate text-xs',
+                    unreadCount > 0 ? 'font-semibold text-navy-800' : 'text-navy-500'
+                  )}
+                >
+                  {conv.lastMessage}
+                </p>
               </div>
             </button>
           </li>

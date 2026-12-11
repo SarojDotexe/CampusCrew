@@ -39,6 +39,11 @@ const messageSchema = new mongoose.Schema(
       type: [messageAttachmentSchema],
       default: [],
     },
+    readAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
   },
   {
     timestamps: true,
@@ -52,5 +57,6 @@ const messageSchema = new mongoose.Schema(
 );
 
 messageSchema.index({ conversationId: 1, createdAt: 1 });
+messageSchema.index({ conversationId: 1, receiverId: 1, readAt: 1 });
 
 export const Message = mongoose.model('Message', messageSchema);

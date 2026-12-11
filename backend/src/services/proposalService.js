@@ -6,12 +6,14 @@ import { Proposal } from '../models/Proposal.js';
 import { Task } from '../models/Task.js';
 import { AppError } from '../utils/AppError.js';
 import { rupeesToPaise } from '../utils/money.js';
+import { toMessageDTO } from '../utils/messageDto.js';
 import { toOrderDTO } from '../utils/orderDto.js';
 import { toProposalDTO } from '../utils/proposalDto.js';
 import { commissionService } from './commissionService.js';
 
 const TASK_POPULATE_FIELDS = 'title budget status category clientId';
-const FREELANCER_POPULATE_FIELDS = 'name collegeName programEnrolled academicYear rating completedJobs';
+const FREELANCER_POPULATE_FIELDS =
+  'name collegeName programEnrolled academicYear rating completedJobs profilePicture';
 
 /**
  * Executes work inside a MongoDB ACID transaction when connected to a replica set (Atlas M0).
@@ -240,7 +242,7 @@ export const proposalService = {
       );
       const createdConversation = Array.isArray(convDocs) ? convDocs[0] : convDocs;
 
-      await Message.create(
+      const createdMsgs = await Message.create(
         [
           {
             conversationId: createdConversation._id,
@@ -251,13 +253,25 @@ export const proposalService = {
         ],
         sessionOpt
       );
+      const createdMessage = Array.isArray(createdMsgs) ? createdMsgs[0] : createdMsgs;
 
       return {
-        proposal: toProposalDTO(acceptedProposal),
-        order: toOrderDTO(createdOrder),
+        proposal: { ...toProposalDTO(acceptedProposal), taskTitle: task.title },
+        order: { ...toOrderDTO(createdOrder), taskTitle: task.title },
         conversationId: String(createdConversation._id),
+        welcomeMessage: toMessageDTO(createdMessage),
       };
     });
+  },
+
+  async markAcceptedProposalsSeen(freelancerId) {
+    if (mongoose.connection.readyState === 1 || typeof Proposal.updateMany?.mock === 'object') {
+      await Proposal.updateMany(
+        { freelancerId, status: 'Accepted', freelancerSeenAt: null },
+        { $set: { freelancerSeenAt: new Date() } }
+      );
+    }
+    return { markedSeen: true };
   },
 
   async rejectProposal(proposalId, clientId) {

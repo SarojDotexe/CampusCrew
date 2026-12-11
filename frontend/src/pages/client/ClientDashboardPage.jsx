@@ -184,7 +184,11 @@ export default function ClientDashboardPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <Avatar name={proposal.freelancerName} size="sm" />
+                          <Avatar
+                            src={proposal.freelancerAvatar}
+                            name={proposal.freelancerName}
+                            size="sm"
+                          />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-navy-900">
                               {proposal.freelancerName}

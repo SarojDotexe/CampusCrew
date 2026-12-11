@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { httpUrlSchema } from './commonSchemas.js';
 
 const ACADEMIC_YEAR_VALUES = ['', '1st Year', '2nd Year', '3rd Year', '4th Year', 'Masters / PG'];
 
@@ -116,6 +117,12 @@ export const updateProfileSchema = z
     academicYear: z.enum(ACADEMIC_YEAR_VALUES).optional(),
     skills: z.union([z.array(z.string()), z.string()]).optional(),
     bio: z.string().trim().max(1000).optional(),
+    profilePicture: z
+      .object({
+        url: z.union([httpUrlSchema, z.literal('')]),
+        publicId: z.string().max(255).optional().default(''),
+      })
+      .optional(),
   })
   .transform((data) => {
     const out = {};
@@ -128,5 +135,11 @@ export const updateProfileSchema = z
     if (data.academicYear !== undefined) out.academicYear = data.academicYear;
     if (data.skills !== undefined) out.skills = normalizeSkills(data.skills);
     if (data.bio !== undefined) out.bio = data.bio.trim();
+    if (data.profilePicture !== undefined) {
+      out.profilePicture = {
+        url: data.profilePicture.url,
+        publicId: data.profilePicture.publicId || '',
+      };
+    }
     return out;
   });

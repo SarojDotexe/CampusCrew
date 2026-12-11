@@ -108,6 +108,25 @@ export function validateTaskForm(values) {
     }
   }
 
+  if (values.isPhysicalRequired) {
+    const pickup = values.pickupPoint || {};
+    if (!pickup.locationName?.trim() || pickup.locationName.trim().length < 2) {
+      errors['pickupPoint.locationName'] = 'Pickup point / location name is required.';
+    }
+    if (!pickup.address?.trim() || pickup.address.trim().length < 5) {
+      errors['pickupPoint.address'] = 'Full pickup address is required.';
+    }
+    if (!pickup.city?.trim() || pickup.city.trim().length < 2) {
+      errors['pickupPoint.city'] = 'City is required.';
+    }
+    if (!pickup.state?.trim() || pickup.state.trim().length < 2) {
+      errors['pickupPoint.state'] = 'State is required.';
+    }
+    if (!/^\d{6}$/.test((pickup.pinCode || '').trim())) {
+      errors['pickupPoint.pinCode'] = 'Enter a valid 6-digit PIN code.';
+    }
+  }
+
   return errors;
 }
 

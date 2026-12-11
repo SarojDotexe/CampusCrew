@@ -96,7 +96,7 @@ export default function Navbar() {
                   </Button>
                 </Link>
                 <div className="flex items-center gap-2 pl-1">
-                  <Avatar name={user.fullName} size="sm" />
+                  <Avatar src={user.avatar} name={user.fullName} size="sm" />
                   <Button
                     variant="ghost"
                     size="sm"

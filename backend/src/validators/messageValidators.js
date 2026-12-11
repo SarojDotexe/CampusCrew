@@ -14,6 +14,16 @@ export const messageOrderParamSchema = z.object({
   }),
 });
 
+export const attachmentDownloadParamSchema = z.object({
+  conversationId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Invalid conversation ID format.',
+  }),
+  messageId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Invalid message ID format.',
+  }),
+  attachmentIndex: z.coerce.number().int().min(0).max(10),
+});
+
 export const sendMessageSchema = z
   .object({
     conversationId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {

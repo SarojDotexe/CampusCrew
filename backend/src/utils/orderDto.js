@@ -16,11 +16,25 @@ export function toOrderDTO(orderDoc) {
     taskId: isPopTask ? String(o.taskId._id) : String(o.taskId),
     taskTitle: isPopTask ? o.taskId.title : o.taskTitle || '',
     category: isPopTask ? o.taskId.category : o.category || '',
+    isPhysicalRequired: Boolean(isPopTask && o.taskId.isPhysicalRequired),
+    pickupPoint:
+      isPopTask && o.taskId.isPhysicalRequired && o.taskId.pickupPoint
+        ? {
+            locationName: o.taskId.pickupPoint.locationName || '',
+            address: o.taskId.pickupPoint.address || '',
+            city: o.taskId.pickupPoint.city || '',
+            state: o.taskId.pickupPoint.state || '',
+            pinCode: o.taskId.pickupPoint.pinCode || '',
+            instructions: o.taskId.pickupPoint.instructions || '',
+          }
+        : null,
     proposalId: String(o.proposalId),
     clientId: isPopClient ? String(o.clientId._id) : String(o.clientId),
     clientName: isPopClient ? o.clientId.name : o.clientName || '',
+    clientAvatar: isPopClient ? o.clientId.profilePicture?.url || '' : '',
     freelancerId: isPopFreelancer ? String(o.freelancerId._id) : String(o.freelancerId),
     freelancerName: isPopFreelancer ? o.freelancerId.name : o.freelancerName || '',
+    freelancerAvatar: isPopFreelancer ? o.freelancerId.profilePicture?.url || '' : '',
     // Canonical integer paise fields
     agreedPricePaise: o.agreedPrice,
     currency: o.currency || 'INR',

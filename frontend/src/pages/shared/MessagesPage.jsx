@@ -1,24 +1,37 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DashboardLayout } from '../../components/layout';
 import { Loader } from '../../components/common';
 import { ChatBox, ConversationList } from '../../components/messaging';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { messageService } from '../../services/messageService';
 import { cn } from '../../utils/cn';
 
 /**
- * Shared mobile-first Messaging page for Clients and Freelancers.
- * Mobile (<768px): switches cleanly between full-screen ConversationList and ChatBox.
- * Tablet/Desktop (768px+): side-by-side split view.
+ * Shared mobile-first Messaging page with real-time Socket.IO updates,
+ * automatic read receipts, and attachment support.
  */
 export default function MessagesPage() {
   const { user } = useAuth();
+  const {
+    unreadByConversation,
+    connectionStatus,
+    markConversationRead,
+    joinConversation,
+    leaveConversation,
+    subscribeToMessages,
+  } = useRealtime();
+
   const [conversations, setConversations] = useState([]);
   const [activeConversation, setActiveConversation] = useState(null);
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [mobileShowChat, setMobileShowChat] = useState(false);
+
+  const activeConversationIdRef = useRef(null);
+  activeConversationIdRef.current = activeConversation?.id || null;
 
   useEffect(() => {
     let active = true;
@@ -29,7 +42,9 @@ export default function MessagesPage() {
         if (active) {
           setConversations(list);
           if (list.length > 0) {
-            setActiveConversation(list[0]);
+            setActiveConversation((prev) =>
+              prev ? list.find((c) => c.id === prev.id) || list[0] : list[0]
+            );
           }
         }
       } finally {
@@ -44,28 +59,79 @@ export default function MessagesPage() {
 
   useEffect(() => {
     let active = true;
+    const convId = activeConversation?.id;
+
+    if (!convId) {
+      setMessages([]);
+      return undefined;
+    }
+
+    joinConversation(convId);
+
     async function loadMessages() {
-      if (!activeConversation) {
-        setMessages([]);
-        return;
+      const list = await messageService.getMessages(convId);
+      if (active) {
+        setMessages(list);
+        markConversationRead(convId);
       }
-      const list = await messageService.getMessages(activeConversation.id);
-      if (active) setMessages(list);
     }
     loadMessages();
+
     return () => {
       active = false;
+      leaveConversation(convId);
     };
-  }, [activeConversation]);
+  }, [activeConversation?.id, joinConversation, leaveConversation, markConversationRead]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToMessages((payload) => {
+      const incoming = payload?.message;
+      const convId = payload?.conversationId || incoming?.conversationId;
+      if (!incoming || !convId) return;
+
+      const preview =
+        incoming.text ||
+        (incoming.attachment?.fileName
+          ? `Sent attachment: ${incoming.attachment.fileName}`
+          : 'Attachment');
+
+      setConversations((prev) => {
+        const idx = prev.findIndex((c) => c.id === convId);
+        if (idx === -1) return prev;
+        const updatedConv = {
+          ...prev[idx],
+          lastMessage: preview,
+          updatedAt: incoming.createdAt,
+        };
+        const rest = prev.filter((c) => c.id !== convId);
+        return [updatedConv, ...rest];
+      });
+
+      if (activeConversationIdRef.current === convId) {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === incoming.id)) return prev;
+          return [...prev, incoming];
+        });
+        if (incoming.senderId !== user.id) {
+          markConversationRead(convId);
+        }
+      }
+    });
+
+    return unsubscribe;
+  }, [subscribeToMessages, markConversationRead, user.id]);
 
   const handleSelectConversation = (conv) => {
+    setSendError('');
     setActiveConversation(conv);
     setMobileShowChat(true);
+    markConversationRead(conv.id);
   };
 
   const handleSendMessage = async ({ text, attachment }) => {
     if (!activeConversation) return;
     setIsSending(true);
+    setSendError('');
     try {
       const sent = await messageService.sendMessage(
         {
@@ -75,9 +141,12 @@ export default function MessagesPage() {
         },
         user
       );
-      setMessages((prev) => [...prev, sent]);
-      setConversations((prev) =>
-        prev.map((c) =>
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === sent.id)) return prev;
+        return [...prev, sent];
+      });
+      setConversations((prev) => {
+        const updated = prev.map((c) =>
           c.id === activeConversation.id
             ? {
                 ...c,
@@ -85,8 +154,12 @@ export default function MessagesPage() {
                 updatedAt: sent.createdAt,
               }
             : c
-        )
-      );
+        );
+        return [...updated].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      });
+    } catch (err) {
+      setSendError(err.message || 'Unable to send message.');
+      throw err;
     } finally {
       setIsSending(false);
     }
@@ -95,7 +168,11 @@ export default function MessagesPage() {
   return (
     <DashboardLayout
       title="Messages"
-      subtitle="Collaborate directly on accepted orders (Socket.IO ready)"
+      subtitle={
+        connectionStatus === 'connected'
+          ? 'Real-time order chat connected'
+          : 'Collaborate directly on accepted orders'
+      }
     >
       {isLoading ? (
         <Loader label="Loading your conversations..." />
@@ -117,11 +194,12 @@ export default function MessagesPage() {
               conversations={conversations}
               activeConversationId={activeConversation?.id}
               currentUserId={user.id}
+              unreadByConversation={unreadByConversation}
               onSelect={handleSelectConversation}
             />
           </aside>
 
-          {/* Chat Window Pane */}
+          {/* Chat Pane */}
           <section
             className={cn(
               'h-full min-w-0 flex-1',
@@ -135,6 +213,7 @@ export default function MessagesPage() {
               onSendMessage={handleSendMessage}
               onBackMobile={() => setMobileShowChat(false)}
               isSending={isSending}
+              sendError={sendError}
             />
           </section>
         </div>

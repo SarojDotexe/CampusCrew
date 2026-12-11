@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, FileText, GraduationCap, MessageSquare } from 'lucide-react';
+import { Calendar, FileText, GraduationCap, Laptop, MapPin, MessageSquare } from 'lucide-react';
 import { Avatar, Badge, Button } from '../common';
 import { formatCurrency, formatDate, formatDeadlineCountdown } from '../../utils/formatters';
 
@@ -17,8 +17,11 @@ export default function TaskCard({ task }) {
     budget,
     deadline,
     clientName,
+    clientAvatar,
+    clientProfile,
     clientCollege,
     proposalCount = 0,
+    isPhysicalRequired = false,
     createdAt,
     status = 'Open',
   } = task;
@@ -28,9 +31,24 @@ export default function TaskCard({ task }) {
       <div className="space-y-3">
         {/* Top Meta */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="primary" size="sm">
-            {category}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="primary" size="sm">
+              {category}
+            </Badge>
+            <Badge variant={isPhysicalRequired ? 'warning' : 'info'} size="sm">
+              {isPhysicalRequired ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  Physical Task
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <Laptop className="h-3 w-3" />
+                  Online Task
+                </span>
+              )}
+            </Badge>
+          </div>
           <span className="text-xs font-medium text-navy-500">
             Posted {formatDate(createdAt)}
           </span>
@@ -87,7 +105,7 @@ export default function TaskCard({ task }) {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={clientName} size="sm" />
+            <Avatar src={clientAvatar || clientProfile?.avatar} name={clientName} size="sm" />
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-navy-900">{clientName}</p>
               {clientCollege && (

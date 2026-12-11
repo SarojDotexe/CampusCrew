@@ -47,6 +47,19 @@ export const taskService = {
       budget: Number(formValues.budget),
       deadline: formValues.deadline,
       attachments: uploadedAttachments,
+      isPhysicalRequired: Boolean(formValues.isPhysicalRequired),
+      ...(formValues.isPhysicalRequired
+        ? {
+            pickupPoint: {
+              locationName: formValues.pickupPoint?.locationName?.trim() || '',
+              address: formValues.pickupPoint?.address?.trim() || '',
+              city: formValues.pickupPoint?.city?.trim() || '',
+              state: formValues.pickupPoint?.state?.trim() || '',
+              pinCode: formValues.pickupPoint?.pinCode?.trim() || '',
+              instructions: formValues.pickupPoint?.instructions?.trim() || '',
+            },
+          }
+        : {}),
     };
 
     const { data } = await api.post('/tasks', payload);

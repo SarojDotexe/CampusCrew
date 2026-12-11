@@ -7,9 +7,26 @@ export const messageService = {
     return data.conversations || [];
   },
 
+  async getUnreadSummary() {
+    const { data } = await api.get('/messages/unread-summary');
+    return {
+      unreadMessagesCount: Number(data.unreadMessagesCount || 0),
+      unreadByConversation: data.unreadByConversation || {},
+      acceptedProposalsCount: Number(data.acceptedProposalsCount || 0),
+      recentAcceptedProposals: Array.isArray(data.recentAcceptedProposals)
+        ? data.recentAcceptedProposals
+        : [],
+    };
+  },
+
   async getMessages(conversationId) {
     const { data } = await api.get(`/messages/${conversationId}`);
     return data.messages || [];
+  },
+
+  async markConversationRead(conversationId) {
+    const { data } = await api.patch(`/messages/${conversationId}/read`);
+    return data;
   },
 
   async sendMessage({ conversationId, text, attachment = null }) {
@@ -26,5 +43,20 @@ export const messageService = {
       attachments,
     });
     return data.message;
+  },
+
+  async downloadAttachment(conversationId, messageId, attachmentIndex = 0, fileName = 'attachment') {
+    const response = await api.get(
+      `/messages/${conversationId}/attachments/${messageId}/${attachmentIndex}/download`,
+      { responseType: 'blob' }
+    );
+    const blobUrl = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = fileName || 'attachment';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
   },
 };

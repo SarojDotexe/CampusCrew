@@ -12,12 +12,19 @@ import {
 import { DashboardLayout } from '../../components/layout';
 import { ActivityCard, StatCard } from '../../components/dashboard';
 import { Badge, Button, EmptyState, Loader } from '../../components/common';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { dashboardService } from '../../services/dashboardService';
 import { formatCurrency, formatDeadlineCountdown } from '../../utils/formatters';
 
 export default function FreelancerDashboardPage() {
   const { user } = useAuth();
+  const {
+    acceptedProposalsCount,
+    recentAcceptedProposals,
+    markProposalsSeen,
+    subscribeToProposals,
+  } = useRealtime();
   const [overview, setOverview] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -32,10 +39,14 @@ export default function FreelancerDashboardPage() {
       }
     }
     loadOverview();
+    const unsubscribe = subscribeToProposals(() => {
+      loadOverview();
+    });
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, [user]);
+  }, [user, subscribeToProposals]);
 
   return (
     <DashboardLayout
@@ -54,6 +65,48 @@ export default function FreelancerDashboardPage() {
         <Loader label="Loading your freelancer workspace..." />
       ) : (
         <>
+          {acceptedProposalsCount > 0 && (
+            <section
+              role="status"
+              className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                <div className="space-y-0.5 text-sm">
+                  <p className="font-semibold">
+                    {acceptedProposalsCount === 1
+                      ? 'Your proposal was accepted!'
+                      : `${acceptedProposalsCount} of your proposals were accepted!`}
+                  </p>
+                  {recentAcceptedProposals[0]?.taskTitle && (
+                    <p className="text-xs text-emerald-800">
+                      Project: {recentAcceptedProposals[0].taskTitle} &bull; Order and chat are now active.
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Link to="/freelancer/projects" onClick={markProposalsSeen}>
+                  <Button variant="primary" size="sm">
+                    View Active Projects
+                  </Button>
+                </Link>
+                <Link to="/freelancer/messages" onClick={markProposalsSeen}>
+                  <Button variant="outline" size="sm">
+                    Open Chat
+                  </Button>
+                </Link>
+                <button
+                  type="button"
+                  onClick={markProposalsSeen}
+                  className="text-xs font-semibold text-emerald-800 hover:underline px-2 py-1"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </section>
+          )}
+
           {/* Statistics Cards */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard

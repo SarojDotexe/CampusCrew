@@ -6,9 +6,9 @@ import { paiseToRupees } from '../utils/money.js';
 import { toOrderDTO } from '../utils/orderDto.js';
 
 const ORDER_POPULATE = [
-  { path: 'taskId', select: 'title category status' },
-  { path: 'clientId', select: 'name collegeName' },
-  { path: 'freelancerId', select: 'name collegeName rating completedJobs' },
+  { path: 'taskId', select: 'title category status isPhysicalRequired pickupPoint' },
+  { path: 'clientId', select: 'name collegeName profilePicture' },
+  { path: 'freelancerId', select: 'name collegeName rating completedJobs profilePicture' },
 ];
 
 function getRefId(ref) {

@@ -4,6 +4,7 @@ import {
   getClientProposals,
   getMyProposals,
   getTaskProposals,
+  markProposalsSeen,
   rejectProposal,
   submitProposal,
 } from '../controllers/proposalController.js';
@@ -26,6 +27,7 @@ router.post(
 );
 
 router.get('/my', requireAuth, requireRole('freelancer'), getMyProposals);
+router.patch('/seen', requireAuth, requireRole('freelancer'), markProposalsSeen);
 router.get('/client', requireAuth, requireRole('client'), getClientProposals);
 
 router.get(

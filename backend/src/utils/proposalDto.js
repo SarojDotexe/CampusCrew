@@ -20,6 +20,7 @@ export function toProposalDTO(proposalDoc) {
     taskCategory: isPopTask ? p.taskId.category : undefined,
     freelancerId: isPopFreelancer ? String(p.freelancerId._id) : String(p.freelancerId),
     freelancerName: isPopFreelancer ? p.freelancerId.name : undefined,
+    freelancerAvatar: isPopFreelancer ? p.freelancerId.profilePicture?.url || '' : undefined,
     freelancerCollege: isPopFreelancer ? p.freelancerId.collegeName || '' : undefined,
     freelancerProgram: isPopFreelancer ? p.freelancerId.programEnrolled || '' : undefined,
     freelancerYear: isPopFreelancer ? p.freelancerId.academicYear || '' : undefined,
@@ -31,6 +32,7 @@ export function toProposalDTO(proposalDoc) {
     deliveryDays: p.estimatedDelivery,
     coverMessage: p.coverMessage,
     status: p.status,
+    freelancerSeenAt: p.freelancerSeenAt || null,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
   };

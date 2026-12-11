@@ -25,7 +25,7 @@ export default function ProposalCard({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         {mode === 'client' ? (
           <div className="flex min-w-0 items-start gap-3">
-            <Avatar name={proposal.freelancerName} size="md" />
+            <Avatar src={proposal.freelancerAvatar} name={proposal.freelancerName} size="md" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <Link

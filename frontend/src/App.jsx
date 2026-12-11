@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { RealtimeProvider } from './context/RealtimeContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import { Loader } from './components/common';
 import LandingPage from './pages/public/LandingPage';
@@ -32,8 +33,9 @@ const MessagesPage = lazy(() => import('./pages/shared/MessagesPage'));
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Suspense fallback={<Loader fullScreen label="Loading page..." />}>
+      <RealtimeProvider>
+        <BrowserRouter>
+          <Suspense fallback={<Loader fullScreen label="Loading page..." />}>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />
@@ -179,7 +181,8 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-      </BrowserRouter>
+        </BrowserRouter>
+      </RealtimeProvider>
     </AuthProvider>
   );
 }

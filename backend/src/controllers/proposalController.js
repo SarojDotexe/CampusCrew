@@ -1,4 +1,5 @@
 import { proposalService } from '../services/proposalService.js';
+import { emitToUser } from '../socket/index.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const submitProposal = asyncHandler(async (req, res) => {
@@ -35,6 +36,32 @@ export const getTaskProposals = asyncHandler(async (req, res) => {
 
 export const acceptProposal = asyncHandler(async (req, res) => {
   const result = await proposalService.acceptProposal(req.params.id, req.user.id);
+
+  const freelancerId = result.order?.freelancerId;
+  if (freelancerId) {
+    emitToUser(freelancerId, 'proposal:accepted', {
+      proposal: result.proposal,
+      order: result.order,
+      conversationId: result.conversationId,
+    });
+    if (result.welcomeMessage) {
+      emitToUser(freelancerId, 'message:new', {
+        message: result.welcomeMessage,
+        conversationId: result.conversationId,
+      });
+    }
+  }
+
+  res.status(200).json({
+    success: true,
+    proposal: result.proposal,
+    order: result.order,
+    conversationId: result.conversationId,
+  });
+});
+
+export const markProposalsSeen = asyncHandler(async (req, res) => {
+  const result = await proposalService.markAcceptedProposalsSeen(req.user.id);
   res.status(200).json({
     success: true,
     ...result,

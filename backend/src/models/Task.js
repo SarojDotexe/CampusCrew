@@ -98,6 +98,19 @@ const taskSchema = new mongoose.Schema(
       ref: 'Proposal',
       default: null,
     },
+    isPhysicalRequired: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    pickupPoint: {
+      locationName: { type: String, trim: true, default: '', maxlength: 150 },
+      address: { type: String, trim: true, default: '', maxlength: 500 },
+      city: { type: String, trim: true, default: '', maxlength: 100 },
+      state: { type: String, trim: true, default: '', maxlength: 100 },
+      pinCode: { type: String, trim: true, default: '', maxlength: 12 },
+      instructions: { type: String, trim: true, default: '', maxlength: 500 },
+    },
   },
   {
     timestamps: true,

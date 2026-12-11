@@ -4,6 +4,7 @@ import { Compass } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Button, EmptyState, Loader } from '../../components/common';
 import { ProposalCard } from '../../components/marketplace';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { proposalService } from '../../services/proposalService';
 import { cn } from '../../utils/cn';
@@ -12,6 +13,7 @@ const STATUS_TABS = ['All', 'Pending', 'Accepted', 'Rejected'];
 
 export default function FreelancerProposalsPage() {
   const { user } = useAuth();
+  const { acceptedProposalsCount, markProposalsSeen, subscribeToProposals } = useRealtime();
   const [proposals, setProposals] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -27,10 +29,17 @@ export default function FreelancerProposalsPage() {
       }
     }
     loadProposals();
+    if (acceptedProposalsCount > 0) {
+      markProposalsSeen();
+    }
+    const unsubscribe = subscribeToProposals(() => {
+      loadProposals();
+    });
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, [user.id]);
+  }, [user.id, acceptedProposalsCount, markProposalsSeen, subscribeToProposals]);
 
   const counts = useMemo(() => {
     const map = { All: proposals.length, Pending: 0, Accepted: 0, Rejected: 0 };

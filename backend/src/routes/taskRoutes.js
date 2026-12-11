@@ -7,7 +7,7 @@ import {
   getTasks,
   updateTask,
 } from '../controllers/taskController.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
   createTaskSchema,
@@ -24,8 +24,8 @@ router.get('/', validate({ query: listTasksQuerySchema }), getTasks);
 // Client's own tasks (must be declared before /:id)
 router.get('/my', requireAuth, requireRole('client'), getMyTasks);
 
-// Public single task details
-router.get('/:id', validate({ params: taskIdParamSchema }), getTaskById);
+// Public single task details (pickupPoint unlocked only for owner or accepted freelancer)
+router.get('/:id', optionalAuth, validate({ params: taskIdParamSchema }), getTaskById);
 
 // Client-only mutations
 router.post('/', requireAuth, requireRole('client'), validate({ body: createTaskSchema }), createTask);

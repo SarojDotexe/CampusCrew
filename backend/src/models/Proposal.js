@@ -49,6 +49,10 @@ const proposalSchema = new mongoose.Schema(
       default: 'Pending',
       index: true,
     },
+    freelancerSeenAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

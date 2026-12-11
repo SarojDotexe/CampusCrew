@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { cn } from '../../utils/cn';
 
 const SIZE_CLASSES = {
@@ -21,6 +21,11 @@ function getInitials(name = '') {
  */
 export default function Avatar({ src, name = 'Student', size = 'md', className }) {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
+
   const showImage = Boolean(src) && !imgError;
 
   return (

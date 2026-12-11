@@ -10,11 +10,14 @@ import {
   FileText,
   GraduationCap,
   IndianRupee,
+  Laptop,
+  MapPin,
   MessageSquare,
   Send,
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader, Modal } from '../../components/common';
+import { PickupPointCard } from '../../components/marketplace';
 import { ProposalForm } from '../../components/forms';
 import { useAuth } from '../../hooks/useAuth';
 import { taskService } from '../../services/taskService';
@@ -158,6 +161,19 @@ export default function TaskDetailsPage() {
                     <Badge variant={getStatusBadgeVariant(task.status)} dot>
                       {task.status}
                     </Badge>
+                    <Badge variant={task.isPhysicalRequired ? 'warning' : 'info'}>
+                      {task.isPhysicalRequired ? (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" />
+                          Physical Task
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1">
+                          <Laptop className="h-3.5 w-3.5" />
+                          Online Task
+                        </span>
+                      )}
+                    </Badge>
                   </div>
                   <span className="text-xs font-medium text-navy-500">
                     Posted {formatDate(task.createdAt)}
@@ -174,6 +190,13 @@ export default function TaskDetailsPage() {
                     {task.description}
                   </p>
                 </div>
+
+                {task.isPhysicalRequired && (
+                  <PickupPointCard
+                    isPhysicalRequired={task.isPhysicalRequired}
+                    pickupPoint={task.pickupPoint}
+                  />
+                )}
 
                 {/* Required Skills */}
                 {task.requiredSkills?.length > 0 && (
@@ -345,7 +368,11 @@ export default function TaskDetailsPage() {
                   About the Client
                 </h2>
                 <div className="flex items-center gap-3">
-                  <Avatar name={task.clientProfile?.fullName || task.clientName} size="lg" />
+                  <Avatar
+                    src={task.clientProfile?.avatar || task.clientAvatar}
+                    name={task.clientProfile?.fullName || task.clientName}
+                    size="lg"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold text-navy-900">
                       {task.clientProfile?.fullName || task.clientName}

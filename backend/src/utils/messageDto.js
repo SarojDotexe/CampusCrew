@@ -13,19 +13,32 @@ export function toConversationDTO(convDoc) {
     const found = participantsArr.find(
       (p) => typeof p === 'object' && p.name && String(p._id) === String(targetId)
     );
-    return found ? { id: String(found._id), name: found.name, role: found.role } : null;
+    return found
+      ? {
+          id: String(found._id),
+          name: found.name,
+          role: found.role,
+          avatar: found.profilePicture?.url || '',
+        }
+      : null;
   };
 
   let clientId = '';
   let clientName = 'Client';
+  let clientAvatar = '';
   let freelancerId = '';
   let freelancerName = 'Freelancer';
+  let freelancerAvatar = '';
 
   if (isPopOrder) {
     clientId = String(c.orderId.clientId);
     freelancerId = String(c.orderId.freelancerId);
-    clientName = getUserInfo(clientId)?.name || 'Client';
-    freelancerName = getUserInfo(freelancerId)?.name || 'Freelancer';
+    const clientInfo = getUserInfo(clientId);
+    const freelancerInfo = getUserInfo(freelancerId);
+    clientName = clientInfo?.name || 'Client';
+    clientAvatar = clientInfo?.avatar || '';
+    freelancerName = freelancerInfo?.name || 'Freelancer';
+    freelancerAvatar = freelancerInfo?.avatar || '';
   } else {
     const clientParticipant = participantsArr.find((p) => typeof p === 'object' && p.role === 'client');
     const freelancerParticipant = participantsArr.find(
@@ -36,7 +49,9 @@ export function toConversationDTO(convDoc) {
       ? String(freelancerParticipant._id)
       : String(participantsArr[1] || '');
     clientName = clientParticipant?.name || 'Client';
+    clientAvatar = clientParticipant?.profilePicture?.url || '';
     freelancerName = freelancerParticipant?.name || 'Freelancer';
+    freelancerAvatar = freelancerParticipant?.profilePicture?.url || '';
   }
 
   return {
@@ -47,11 +62,14 @@ export function toConversationDTO(convDoc) {
     participants: participantsArr.map((p) => String(p?._id || p)),
     clientId,
     clientName,
+    clientAvatar,
     freelancerId,
     freelancerName,
+    freelancerAvatar,
     lastMessage: c.lastMessage || '',
     lastMessageAt: c.lastMessageAt || c.updatedAt,
     updatedAt: c.lastMessageAt || c.updatedAt,
+    unreadCount: Number(c.unreadCount || 0),
   };
 }
 
@@ -66,11 +84,13 @@ export function toMessageDTO(msgDoc) {
     conversationId: String(m.conversationId),
     senderId: isPopSender ? String(m.senderId._id) : String(m.senderId),
     senderName: isPopSender ? m.senderId.name : m.senderName || '',
+    senderAvatar: isPopSender ? m.senderId.profilePicture?.url || '' : '',
     receiverId: String(m.receiverId),
     message: m.message || '',
     text: m.message || '',
     attachments,
     attachment: attachments[0] || null,
+    readAt: m.readAt || null,
     createdAt: m.createdAt,
   };
 }

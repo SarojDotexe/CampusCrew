@@ -1,13 +1,21 @@
 import React from 'react';
-import { Menu } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bell, Menu, MessageSquare } from 'lucide-react';
 import { Avatar } from '../common';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
+import { USER_ROLES } from '../../utils/constants';
 
 /**
- * Sticky top bar inside Client and Freelancer dashboards with mobile drawer toggle.
+ * Sticky top bar inside Client and Freelancer dashboards with mobile drawer toggle
+ * and real-time inbox/proposal notification indicators.
  */
 export default function DashboardHeader({ title, subtitle, action, onOpenSidebar }) {
   const { user } = useAuth();
+  const { unreadMessagesCount, acceptedProposalsCount } = useRealtime();
+
+  const isFreelancer = user?.role === USER_ROLES.FREELANCER;
+  const messagesPath = isFreelancer ? '/freelancer/messages' : '/client/messages';
 
   return (
     <header className="sticky top-0 z-30 border-b border-navy-200/80 bg-white/95 backdrop-blur-sm">
@@ -32,8 +40,45 @@ export default function DashboardHeader({ title, subtitle, action, onOpenSidebar
 
         <div className="flex shrink-0 items-center gap-2.5">
           {action}
+
+          {isFreelancer && acceptedProposalsCount > 0 && (
+            <Link
+              to="/freelancer/proposals"
+              aria-label={`${acceptedProposalsCount} accepted proposal notification`}
+              title="Proposal accepted!"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+            >
+              <Bell className="h-4 w-4" />
+              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">
+                {acceptedProposalsCount > 9 ? '9+' : acceptedProposalsCount}
+              </span>
+            </Link>
+          )}
+
+          <Link
+            to={messagesPath}
+            aria-label={
+              unreadMessagesCount > 0
+                ? `Inbox (${unreadMessagesCount} unread messages)`
+                : 'Inbox'
+            }
+            title={
+              unreadMessagesCount > 0
+                ? `${unreadMessagesCount} unread message(s)`
+                : 'Messages'
+            }
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-navy-200 bg-white text-navy-700 hover:bg-navy-50 transition-colors"
+          >
+            <MessageSquare className="h-4 w-4" />
+            {unreadMessagesCount > 0 && (
+              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
+              </span>
+            )}
+          </Link>
+
           <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-navy-200">
-            <Avatar name={user?.fullName} size="sm" />
+            <Avatar src={user?.avatar} name={user?.fullName} size="sm" />
             <div className="hidden md:block text-left">
               <p className="text-xs font-semibold text-navy-900 leading-tight">{user?.fullName}</p>
               <p className="text-[11px] text-navy-500 capitalize">{user?.role}</p>

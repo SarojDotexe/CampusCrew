@@ -2,9 +2,9 @@ import { paiseToRupees } from './money.js';
 
 /**
  * Serializes a Mongoose Task document (with optional populated clientId)
- * into a clean API DTO. Stores paise internally while exposing rupee display + paise.
+ * into a clean API DTO. Pickup details are stripped unless explicitly authorized.
  */
-export function toTaskDTO(taskDoc) {
+export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
   if (!taskDoc) return null;
   const task = typeof taskDoc.toObject === 'function' ? taskDoc.toObject() : taskDoc;
 
@@ -12,10 +12,15 @@ export function toTaskDTO(taskDoc) {
     task.clientId && typeof task.clientId === 'object' && task.clientId.name;
 
   const clientId = isPopulatedClient ? String(task.clientId._id) : String(task.clientId);
+  const clientAvatar = isPopulatedClient
+    ? task.clientId.profilePicture?.url || ''
+    : task.clientAvatar || '';
+
   const clientProfile = isPopulatedClient
     ? {
         id: clientId,
         fullName: task.clientId.name,
+        avatar: clientAvatar,
         college: task.clientId.collegeName || '',
         program: task.clientId.programEnrolled || '',
         academicYear: task.clientId.academicYear || '',
@@ -23,10 +28,25 @@ export function toTaskDTO(taskDoc) {
       }
     : undefined;
 
+  const isPhysicalRequired = Boolean(task.isPhysicalRequired);
+  const rawPickup = task.pickupPoint && typeof task.pickupPoint === 'object' ? task.pickupPoint : null;
+  const pickupPoint =
+    isPhysicalRequired && includePickupDetails && rawPickup
+      ? {
+          locationName: rawPickup.locationName || '',
+          address: rawPickup.address || '',
+          city: rawPickup.city || '',
+          state: rawPickup.state || '',
+          pinCode: rawPickup.pinCode || '',
+          instructions: rawPickup.instructions || '',
+        }
+      : null;
+
   return {
     id: String(task._id || task.id),
     clientId,
     clientName: isPopulatedClient ? task.clientId.name : task.clientName || 'Student Client',
+    clientAvatar,
     clientCollege: isPopulatedClient
       ? task.clientId.collegeName || ''
       : task.clientCollege || '',
@@ -43,6 +63,8 @@ export function toTaskDTO(taskDoc) {
     status: task.status,
     proposalCount: task.proposalCount ?? 0,
     acceptedProposalId: task.acceptedProposalId ? String(task.acceptedProposalId) : null,
+    isPhysicalRequired,
+    pickupPoint,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,
   };

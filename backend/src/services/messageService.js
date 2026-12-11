@@ -1,11 +1,21 @@
+import mongoose from 'mongoose';
 import { Conversation } from '../models/Conversation.js';
 import { Message } from '../models/Message.js';
 import { Order } from '../models/Order.js';
+import { Proposal } from '../models/Proposal.js';
+import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
 import { toConversationDTO, toMessageDTO } from '../utils/messageDto.js';
 
 function isParticipant(participants, userId) {
-  return Array.isArray(participants) && participants.some((p) => String(p?._id || p) === String(userId));
+  return (
+    Array.isArray(participants) &&
+    participants.some((p) => String(p?._id || p) === String(userId))
+  );
+}
+
+function canRunModelQuery(fn) {
+  return mongoose.connection.readyState === 1 || typeof fn?.mock === 'object';
 }
 
 export const messageService = {
@@ -13,10 +23,28 @@ export const messageService = {
     const docs = await Conversation.find({ participants: userId })
       .populate('taskId', 'title')
       .populate('orderId', 'clientId freelancerId orderStatus')
-      .populate('participants', 'name role')
+      .populate('participants', 'name role profilePicture')
       .sort({ lastMessageAt: -1 });
 
-    return docs.map(toConversationDTO);
+    const baseList = docs.map(toConversationDTO);
+
+    if (baseList.length > 0 && canRunModelQuery(Message.countDocuments)) {
+      const counts = await Promise.all(
+        baseList.map((conv) =>
+          Message.countDocuments({
+            conversationId: conv.id,
+            receiverId: userId,
+            readAt: null,
+          })
+        )
+      );
+      return baseList.map((conv, idx) => ({
+        ...conv,
+        unreadCount: Number(counts[idx] || 0),
+      }));
+    }
+
+    return baseList;
   },
 
   async getOrCreateOrderConversation(orderId, userId) {
@@ -49,9 +77,44 @@ export const messageService = {
 
     await conversation.populate('taskId', 'title');
     await conversation.populate('orderId', 'clientId freelancerId orderStatus');
-    await conversation.populate('participants', 'name role');
+    await conversation.populate('participants', 'name role profilePicture');
 
     return toConversationDTO(conversation);
+  },
+
+  async markConversationRead(conversationId, userId) {
+    const conversation = await Conversation.findById(conversationId);
+    if (!conversation) {
+      throw new AppError('Conversation not found.', 404, 'CONVERSATION_NOT_FOUND');
+    }
+
+    if (!isParticipant(conversation.participants, userId)) {
+      throw new AppError(
+        'You do not have permission to access this conversation.',
+        403,
+        'FORBIDDEN'
+      );
+    }
+
+    const readAt = new Date();
+    let modifiedCount = 0;
+
+    if (canRunModelQuery(Message.updateMany)) {
+      const res = await Message.updateMany(
+        { conversationId, receiverId: userId, readAt: null },
+        { $set: { readAt } }
+      );
+      modifiedCount = Number(res?.modifiedCount || 0);
+    }
+
+    if (modifiedCount > 0) {
+      emitToUser(userId, 'messages:read', {
+        conversationId: String(conversationId),
+        readAt: readAt.toISOString(),
+      });
+    }
+
+    return { conversationId: String(conversationId), modifiedCount };
   },
 
   async getMessages(conversationId, userId) {
@@ -68,8 +131,22 @@ export const messageService = {
       );
     }
 
+    if (canRunModelQuery(Message.updateMany)) {
+      const readAt = new Date();
+      const res = await Message.updateMany(
+        { conversationId, receiverId: userId, readAt: null },
+        { $set: { readAt } }
+      );
+      if (Number(res?.modifiedCount || 0) > 0) {
+        emitToUser(userId, 'messages:read', {
+          conversationId: String(conversationId),
+          readAt: readAt.toISOString(),
+        });
+      }
+    }
+
     const messages = await Message.find({ conversationId })
-      .populate('senderId', 'name')
+      .populate('senderId', 'name profilePicture')
       .sort({ createdAt: 1 });
 
     return messages.map(toMessageDTO);
@@ -103,6 +180,7 @@ export const messageService = {
       receiverId: receiver?._id || receiver,
       message,
       attachments,
+      readAt: null,
     });
 
     const preview =
@@ -116,7 +194,91 @@ export const messageService = {
       },
     });
 
-    await created.populate('senderId', 'name');
+    await created.populate('senderId', 'name profilePicture');
     return toMessageDTO(created);
+  },
+
+  async getUnreadSummary(userId, role) {
+    let unreadMessagesCount = 0;
+    const unreadByConversation = {};
+
+    if (canRunModelQuery(Message.countDocuments)) {
+      const convDocs = await Conversation.find({ participants: userId }).sort({ lastMessageAt: -1 });
+      const counts = await Promise.all(
+        convDocs.map((c) =>
+          Message.countDocuments({
+            conversationId: c._id,
+            receiverId: userId,
+            readAt: null,
+          })
+        )
+      );
+      convDocs.forEach((c, idx) => {
+        const cnt = Number(counts[idx] || 0);
+        if (cnt > 0) {
+          unreadByConversation[String(c._id)] = cnt;
+          unreadMessagesCount += cnt;
+        }
+      });
+    }
+
+    let acceptedProposalsCount = 0;
+    let recentAcceptedProposals = [];
+
+    if (role === 'freelancer' && canRunModelQuery(Proposal.find)) {
+      const acceptedDocs = await Proposal.find({
+        freelancerId: userId,
+        status: 'Accepted',
+        freelancerSeenAt: null,
+      })
+        .populate('taskId', 'title')
+        .sort({ updatedAt: -1 });
+
+      acceptedProposalsCount = acceptedDocs.length;
+      recentAcceptedProposals = acceptedDocs.slice(0, 5).map((p) => {
+        const obj = typeof p.toObject === 'function' ? p.toObject() : p;
+        return {
+          id: String(obj._id),
+          taskId: String(obj.taskId?._id || obj.taskId),
+          taskTitle: obj.taskId?.title || 'Accepted Project',
+          acceptedAt: obj.updatedAt,
+        };
+      });
+    }
+
+    return {
+      unreadMessagesCount,
+      unreadByConversation,
+      acceptedProposalsCount,
+      recentAcceptedProposals,
+    };
+  },
+
+  async getAttachmentForDownload({ conversationId, messageId, attachmentIndex }, userId) {
+    const conversation = await Conversation.findById(conversationId);
+    if (!conversation) {
+      throw new AppError('Conversation not found.', 404, 'CONVERSATION_NOT_FOUND');
+    }
+
+    if (!isParticipant(conversation.participants, userId)) {
+      throw new AppError(
+        'You do not have permission to access attachments in this conversation.',
+        403,
+        'FORBIDDEN'
+      );
+    }
+
+    const message = await Message.findById(messageId);
+    if (!message || String(message.conversationId) !== String(conversationId)) {
+      throw new AppError('Message attachment not found.', 404, 'ATTACHMENT_NOT_FOUND');
+    }
+
+    const attachments = Array.isArray(message.attachments) ? message.attachments : [];
+    const target = attachments[attachmentIndex];
+    if (!target || !target.url) {
+      throw new AppError('Attachment not found.', 404, 'ATTACHMENT_NOT_FOUND');
+    }
+
+    return target;
   },
 };

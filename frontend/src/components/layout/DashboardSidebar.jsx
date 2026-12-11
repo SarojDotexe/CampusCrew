@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { Avatar, Badge } from '../common';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { APP_NAME, USER_ROLES } from '../../utils/constants';
 import { cn } from '../../utils/cn';
@@ -41,7 +42,16 @@ const FREELANCER_NAV_ITEMS = [
   { label: 'Settings', to: '/freelancer/settings', icon: Settings },
 ];
 
-function SidebarContent({ items, user, onNavigate, onLogout, showClose, onClose }) {
+function SidebarContent({
+  items,
+  user,
+  unreadMessagesCount,
+  acceptedProposalsCount,
+  onNavigate,
+  onLogout,
+  showClose,
+  onClose,
+}) {
   return (
     <div className="flex h-full flex-col bg-white">
       {/* Brand Header */}
@@ -76,6 +86,14 @@ function SidebarContent({ items, user, onNavigate, onLogout, showClose, onClose 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Dashboard navigation">
         {items.map((item) => {
           const Icon = item.icon;
+          const isMessages = item.label === 'Messages';
+          const isFreelancerProposals = item.label === 'My Proposals';
+          const badgeCount = isMessages
+            ? unreadMessagesCount
+            : isFreelancerProposals
+              ? acceptedProposalsCount
+              : 0;
+
           return (
             <NavLink
               key={item.to}
@@ -84,15 +102,38 @@ function SidebarContent({ items, user, onNavigate, onLogout, showClose, onClose 
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+                  'flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                   isActive
                     ? 'bg-brand-50 text-brand-700 font-semibold'
                     : 'text-navy-600 hover:bg-navy-100 hover:text-navy-900'
                 )
               }
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
+              <span className="flex min-w-0 items-center gap-3">
+                <span className="relative inline-flex shrink-0">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {badgeCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'absolute -right-1 -top-1 h-2 w-2 rounded-full ring-2 ring-white',
+                        isFreelancerProposals ? 'bg-emerald-500' : 'bg-rose-500'
+                      )}
+                    />
+                  )}
+                </span>
+                <span className="truncate">{item.label}</span>
+              </span>
+              {badgeCount > 0 && (
+                <span
+                  className={cn(
+                    'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none text-white',
+                    isFreelancerProposals ? 'bg-emerald-600' : 'bg-rose-600'
+                  )}
+                >
+                  {badgeCount > 99 ? '99+' : badgeCount}
+                </span>
+              )}
             </NavLink>
           );
         })}
@@ -101,7 +142,7 @@ function SidebarContent({ items, user, onNavigate, onLogout, showClose, onClose 
       {/* User & Logout Footer */}
       <div className="border-t border-navy-200/80 p-3.5 space-y-3">
         <div className="flex items-center gap-2.5 rounded-xl bg-navy-50 p-2.5">
-          <Avatar name={user?.fullName} size="sm" />
+          <Avatar src={user?.avatar} name={user?.fullName} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-navy-900">{user?.fullName}</p>
             <Badge variant="primary" size="sm" className="mt-0.5 capitalize">
@@ -128,6 +169,7 @@ function SidebarContent({ items, user, onNavigate, onLogout, showClose, onClose 
  */
 export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
   const { user, logout } = useAuth();
+  const { unreadMessagesCount, acceptedProposalsCount } = useRealtime();
   const navigate = useNavigate();
 
   const items =
@@ -157,7 +199,13 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
       {/* Desktop Static Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-navy-200/80 lg:bg-white">
         <div className="sticky top-0 h-screen">
-          <SidebarContent items={items} user={user} onLogout={handleLogout} />
+          <SidebarContent
+            items={items}
+            user={user}
+            unreadMessagesCount={unreadMessagesCount}
+            acceptedProposalsCount={acceptedProposalsCount}
+            onLogout={handleLogout}
+          />
         </div>
       </aside>
 
@@ -178,6 +226,8 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
             <SidebarContent
               items={items}
               user={user}
+              unreadMessagesCount={unreadMessagesCount}
+              acceptedProposalsCount={acceptedProposalsCount}
               onNavigate={onCloseMobile}
               onLogout={handleLogout}
               showClose

@@ -13,6 +13,7 @@ import {
 import { DashboardLayout } from '../../components/layout';
 import { Badge, Button, EmptyState, Loader, Modal } from '../../components/common';
 import { FileUpload } from '../../components/forms';
+import { PickupPointCard } from '../../components/marketplace';
 import { useAuth } from '../../hooks/useAuth';
 import { orderService } from '../../services/orderService';
 import { TASK_STATUSES } from '../../utils/constants';
@@ -194,6 +195,9 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                         {order.category}
                       </Badge>
                     )}
+                    <Badge variant={order.isPhysicalRequired ? 'warning' : 'info'} size="sm">
+                      {order.isPhysicalRequired ? 'Physical Task' : 'Online Task'}
+                    </Badge>
                   </div>
                   <h2 className="text-base sm:text-lg font-semibold text-navy-900">
                     {order.taskTitle}
@@ -240,6 +244,13 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                   </div>
                 );
               })()}
+
+              {order.isPhysicalRequired && order.pickupPoint && (
+                <PickupPointCard
+                  isPhysicalRequired={order.isPhysicalRequired}
+                  pickupPoint={order.pickupPoint}
+                />
+              )}
 
               {order.submission && (
                 <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-2">

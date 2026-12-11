@@ -36,4 +36,9 @@ export const proposalService = {
     const { data } = await api.patch(`/proposals/${proposalId}/reject`);
     return data.proposal;
   },
+
+  async markProposalsSeen() {
+    const { data } = await api.patch('/proposals/seen');
+    return data;
+  },
 };

@@ -51,6 +51,32 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
 });
 
 /**
+ * Optionally verifies JWT when present, attaching req.user without blocking guests.
+ */
+export const optionalAuth = asyncHandler(async (req, _res, next) => {
+  req.user = null;
+  if (!env.jwtSecret) return next();
+
+  const token = extractToken(req);
+  if (!token) return next();
+
+  try {
+    const decoded = jwt.verify(token, env.jwtSecret);
+    const user = await User.findById(decoded.sub);
+    if (user) {
+      req.user = {
+        id: String(user._id),
+        role: user.role,
+        doc: user,
+      };
+    }
+  } catch {
+    req.user = null;
+  }
+  return next();
+});
+
+/**
  * Enforces role-based access control on protected routes.
  */
 export function requireRole(...allowedRoles) {

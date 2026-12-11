@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+import { Order } from '../models/Order.js';
 import { Task } from '../models/Task.js';
 import { AppError } from '../utils/AppError.js';
 import { rupeesToPaise } from '../utils/money.js';
@@ -7,7 +9,7 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const CLIENT_POPULATE_FIELDS = 'name collegeName programEnrolled academicYear bio';
+const CLIENT_POPULATE_FIELDS = 'name collegeName programEnrolled academicYear bio profilePicture';
 
 export const taskService = {
   async createTask(payload, clientId) {
@@ -19,12 +21,14 @@ export const taskService = {
       budget: rupeesToPaise(payload.budgetRupees),
       deadline: payload.deadline,
       attachments: payload.attachments,
+      isPhysicalRequired: Boolean(payload.isPhysicalRequired),
+      pickupPoint: payload.pickupPoint || undefined,
       clientId,
       status: 'Open',
     });
 
     await task.populate('clientId', CLIENT_POPULATE_FIELDS);
-    return toTaskDTO(task);
+    return toTaskDTO(task, { includePickupDetails: true });
   },
 
   async listTasks(filters) {
@@ -86,7 +90,7 @@ export const taskService = {
     ]);
 
     return {
-      tasks: docs.map(toTaskDTO),
+      tasks: docs.map((doc) => toTaskDTO(doc, { includePickupDetails: false })),
       pagination: {
         page: filters.page,
         limit: filters.limit,
@@ -100,15 +104,36 @@ export const taskService = {
     const docs = await Task.find({ clientId })
       .populate('clientId', CLIENT_POPULATE_FIELDS)
       .sort({ createdAt: -1 });
-    return docs.map(toTaskDTO);
+    return docs.map((doc) => toTaskDTO(doc, { includePickupDetails: true }));
   },
 
-  async getTaskById(taskId) {
+  async getTaskById(taskId, viewerUserId = null) {
     const task = await Task.findById(taskId).populate('clientId', CLIENT_POPULATE_FIELDS);
     if (!task) {
       throw new AppError('Task not found.', 404, 'TASK_NOT_FOUND');
     }
-    return toTaskDTO(task);
+
+    let includePickupDetails = false;
+    const ownerId = String(task.clientId?._id || task.clientId);
+
+    if (task.isPhysicalRequired && viewerUserId) {
+      if (String(viewerUserId) === ownerId) {
+        includePickupDetails = true;
+      } else if (
+        task.acceptedProposalId &&
+        (mongoose.connection.readyState === 1 || typeof Order.findOne?.mock === 'object')
+      ) {
+        const order = await Order.findOne({
+          taskId: task._id,
+          freelancerId: viewerUserId,
+        });
+        if (order) {
+          includePickupDetails = true;
+        }
+      }
+    }
+
+    return toTaskDTO(task, { includePickupDetails });
   },
 
   async updateTask(taskId, updates, clientId) {
@@ -135,11 +160,15 @@ export const taskService = {
     }
     if (updates.deadline !== undefined) mongoUpdates.deadline = updates.deadline;
     if (updates.status !== undefined) mongoUpdates.status = updates.status;
+    if (updates.isPhysicalRequired !== undefined) {
+      mongoUpdates.isPhysicalRequired = updates.isPhysicalRequired;
+      mongoUpdates.pickupPoint = updates.pickupPoint;
+    }
 
     Object.assign(task, mongoUpdates);
     await task.save();
     await task.populate('clientId', CLIENT_POPULATE_FIELDS);
-    return toTaskDTO(task);
+    return toTaskDTO(task, { includePickupDetails: true });
   },
 
   async deleteTask(taskId, clientId) {

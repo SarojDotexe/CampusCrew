@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, GraduationCap, Lock, Mail, Sparkles } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, GraduationCap, Lock, Mail } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Button, Input, Modal } from '../../components/common';
 import { useAuth } from '../../hooks/useAuth';
@@ -36,16 +36,6 @@ export default function LoginPage() {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
     if (submitError) setSubmitError('');
-  };
-
-  const fillDemoAccount = (role) => {
-    setErrors({});
-    setSubmitError('');
-    if (role === USER_ROLES.CLIENT) {
-      setForm({ email: 'rohan.client@campuscrew.dev', password: 'Password@123' });
-    } else {
-      setForm({ email: 'ananya.dev@campuscrew.dev', password: 'Password@123' });
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -154,32 +144,6 @@ export default function LoginPage() {
                 Sign In
               </Button>
             </form>
-
-            {/* Quick Test Accounts */}
-            <div className="border-t border-navy-100 pt-4 space-y-2.5">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy-500">
-                <Sparkles className="h-3.5 w-3.5 text-brand-600" />
-                Seeded Test Accounts
-              </p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillDemoAccount(USER_ROLES.CLIENT)}
-                >
-                  Fill Client Account
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fillDemoAccount(USER_ROLES.FREELANCER)}
-                >
-                  Fill Freelancer Account
-                </Button>
-              </div>
-            </div>
           </div>
 
           <p className="text-center text-sm text-navy-600">
@@ -203,9 +167,8 @@ export default function LoginPage() {
         }
       >
         <p className="text-sm text-navy-600 leading-relaxed">
-          Automated email password recovery is not enabled in this release yet. You can sign in
-          with your existing CampusCrew credentials, use the seeded test account helpers for local
-          testing, or register a new student account.
+          Automated email password recovery is not enabled yet. Please sign in with your registered
+          CampusCrew credentials, or create a new student account.
         </p>
       </Modal>
     </PublicLayout>

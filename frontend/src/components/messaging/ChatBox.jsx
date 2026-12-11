@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Paperclip, Send, X } from 'lucide-react';
-import { Avatar, Button } from '../common';
+import { AlertCircle, ArrowLeft, Download, Paperclip, Send, X } from 'lucide-react';
+import { Avatar, Button, Modal } from '../common';
+import { messageService } from '../../services/messageService';
 import MessageBubble from './MessageBubble';
 
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+const ALLOWED_CHAT_EXT_REGEX = /\.(jpg|jpeg|png|webp|pdf|doc|docx|ppt|pptx|txt|zip)$/i;
+
 /**
- * Responsive ChatBox with sticky peer header, scrollable message history,
- * and fixed bottom composer with attachment selector.
+ * Responsive ChatBox with sticky peer header, real-time message list,
+ * image viewer modal, and attachment validation.
  */
 export default function ChatBox({
   conversation,
@@ -15,15 +19,28 @@ export default function ChatBox({
   onSendMessage,
   onBackMobile,
   isSending = false,
+  sendError = '',
 }) {
   const [text, setText] = useState('');
   const [attachment, setAttachment] = useState(null);
+  const [pickerError, setPickerError] = useState('');
+  const [previewImage, setPreviewImage] = useState(null);
+  const [isDownloadingModal, setIsDownloadingModal] = useState(false);
+
   const fileInputRef = useRef(null);
   const endRef = useRef(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, conversation?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (attachment?.previewUrl) {
+        URL.revokeObjectURL(attachment.previewUrl);
+      }
+    };
+  }, [attachment]);
 
   if (!conversation) {
     return (
@@ -35,27 +52,74 @@ export default function ChatBox({
 
   const isClient = conversation.clientId === currentUserId;
   const peerName = isClient ? conversation.freelancerName : conversation.clientName;
+  const peerAvatar = isClient ? conversation.freelancerAvatar : conversation.clientAvatar;
   const peerRoleLabel = isClient ? 'Freelancer' : 'Client';
+
+  const clearAttachment = () => {
+    if (attachment?.previewUrl) {
+      URL.revokeObjectURL(attachment.previewUrl);
+    }
+    setAttachment(null);
+  };
 
   const handleFilePick = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+
+    setPickerError('');
+    if (!ALLOWED_CHAT_EXT_REGEX.test(file.name)) {
+      setPickerError('Unsupported file type. Allowed: JPG, PNG, WEBP, PDF, DOC/DOCX, PPT/PPTX, TXT, ZIP.');
+      return;
+    }
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      setPickerError('File exceeds the 5 MB attachment limit.');
+      return;
+    }
+
+    if (attachment?.previewUrl) {
+      URL.revokeObjectURL(attachment.previewUrl);
+    }
+
+    const isImg = file.type.startsWith('image/');
     setAttachment({
       rawFile: file,
       fileName: file.name,
       fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
       mimeType: file.type,
+      previewUrl: isImg ? URL.createObjectURL(file) : '',
     });
-    e.target.value = '';
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!text.trim() && !attachment) return;
-    await onSendMessage({ text, attachment });
-    setText('');
-    setAttachment(null);
+    setPickerError('');
+    try {
+      await onSendMessage({ text, attachment });
+      setText('');
+      clearAttachment();
+    } catch {
+      // Error surfaced via sendError prop from MessagesPage
+    }
   };
+
+  const handleModalDownload = async () => {
+    if (!previewImage) return;
+    setIsDownloadingModal(true);
+    try {
+      await messageService.downloadAttachment(
+        previewImage.conversationId,
+        previewImage.messageId,
+        previewImage.attachmentIndex || 0,
+        previewImage.fileName
+      );
+    } finally {
+      setIsDownloadingModal(false);
+    }
+  };
+
+  const activeError = pickerError || sendError;
 
   return (
     <div className="flex h-full flex-col bg-navy-50/50">
@@ -71,7 +135,7 @@ export default function ChatBox({
             <ArrowLeft className="h-5 w-5" />
           </button>
 
-          <Avatar name={peerName} size="sm" />
+          <Avatar src={peerAvatar} name={peerName} size="sm" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               {isClient ? (
@@ -100,6 +164,7 @@ export default function ChatBox({
             key={msg.id}
             message={msg}
             isOwn={msg.senderId === currentUserId}
+            onPreviewImage={setPreviewImage}
           />
         ))}
         <div ref={endRef} />
@@ -107,15 +172,35 @@ export default function ChatBox({
 
       {/* Fixed Bottom Input Composer */}
       <div className="shrink-0 border-t border-navy-200 bg-white p-3 sm:p-4 space-y-2">
+        {activeError && (
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{activeError}</span>
+          </div>
+        )}
+
         {attachment && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs text-brand-800">
-            <span className="inline-flex items-center gap-1.5 truncate">
-              <Paperclip className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{attachment.fileName}</span>
+            <span className="inline-flex items-center gap-2 truncate">
+              {attachment.previewUrl ? (
+                <img
+                  src={attachment.previewUrl}
+                  alt={attachment.fileName}
+                  className="h-8 w-8 rounded object-cover border border-brand-200"
+                />
+              ) : (
+                <Paperclip className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="truncate">
+                {attachment.fileName} ({attachment.fileSize})
+              </span>
             </span>
             <button
               type="button"
-              onClick={() => setAttachment(null)}
+              onClick={clearAttachment}
               aria-label="Remove attachment"
               className="inline-flex h-7 w-7 items-center justify-center rounded text-brand-700 hover:bg-brand-100"
             >
@@ -128,6 +213,7 @@ export default function ChatBox({
           <input
             ref={fileInputRef}
             type="file"
+            accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.ppt,.pptx,.txt,.zip"
             onChange={handleFilePick}
             className="sr-only"
             aria-label="Attach file to message"
@@ -155,6 +241,7 @@ export default function ChatBox({
             type="submit"
             variant="primary"
             disabled={isSending || (!text.trim() && !attachment)}
+            isLoading={isSending}
             aria-label="Send message"
             className="shrink-0 px-3.5 sm:px-4"
             leftIcon={<Send className="h-4 w-4" />}
@@ -163,6 +250,39 @@ export default function ChatBox({
           </Button>
         </form>
       </div>
+
+      {/* Image Preview Lightbox Modal */}
+      <Modal
+        isOpen={Boolean(previewImage)}
+        onClose={() => setPreviewImage(null)}
+        title={previewImage?.fileName || 'Image Preview'}
+        size="lg"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setPreviewImage(null)}>
+              Close
+            </Button>
+            <Button
+              variant="primary"
+              isLoading={isDownloadingModal}
+              leftIcon={<Download className="h-4 w-4" />}
+              onClick={handleModalDownload}
+            >
+              Download Image
+            </Button>
+          </>
+        }
+      >
+        {previewImage?.url && (
+          <div className="flex justify-center rounded-xl bg-navy-950/5 p-2">
+            <img
+              src={previewImage.url}
+              alt={previewImage.fileName}
+              className="max-h-[65vh] w-auto rounded-lg object-contain"
+            />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

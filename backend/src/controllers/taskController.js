@@ -26,7 +26,7 @@ export const getMyTasks = asyncHandler(async (req, res) => {
 });
 
 export const getTaskById = asyncHandler(async (req, res) => {
-  const task = await taskService.getTaskById(req.params.id);
+  const task = await taskService.getTaskById(req.params.id, req.user?.id || null);
   res.status(200).json({
     success: true,
     task,
