@@ -7,18 +7,18 @@ import { APP_NAME, APP_TAGLINE } from '../../utils/constants';
 const INFO_MODALS = {
   contact: {
     title: 'Contact CampusCrew',
-    description: 'Prototype student marketplace support information.',
-    body: 'CampusCrew is currently in active MVP development. For partnership inquiries, campus ambassador interest, or feedback, reach out at hello@campuscrew.dev (placeholder contact address for V1).',
+    description: 'CampusCrew student marketplace support information.',
+    body: 'For partnership inquiries, campus ambassador interest, or support, reach out at hello@campuscrew.dev.',
   },
   terms: {
-    title: 'Terms and Conditions (MVP Preview)',
-    description: 'Placeholder terms for the CampusCrew frontend prototype.',
-    body: 'CampusCrew connects students for academic, technical, and creative collaboration. All tasks, proposals, earnings, and transactions shown in this V1 prototype are demo simulations without real payment processing.',
+    title: 'Terms and Conditions',
+    description: 'Platform collaboration terms for CampusCrew.',
+    body: 'CampusCrew connects students for academic, technical, and creative collaboration. Orders display an estimated 5% platform fee breakdown; online payment processing is not active yet.',
   },
   privacy: {
-    title: 'Privacy Policy (MVP Preview)',
-    description: 'How prototype data is stored locally.',
-    body: 'In this V1 frontend MVP, authentication sessions and marketplace actions are stored locally in your browser via localStorage. No personal data is transmitted to external servers.',
+    title: 'Privacy Policy',
+    description: 'How CampusCrew handles your account and task data.',
+    body: 'Account profiles, tasks, proposals, and messages are stored securely in CampusCrew backend databases, and uploaded files are stored via Cloudinary. Physical pickup addresses are shared only with the freelancer whose proposal you accept.',
   },
 };
 
@@ -152,7 +152,7 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-navy-100 pt-6 text-xs text-navy-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {APP_NAME}. Built for student collaboration.</p>
-          <p>Frontend MVP • Demo data only (no real payments active)</p>
+          <p>CampusCrew • Estimated 5% fee shown (payments not active yet)</p>
         </div>
       </div>
 

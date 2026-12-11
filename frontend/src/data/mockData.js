@@ -244,34 +244,34 @@ export const CATEGORY_DETAILS = [
   {
     name: 'Programming & Development',
     description: 'React sites, Python scripts, API integrations, bug fixes & mini-projects.',
-    taskCountLabel: '42 demo tasks',
+    taskCountLabel: 'Web, Scripts & APIs',
   },
   {
     name: 'Presentations & PPT',
     description: 'Hackathon pitch decks, seminar slides, thesis defenses & data charts.',
-    taskCountLabel: '31 demo tasks',
+    taskCountLabel: 'Decks & Slides',
   },
   {
     name: 'Assignments & Documentation',
     description:
       'Handwritten assignments, practical lab copies, SRS docs, ER diagrams & technical guides.',
-    taskCountLabel: '38 demo tasks',
+    taskCountLabel: 'Online & Physical',
   },
   {
     name: 'Graphic Design',
     description:
       'Engineering graphics sheets, hand-drawn physical sketches, club posters & UI mockups.',
-    taskCountLabel: '27 demo tasks',
+    taskCountLabel: 'Digital & Physical',
   },
   {
     name: 'Video Editing',
     description: 'Campus aftermovies, Instagram reels, tutorials & motion typography.',
-    taskCountLabel: '19 demo tasks',
+    taskCountLabel: 'Reels & Aftermovies',
   },
   {
     name: 'Research & Writing',
     description: 'Literature syntheses, IEEE formatting, case studies & technical blogs.',
-    taskCountLabel: '24 demo tasks',
+    taskCountLabel: 'Reports & Papers',
   },
 ];
 

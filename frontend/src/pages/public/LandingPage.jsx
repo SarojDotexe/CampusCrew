@@ -13,10 +13,7 @@ import {
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
 import { CategoryCard, FreelancerCard, TaskCard } from '../../components/marketplace';
-import {
-  CATEGORY_DETAILS,
-  DEMO_PLATFORM_STATS,
-} from '../../data/mockData';
+import { CATEGORY_DETAILS } from '../../data/mockData';
 import { freelancerService } from '../../services/freelancerService';
 import { taskService } from '../../services/taskService';
 
@@ -338,39 +335,6 @@ export default function LandingPage() {
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* 6. STATISTICS SECTION (DEMO FIGURES) */}
-      <section className="border-t border-navy-200/80 bg-navy-900 py-12 sm:py-14 text-white">
-        <div className="container-app">
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-white sm:text-2xl">
-                Built for Growing Student Communities
-              </h2>
-              <p className="mt-1 text-sm text-navy-300">
-                Illustrative demo figures showing CampusCrew’s target marketplace scale.
-              </p>
-            </div>
-            <Badge variant="navy" className="w-fit border-navy-700 bg-navy-800 text-navy-200">
-              Demo Metrics
-            </Badge>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {DEMO_PLATFORM_STATS.map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-xl border border-navy-800 bg-navy-800/60 p-5"
-              >
-                <p className="font-display text-2xl font-extrabold text-white sm:text-3xl">
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-xs sm:text-sm text-navy-300">{stat.label}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
