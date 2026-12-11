@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, MapPin } from 'lucide-react';
+import { Lock, MapPin, Phone } from 'lucide-react';
 
 /**
  * Displays physical pickup point details for authorized participants (client owner
@@ -57,6 +57,20 @@ export default function PickupPointCard({ isPhysicalRequired, pickupPoint }) {
           </p>
           <p className="text-navy-800">{pickupPoint.address}</p>
         </div>
+        {pickupPoint.contactPhone && (
+          <div className="sm:col-span-2">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+              Client Contact Phone
+            </p>
+            <a
+              href={`tel:${pickupPoint.contactPhone.replace(/\s+/g, '')}`}
+              className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline"
+            >
+              <Phone className="h-3.5 w-3.5 shrink-0" />
+              <span>{pickupPoint.contactPhone}</span>
+            </a>
+          </div>
+        )}
         {pickupPoint.instructions && (
           <div className="sm:col-span-2">
             <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">

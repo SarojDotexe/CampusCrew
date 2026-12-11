@@ -125,6 +125,12 @@ export function validateTaskForm(values) {
     if (!/^\d{6}$/.test((pickup.pinCode || '').trim())) {
       errors['pickupPoint.pinCode'] = 'Enter a valid 6-digit PIN code.';
     }
+    if (pickup.contactPhone?.trim()) {
+      const cleanedPhone = pickup.contactPhone.trim().replace(/[\s\-()]/g, '');
+      if (!/^\+?\d{10,15}$/.test(cleanedPhone)) {
+        errors['pickupPoint.contactPhone'] = 'Enter a valid 10-15 digit phone number.';
+      }
+    }
   }
 
   return errors;

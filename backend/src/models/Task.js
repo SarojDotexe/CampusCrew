@@ -109,6 +109,7 @@ const taskSchema = new mongoose.Schema(
       city: { type: String, trim: true, default: '', maxlength: 100 },
       state: { type: String, trim: true, default: '', maxlength: 100 },
       pinCode: { type: String, trim: true, default: '', maxlength: 12 },
+      contactPhone: { type: String, trim: true, default: '', maxlength: 20 },
       instructions: { type: String, trim: true, default: '', maxlength: 500 },
     },
   },

@@ -38,6 +38,7 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
           city: rawPickup.city || '',
           state: rawPickup.state || '',
           pinCode: rawPickup.pinCode || '',
+          contactPhone: rawPickup.contactPhone || '',
           instructions: rawPickup.instructions || '',
         }
       : null;

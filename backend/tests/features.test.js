@@ -222,6 +222,7 @@ describe('CampusCrew Enhancements (Profile Images, Physical Tasks, Unread, Attac
           city: 'Kolkata',
           state: 'West Bengal',
           pinCode: '700091',
+          contactPhone: '+91 9876543210',
           instructions: 'Call on arrival around 5 PM.',
         },
       });
@@ -259,12 +260,13 @@ describe('CampusCrew Enhancements (Profile Images, Physical Tasks, Unread, Attac
       clientId: clientUser._id,
     });
 
-    // Accepted freelancer CAN see pickupPoint, while unrelated freelancer STILL cannot
+    // Accepted freelancer CAN see pickupPoint (including contactPhone), while unrelated freelancer STILL cannot
     const acceptedRes = await request(app)
       .get(`/api/tasks/${createdTaskId}`)
       .set('Authorization', `Bearer ${freelancerToken}`);
     expect(acceptedRes.status).toBe(200);
     expect(acceptedRes.body.task.pickupPoint.address).toContain('Hostel Block C');
+    expect(acceptedRes.body.task.pickupPoint.contactPhone).toBe('+91 9876543210');
 
     const intruderAfterRes = await request(app)
       .get(`/api/tasks/${createdTaskId}`)

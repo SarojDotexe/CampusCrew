@@ -56,6 +56,7 @@ export const taskService = {
               city: formValues.pickupPoint?.city?.trim() || '',
               state: formValues.pickupPoint?.state?.trim() || '',
               pinCode: formValues.pickupPoint?.pinCode?.trim() || '',
+              contactPhone: formValues.pickupPoint?.contactPhone?.trim() || '',
               instructions: formValues.pickupPoint?.instructions?.trim() || '',
             },
           }

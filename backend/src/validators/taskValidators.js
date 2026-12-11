@@ -32,6 +32,7 @@ function normalizePickupPoint(raw) {
       city: '',
       state: '',
       pinCode: '',
+      contactPhone: '',
       instructions: '',
     };
   }
@@ -41,6 +42,7 @@ function normalizePickupPoint(raw) {
     city: String(raw.city || '').trim(),
     state: String(raw.state || '').trim(),
     pinCode: String(raw.pinCode || '').trim(),
+    contactPhone: String(raw.contactPhone || '').trim(),
     instructions: String(raw.instructions || '').trim(),
   };
 }
@@ -81,6 +83,16 @@ function validateRequiredPickupFields(pickup, ctx) {
       message: 'Enter a valid 6-digit PIN code.',
     });
   }
+  if (pickup.contactPhone) {
+    const cleanedPhone = pickup.contactPhone.replace(/[\s\-()]/g, '');
+    if (!/^\+?\d{10,15}$/.test(cleanedPhone)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['pickupPoint', 'contactPhone'],
+        message: 'Enter a valid 10-15 digit contact phone number.',
+      });
+    }
+  }
 }
 
 const pickupPointInputSchema = z.object({
@@ -89,6 +101,7 @@ const pickupPointInputSchema = z.object({
   city: z.string().trim().max(100).optional().default(''),
   state: z.string().trim().max(100).optional().default(''),
   pinCode: z.string().trim().max(12).optional().default(''),
+  contactPhone: z.string().trim().max(20).optional().default(''),
   instructions: z.string().trim().max(500).optional().default(''),
 });
 

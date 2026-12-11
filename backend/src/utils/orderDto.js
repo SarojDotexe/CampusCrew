@@ -25,6 +25,7 @@ export function toOrderDTO(orderDoc) {
             city: o.taskId.pickupPoint.city || '',
             state: o.taskId.pickupPoint.state || '',
             pinCode: o.taskId.pickupPoint.pinCode || '',
+            contactPhone: o.taskId.pickupPoint.contactPhone || '',
             instructions: o.taskId.pickupPoint.instructions || '',
           }
         : null,

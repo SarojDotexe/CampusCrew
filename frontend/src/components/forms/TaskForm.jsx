@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, IndianRupee, Lock, MapPin, Send } from 'lucide-react';
+import { Calendar, IndianRupee, Lock, MapPin, Phone, Send } from 'lucide-react';
 import { Badge, Button, Input, Select } from '../common';
 import FileUpload from './FileUpload';
 import { TASK_CATEGORIES } from '../../utils/constants';
@@ -12,6 +12,7 @@ const EMPTY_PICKUP_POINT = {
   city: '',
   state: '',
   pinCode: '',
+  contactPhone: '',
   instructions: '',
 };
 
@@ -291,6 +292,18 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                 required
               />
             </div>
+
+            <Input
+              label="Client Contact Phone Number (Optional)"
+              type="tel"
+              inputMode="tel"
+              placeholder="e.g., +91 9876543210"
+              value={values.pickupPoint.contactPhone}
+              onChange={handlePickupChange('contactPhone')}
+              error={errors['pickupPoint.contactPhone']}
+              leftIcon={<Phone className="h-4 w-4" />}
+              helperText="Optional — shared only with the freelancer whose proposal is accepted"
+            />
 
             <div>
               <label
