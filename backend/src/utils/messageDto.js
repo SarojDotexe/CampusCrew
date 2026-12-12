@@ -5,23 +5,28 @@ export function toConversationDTO(convDoc) {
   if (!convDoc) return null;
   const c = typeof convDoc.toObject === 'function' ? convDoc.toObject() : convDoc;
 
-  const isPopTask = c.taskId && typeof c.taskId === 'object' && c.taskId.title;
-  const isPopOrder = c.orderId && typeof c.orderId === 'object' && c.orderId.clientId;
+  const isPopTask = Boolean(c.taskId && typeof c.taskId === 'object' && c.taskId.title);
+  const isPopOrder = Boolean(c.orderId && typeof c.orderId === 'object' && c.orderId.clientId);
   const participantsArr = Array.isArray(c.participants) ? c.participants : [];
 
-  const getUserInfo = (targetId) => {
-    const found = participantsArr.find(
-      (p) => typeof p === 'object' && p.name && String(p._id) === String(targetId)
-    );
-    return found
+  const participantProfiles = participantsArr.map((p) =>
+    typeof p === 'object' && p.name
       ? {
-          id: String(found._id),
-          name: found.name,
-          role: found.role,
-          avatar: found.profilePicture?.url || '',
+          id: String(p._id),
+          name: p.name,
+          role: p.role || 'client',
+          avatar: p.profilePicture?.url || '',
         }
-      : null;
-  };
+      : {
+          id: String(p?._id || p),
+          name: 'Student',
+          role: 'client',
+          avatar: '',
+        }
+  );
+
+  const getUserInfo = (targetId) =>
+    participantProfiles.find((p) => String(p.id) === String(targetId)) || null;
 
   let clientId = '';
   let clientName = 'Client';
@@ -40,26 +45,29 @@ export function toConversationDTO(convDoc) {
     freelancerName = freelancerInfo?.name || 'Freelancer';
     freelancerAvatar = freelancerInfo?.avatar || '';
   } else {
-    const clientParticipant = participantsArr.find((p) => typeof p === 'object' && p.role === 'client');
-    const freelancerParticipant = participantsArr.find(
-      (p) => typeof p === 'object' && p.role === 'freelancer'
-    );
-    clientId = clientParticipant ? String(clientParticipant._id) : String(participantsArr[0] || '');
-    freelancerId = freelancerParticipant
-      ? String(freelancerParticipant._id)
-      : String(participantsArr[1] || '');
-    clientName = clientParticipant?.name || 'Client';
-    clientAvatar = clientParticipant?.profilePicture?.url || '';
-    freelancerName = freelancerParticipant?.name || 'Freelancer';
-    freelancerAvatar = freelancerParticipant?.profilePicture?.url || '';
+    const clientParticipant = participantProfiles.find((p) => p.role === 'client');
+    const freelancerParticipant = participantProfiles.find((p) => p.role === 'freelancer');
+    clientId = clientParticipant?.id || participantProfiles[0]?.id || '';
+    freelancerId = freelancerParticipant?.id || participantProfiles[1]?.id || '';
+    clientName = clientParticipant?.name || participantProfiles[0]?.name || 'Client';
+    clientAvatar = clientParticipant?.avatar || participantProfiles[0]?.avatar || '';
+    freelancerName = freelancerParticipant?.name || participantProfiles[1]?.name || 'Freelancer';
+    freelancerAvatar = freelancerParticipant?.avatar || participantProfiles[1]?.avatar || '';
   }
+
+  const conversationType = c.conversationType || (c.orderId ? 'order' : 'direct');
 
   return {
     id: String(c._id || c.id),
-    orderId: isPopOrder ? String(c.orderId._id) : String(c.orderId),
-    taskId: isPopTask ? String(c.taskId._id) : String(c.taskId),
-    taskTitle: isPopTask ? c.taskId.title : c.taskTitle || 'Student Project',
-    participants: participantsArr.map((p) => String(p?._id || p)),
+    conversationType,
+    orderId: isPopOrder ? String(c.orderId._id) : c.orderId ? String(c.orderId) : null,
+    proposalId: c.proposalId ? String(c.proposalId?._id || c.proposalId) : null,
+    taskId: isPopTask ? String(c.taskId._id) : c.taskId ? String(c.taskId) : null,
+    taskTitle: isPopTask
+      ? c.taskId.title
+      : c.taskTitle || (conversationType === 'direct' ? 'Direct Conversation' : 'Student Project'),
+    participants: participantProfiles.map((p) => p.id),
+    participantProfiles,
     clientId,
     clientName,
     clientAvatar,

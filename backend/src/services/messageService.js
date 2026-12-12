@@ -3,6 +3,8 @@ import { Conversation } from '../models/Conversation.js';
 import { Message } from '../models/Message.js';
 import { Order } from '../models/Order.js';
 import { Proposal } from '../models/Proposal.js';
+import { Task } from '../models/Task.js';
+import { User } from '../models/User.js';
 import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
 import { toConversationDTO, toMessageDTO } from '../utils/messageDto.js';
@@ -14,8 +16,20 @@ function isParticipant(participants, userId) {
   );
 }
 
+function makeParticipantKey(idA, idB) {
+  return [String(idA), String(idB)].sort().join('_');
+}
+
 function canRunModelQuery(fn) {
   return mongoose.connection.readyState === 1 || typeof fn?.mock === 'object';
+}
+
+async function populateConversationDoc(conv) {
+  if (!conv || typeof conv.populate !== 'function') return conv;
+  await conv.populate('taskId', 'title');
+  await conv.populate('orderId', 'clientId freelancerId orderStatus');
+  await conv.populate('participants', 'name role profilePicture');
+  return conv;
 }
 
 export const messageService = {
@@ -47,6 +61,75 @@ export const messageService = {
     return baseList;
   },
 
+  async openDirectConversation(recipientId, userId) {
+    if (String(recipientId) === String(userId)) {
+      throw new AppError('You cannot start a direct conversation with yourself.', 400, 'SELF_MESSAGE_NOT_ALLOWED');
+    }
+
+    const recipient = await User.findById(recipientId);
+    if (!recipient) {
+      throw new AppError('Recipient user not found.', 404, 'USER_NOT_FOUND');
+    }
+
+    const participantKey = makeParticipantKey(userId, recipientId);
+    let conversation = await Conversation.findOne({
+      participantKey,
+      conversationType: 'direct',
+    });
+
+    if (!conversation) {
+      conversation = await Conversation.create({
+        conversationType: 'direct',
+        participants: [userId, recipientId],
+        participantKey,
+        lastMessage: 'Direct conversation started.',
+        lastMessageAt: new Date(),
+      });
+    }
+
+    await populateConversationDoc(conversation);
+    return toConversationDTO(conversation);
+  },
+
+  async openProposalConversation(proposalId, userId) {
+    const proposal = await Proposal.findById(proposalId);
+    if (!proposal) {
+      throw new AppError('Proposal not found.', 404, 'PROPOSAL_NOT_FOUND');
+    }
+
+    const task = await Task.findById(proposal.taskId);
+    if (!task) {
+      throw new AppError('Associated task not found.', 404, 'TASK_NOT_FOUND');
+    }
+
+    const clientId = String(task.clientId?._id || task.clientId);
+    const freelancerId = String(proposal.freelancerId?._id || proposal.freelancerId);
+
+    if (String(userId) !== clientId && String(userId) !== freelancerId) {
+      throw new AppError(
+        'Only the task client and proposal freelancer can access this negotiation chat.',
+        403,
+        'FORBIDDEN'
+      );
+    }
+
+    let conversation = await Conversation.findOne({ proposalId: proposal._id });
+    if (!conversation) {
+      conversation = await Conversation.create({
+        conversationType: 'proposal',
+        proposalId: proposal._id,
+        taskId: task._id,
+        participants: [task.clientId, proposal.freelancerId],
+        participantKey: makeParticipantKey(clientId, freelancerId),
+        lastMessage: `Proposal discussion for "${task.title}".`,
+        lastMessageAt: new Date(),
+      });
+    }
+
+    await populateConversationDoc(conversation);
+    return toConversationDTO(conversation);
+  },
+
   async getOrCreateOrderConversation(orderId, userId) {
     const order = await Order.findById(orderId);
     if (!order) {
@@ -67,18 +150,18 @@ export const messageService = {
     let conversation = await Conversation.findOne({ orderId });
     if (!conversation) {
       conversation = await Conversation.create({
+        conversationType: 'order',
         orderId: order._id,
+        proposalId: order.proposalId,
         taskId: order.taskId,
         participants: [order.clientId, order.freelancerId],
+        participantKey: makeParticipantKey(clientId, freelancerId),
         lastMessage: 'Order conversation started.',
         lastMessageAt: new Date(),
       });
     }
 
-    await conversation.populate('taskId', 'title');
-    await conversation.populate('orderId', 'clientId freelancerId orderStatus');
-    await conversation.populate('participants', 'name role profilePicture');
-
+    await populateConversationDoc(conversation);
     return toConversationDTO(conversation);
   },
 
@@ -228,8 +311,10 @@ export const messageService = {
     if (role === 'freelancer' && canRunModelQuery(Proposal.find)) {
       const acceptedDocs = await Proposal.find({
         freelancerId: userId,
-        status: 'Accepted',
-        freelancerSeenAt: null,
+        $or: [
+          { status: 'Accepted', freelancerSeenAt: null },
+          { agreementStatus: 'Pending Freelancer Confirmation', freelancerSeenAt: null },
+        ],
       })
         .populate('taskId', 'title')
         .sort({ updatedAt: -1 });
@@ -241,6 +326,7 @@ export const messageService = {
           id: String(obj._id),
           taskId: String(obj.taskId?._id || obj.taskId),
           taskTitle: obj.taskId?.title || 'Accepted Project',
+          agreementStatus: obj.agreementStatus || 'Confirmed',
           acceptedAt: obj.updatedAt,
         };
       });

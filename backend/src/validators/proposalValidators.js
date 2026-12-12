@@ -46,3 +46,15 @@ export const createProposalSchema = z
     estimatedDelivery: data.estimatedDelivery ?? data.deliveryDays,
     coverMessage: data.coverMessage,
   }));
+
+export const acceptProposalBodySchema = z
+  .object({
+    agreedPrice: z.coerce
+      .number({ invalid_type_error: 'Agreed price must be a valid number.' })
+      .min(100, 'Minimum agreed price is ₹100.')
+      .max(500000, 'Agreed price exceeds maximum allowed amount.')
+      .optional(),
+  })
+  .transform((data) => ({
+    agreedPriceRupees: data.agreedPrice,
+  }));

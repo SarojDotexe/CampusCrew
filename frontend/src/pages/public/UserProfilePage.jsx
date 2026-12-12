@@ -1,0 +1,231 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Award,
+  CheckCircle2,
+  GraduationCap,
+  MessageSquare,
+  Star,
+} from 'lucide-react';
+import { PublicLayout } from '../../components/layout';
+import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
+import { ReviewCard } from '../../components/marketplace';
+import { useAuth } from '../../hooks/useAuth';
+import { freelancerService } from '../../services/freelancerService';
+import { messageService } from '../../services/messageService';
+import { USER_ROLES } from '../../utils/constants';
+
+/**
+ * Public User Profile page supporting both Client and Freelancer profiles with direct messaging.
+ */
+export default function UserProfilePage() {
+  const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+
+  const [profile, setProfile] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [isStartingChat, setIsStartingChat] = useState(false);
+  const [chatError, setChatError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfile() {
+      setIsLoading(true);
+      setError('');
+      try {
+        const data = await freelancerService.getPublicUserProfile(id);
+        if (active) {
+          setProfile(data.user);
+          setReviews(data.reviews || []);
+        }
+      } catch (err) {
+        if (active) setError(err.message || 'User profile not found.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const isOwnProfile = Boolean(user && profile && user.id === profile.id);
+  const isFreelancer = profile?.role === USER_ROLES.FREELANCER;
+
+  const handleStartMessage = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: { pathname: location.pathname } } });
+      return;
+    }
+    if (!profile || isOwnProfile) return;
+
+    setIsStartingChat(true);
+    setChatError('');
+    try {
+      const conversation = await messageService.openDirectConversation(profile.id);
+      const baseMessagesPath =
+        user.role === USER_ROLES.FREELANCER ? '/freelancer/messages' : '/client/messages';
+      navigate(`${baseMessagesPath}?conversationId=${conversation.id}`);
+    } catch (err) {
+      setChatError(err.message || 'Unable to start conversation.');
+    } finally {
+      setIsStartingChat(false);
+    }
+  };
+
+  return (
+    <PublicLayout>
+      <div className="container-app py-6 sm:py-10 space-y-6">
+        <div>
+          <Link
+            to="/explore"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-navy-600 hover:text-brand-600"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to Marketplace</span>
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <Loader label="Loading user profile..." />
+        ) : error || !profile ? (
+          <EmptyState
+            title="Profile not found"
+            description={error || 'This CampusCrew student profile could not be found.'}
+            action={
+              <Link to="/explore">
+                <Button variant="primary">Browse Open Tasks</Button>
+              </Link>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <aside className="space-y-6 lg:col-span-4">
+              <section className="card-surface p-6 space-y-5">
+                <div className="flex flex-col items-center text-center space-y-3">
+                  <Avatar src={profile.avatar} name={profile.fullName} size="xl" />
+                  <div className="space-y-1.5">
+                    <h1 className="text-xl font-bold text-navy-900">{profile.fullName}</h1>
+                    <Badge variant="primary" size="sm" className="capitalize">
+                      {profile.role}
+                    </Badge>
+                    <p className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy-700 pt-1">
+                      <GraduationCap className="h-4 w-4 shrink-0 text-brand-600" />
+                      <span>{profile.college || 'CampusCrew Student'}</span>
+                    </p>
+                    {profile.program && (
+                      <p className="text-xs text-navy-500">
+                        {profile.program}
+                        {profile.academicYear ? ` • ${profile.academicYear}` : ''}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {!isOwnProfile && (
+                  <div className="space-y-2">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      fullWidth
+                      isLoading={isStartingChat}
+                      onClick={handleStartMessage}
+                      leftIcon={<MessageSquare className="h-4 w-4" />}
+                    >
+                      {isAuthenticated ? 'Message' : 'Login to Message'}
+                    </Button>
+                    {chatError && (
+                      <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{chatError}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {isFreelancer && (
+                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 p-4 text-center">
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                        Avg Rating
+                      </p>
+                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
+                        <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                        {profile.ratingAvg ? Number(profile.ratingAvg).toFixed(1) : 'New'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                        Completed
+                      </p>
+                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        {profile.completedProjects || 0}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </aside>
+
+            <div className="space-y-6 lg:col-span-8">
+              <section className="card-surface p-6 space-y-3">
+                <h2 className="text-base font-semibold text-navy-900">About</h2>
+                <p className="text-sm sm:text-base text-navy-700 leading-relaxed">
+                  {profile.bio ||
+                    (isFreelancer
+                      ? 'Student freelancer ready to collaborate on campus projects.'
+                      : 'CampusCrew student client posting academic and creative tasks.')}
+                </p>
+              </section>
+
+              {isFreelancer && profile.skills?.length > 0 && (
+                <section className="card-surface p-6 space-y-3">
+                  <h2 className="text-base font-semibold text-navy-900">Verified Skills</h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {profile.skills.map((skill) => (
+                      <Badge key={skill} variant="primary" size="sm">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {isFreelancer && (
+                <section className="card-surface p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-base font-semibold text-navy-900">
+                      Client Reviews ({reviews.length})
+                    </h2>
+                    <Award className="h-4 w-4 text-amber-500" />
+                  </div>
+                  {reviews.length === 0 ? (
+                    <EmptyState
+                      title="No client reviews yet"
+                      description="Reviews appear here automatically after this student completes an order."
+                      className="border-0 bg-navy-50/60 py-8 shadow-none"
+                    />
+                  ) : (
+                    <div className="space-y-3">
+                      {reviews.map((review) => (
+                        <ReviewCard key={review.id} review={review} />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </PublicLayout>
+  );
+}

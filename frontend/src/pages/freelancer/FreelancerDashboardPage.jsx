@@ -74,21 +74,38 @@ export default function FreelancerDashboardPage() {
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div className="space-y-0.5 text-sm">
                   <p className="font-semibold">
-                    {acceptedProposalsCount === 1
-                      ? 'Your proposal was accepted!'
-                      : `${acceptedProposalsCount} of your proposals were accepted!`}
+                    {recentAcceptedProposals[0]?.agreementStatus === 'Pending Freelancer Confirmation'
+                      ? 'Agreement confirmation requested!'
+                      : acceptedProposalsCount === 1
+                        ? 'Your proposal was accepted!'
+                        : `${acceptedProposalsCount} proposals need your attention!`}
                   </p>
                   {recentAcceptedProposals[0]?.taskTitle && (
                     <p className="text-xs text-emerald-800">
-                      Project: {recentAcceptedProposals[0].taskTitle} &bull; Order and chat are now active.
+                      Project: {recentAcceptedProposals[0].taskTitle} &bull;{' '}
+                      {recentAcceptedProposals[0]?.agreementStatus ===
+                      'Pending Freelancer Confirmation'
+                        ? 'Review terms and confirm to unlock pickup details.'
+                        : 'Order and chat are now active.'}
                     </p>
                   )}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <Link to="/freelancer/projects" onClick={markProposalsSeen}>
+                <Link
+                  to={
+                    recentAcceptedProposals[0]?.agreementStatus ===
+                    'Pending Freelancer Confirmation'
+                      ? '/freelancer/proposals'
+                      : '/freelancer/projects'
+                  }
+                  onClick={markProposalsSeen}
+                >
                   <Button variant="primary" size="sm">
-                    View Active Projects
+                    {recentAcceptedProposals[0]?.agreementStatus ===
+                    'Pending Freelancer Confirmation'
+                      ? 'Review & Confirm'
+                      : 'View Active Projects'}
                   </Button>
                 </Link>
                 <Link to="/freelancer/messages" onClick={markProposalsSeen}>

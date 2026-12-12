@@ -14,6 +14,18 @@ export const messageOrderParamSchema = z.object({
   }),
 });
 
+export const proposalConversationParamSchema = z.object({
+  proposalId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Invalid proposal ID format.',
+  }),
+});
+
+export const directConversationBodySchema = z.object({
+  recipientId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Valid recipientId is required.',
+  }),
+});
+
 export const attachmentDownloadParamSchema = z.object({
   conversationId: z.string().refine((val) => mongoose.Types.ObjectId.isValid(val), {
     message: 'Invalid conversation ID format.',

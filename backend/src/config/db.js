@@ -19,6 +19,27 @@ export async function connectDatabase(mongoUri) {
   });
 
   console.log(`[CampusCrew DB] Connected to MongoDB (${connection.connection.name})`);
+
+  // Ensure legacy non-partial unique orderId index on conversations is upgraded cleanly
+  // without altering existing conversation documents.
+  try {
+    const convCollection = mongoose.connection.collection('conversations');
+    const indexes = await convCollection.indexes();
+    const legacyOrderIdx = indexes.find(
+      (idx) => idx.name === 'orderId_1' && idx.unique && !idx.partialFilterExpression && !idx.sparse
+    );
+    if (legacyOrderIdx) {
+      await convCollection.dropIndex('orderId_1');
+      await convCollection.createIndex(
+        { orderId: 1 },
+        { unique: true, partialFilterExpression: { orderId: { $type: 'objectId' } } }
+      );
+      console.log('[CampusCrew DB] Upgraded conversations.orderId_1 to partial unique index.');
+    }
+  } catch {
+    // Collection may not exist on first boot; Mongoose schema indexes will be created normally.
+  }
+
   return connection;
 }
 

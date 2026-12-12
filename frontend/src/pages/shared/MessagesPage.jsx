@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '../../components/layout';
 import { Loader } from '../../components/common';
 import { ChatBox, ConversationList } from '../../components/messaging';
@@ -13,6 +14,8 @@ import { cn } from '../../utils/cn';
  */
 export default function MessagesPage() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedConversationId = searchParams.get('conversationId');
   const {
     unreadByConversation,
     connectionStatus,
@@ -42,9 +45,16 @@ export default function MessagesPage() {
         if (active) {
           setConversations(list);
           if (list.length > 0) {
-            setActiveConversation((prev) =>
-              prev ? list.find((c) => c.id === prev.id) || list[0] : list[0]
-            );
+            setActiveConversation((prev) => {
+              if (requestedConversationId) {
+                const matched = list.find((c) => c.id === requestedConversationId);
+                if (matched) return matched;
+              }
+              return prev ? list.find((c) => c.id === prev.id) || list[0] : list[0];
+            });
+            if (requestedConversationId) {
+              setMobileShowChat(true);
+            }
           }
         }
       } finally {
@@ -55,7 +65,7 @@ export default function MessagesPage() {
     return () => {
       active = false;
     };
-  }, [user.id]);
+  }, [user.id, requestedConversationId]);
 
   useEffect(() => {
     let active = true;
@@ -125,6 +135,10 @@ export default function MessagesPage() {
     setSendError('');
     setActiveConversation(conv);
     setMobileShowChat(true);
+    if (searchParams.get('conversationId')) {
+      searchParams.delete('conversationId');
+      setSearchParams(searchParams, { replace: true });
+    }
     markConversationRead(conv.id);
   };
 

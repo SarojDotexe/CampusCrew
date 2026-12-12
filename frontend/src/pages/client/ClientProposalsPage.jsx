@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, IndianRupee } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
-import { Button, EmptyState, Loader, Modal, Select } from '../../components/common';
+import { Button, EmptyState, Input, Loader, Modal, Select } from '../../components/common';
 import { ProposalCard } from '../../components/marketplace';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
+import { messageService } from '../../services/messageService';
 import { proposalService } from '../../services/proposalService';
 import { taskService } from '../../services/taskService';
 import { formatCurrency } from '../../utils/formatters';
@@ -14,6 +16,8 @@ const STATUS_TABS = ['All', 'Pending', 'Accepted', 'Rejected'];
 
 export default function ClientProposalsPage() {
   const { user } = useAuth();
+  const { subscribeToProposals } = useRealtime();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [proposals, setProposals] = useState([]);
@@ -24,6 +28,8 @@ export default function ClientProposalsPage() {
   const [statusFilter, setStatusFilter] = useState('All');
 
   const [confirmAcceptProposal, setConfirmAcceptProposal] = useState(null);
+  const [agreedPriceInput, setAgreedPriceInput] = useState('');
+  const [modalError, setModalError] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
@@ -43,8 +49,12 @@ export default function ClientProposalsPage() {
 
   useEffect(() => {
     loadData();
+    const unsubscribe = subscribeToProposals(() => {
+      loadData();
+    });
+    return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user.id]);
+  }, [user.id, subscribeToProposals]);
 
   const taskFilterOptions = useMemo(
     () => [
@@ -73,16 +83,32 @@ export default function ClientProposalsPage() {
     setSearchParams(searchParams, { replace: true });
   };
 
+  const openAcceptModal = (proposal) => {
+    setConfirmAcceptProposal(proposal);
+    setAgreedPriceInput(String(proposal.proposedPrice ?? ''));
+    setModalError('');
+  };
+
   const handleConfirmAccept = async () => {
     if (!confirmAcceptProposal) return;
+
+    const finalNum = Number(agreedPriceInput);
+    if (!agreedPriceInput || Number.isNaN(finalNum) || finalNum < 100) {
+      setModalError('Enter a valid final agreed price of at least ₹100.');
+      return;
+    }
+
     setIsProcessing(true);
+    setModalError('');
     setFeedback({ type: '', text: '' });
     try {
-      await proposalService.acceptProposal(confirmAcceptProposal.id, user);
+      const result = await proposalService.acceptProposal(confirmAcceptProposal.id, finalNum);
       await loadData();
       setFeedback({
         type: 'success',
-        text: `Accepted ${confirmAcceptProposal.freelancerName}'s proposal! An active project order and messaging conversation were created, and other pending bids for this task were closed.`,
+        text: result.requiresFreelancerConfirmation
+          ? `Confirmation request sent to ${confirmAcceptProposal.freelancerName} for ${formatCurrency(finalNum)}. Full pickup details stay private until they confirm.`
+          : `Accepted ${confirmAcceptProposal.freelancerName}'s proposal for ${formatCurrency(finalNum)}! An active order and conversation are ready.`,
       });
       setConfirmAcceptProposal(null);
     } catch (err) {
@@ -109,10 +135,23 @@ export default function ClientProposalsPage() {
     }
   };
 
+  const handleMessageFreelancer = async (proposal) => {
+    setIsProcessing(true);
+    setFeedback({ type: '', text: '' });
+    try {
+      const conversation = await messageService.openProposalConversation(proposal.id);
+      navigate(`/client/messages?conversationId=${conversation.id}`);
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message || 'Unable to open proposal chat.' });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <DashboardLayout
       title="Received Proposals"
-      subtitle="Compare prices, delivery timelines, and select a student freelancer"
+      subtitle="Negotiate details via chat, record the agreed price, and select a freelancer"
     >
       {feedback.text && (
         <div
@@ -191,8 +230,9 @@ export default function ClientProposalsPage() {
               proposal={proposal}
               mode="client"
               isProcessing={isProcessing}
-              onAccept={(p) => setConfirmAcceptProposal(p)}
+              onAccept={openAcceptModal}
               onReject={handleReject}
+              onMessage={handleMessageFreelancer}
             />
           ))}
         </div>
@@ -202,7 +242,11 @@ export default function ClientProposalsPage() {
       <Modal
         isOpen={Boolean(confirmAcceptProposal)}
         onClose={() => !isProcessing && setConfirmAcceptProposal(null)}
-        title="Accept This Proposal?"
+        title={
+          confirmAcceptProposal?.taskIsPhysicalRequired
+            ? 'Send Agreement Confirmation Request?'
+            : 'Accept This Proposal?'
+        }
         description={confirmAcceptProposal?.taskTitle}
         footer={
           <>
@@ -218,30 +262,51 @@ export default function ClientProposalsPage() {
               isLoading={isProcessing}
               onClick={handleConfirmAccept}
             >
-              Confirm &amp; Start Project
+              {confirmAcceptProposal?.taskIsPhysicalRequired
+                ? 'Send Confirmation Request'
+                : 'Confirm & Start Project'}
             </Button>
           </>
         }
       >
         {confirmAcceptProposal && (
-          <div className="space-y-3 text-sm text-navy-600 leading-relaxed">
+          <div className="space-y-4 text-sm text-navy-600 leading-relaxed">
             <p>
-              You are about to hire{' '}
-              <strong className="text-navy-900">{confirmAcceptProposal.freelancerName}</strong> for{' '}
-              <strong className="text-navy-900">
-                {formatCurrency(confirmAcceptProposal.proposedPrice)}
-              </strong>{' '}
-              with an estimated delivery of{' '}
-              <strong className="text-navy-900">
-                {confirmAcceptProposal.deliveryDays} days
-              </strong>
-              .
+              Selected freelancer:{' '}
+              <strong className="text-navy-900">{confirmAcceptProposal.freelancerName}</strong>{' '}
+              (Original quote: <strong>{formatCurrency(confirmAcceptProposal.proposedPrice)}</strong>
+              , Delivery: <strong>{confirmAcceptProposal.deliveryDays} days</strong>).
             </p>
-            <p className="rounded-xl bg-navy-50 p-3 text-xs text-navy-600">
-              Accepting creates an active project order, unlocks direct messaging, marks the task{' '}
-              <strong>In Progress</strong>, and automatically rejects any other pending proposals
-              for this task.
-            </p>
+
+            <Input
+              label="Final Agreed Price (₹ INR)"
+              type="number"
+              inputMode="numeric"
+              min="100"
+              value={agreedPriceInput}
+              onChange={(e) => {
+                setAgreedPriceInput(e.target.value);
+                if (modalError) setModalError('');
+              }}
+              error={modalError}
+              leftIcon={<IndianRupee className="h-4 w-4" />}
+              helperText="Keep the original quote or update this if you negotiated a different final price in chat."
+              required
+            />
+
+            {confirmAcceptProposal.taskIsPhysicalRequired ? (
+              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <strong>Physical Task Mutual Agreement:</strong>{' '}
+                {confirmAcceptProposal.freelancerName} will review the final agreed price and
+                approximate pickup area first. Your full pickup address and phone number are shared{' '}
+                <strong>only after they confirm</strong>.
+              </p>
+            ) : (
+              <p className="rounded-xl bg-navy-50 p-3 text-xs text-navy-600">
+                Accepting creates an active project order, activates direct messaging, marks the task{' '}
+                <strong>In Progress</strong>, and rejects any other pending proposals for this task.
+              </p>
+            )}
           </div>
         )}
       </Modal>

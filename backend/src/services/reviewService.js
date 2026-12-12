@@ -111,4 +111,18 @@ export const reviewService = {
       reviews,
     };
   },
+
+  async getPublicUserProfile(userId) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new AppError('User profile not found.', 404, 'USER_NOT_FOUND');
+    }
+
+    const reviews =
+      user.role === 'freelancer' ? await this.getFreelancerReviews(userId) : [];
+    return {
+      user: toPublicFreelancerDTO(user),
+      reviews,
+    };
+  },
 };

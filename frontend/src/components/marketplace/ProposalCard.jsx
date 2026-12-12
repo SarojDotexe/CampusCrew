@@ -1,23 +1,50 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, CheckCircle2, Clock, GraduationCap, Star, XCircle } from 'lucide-react';
+import {
+  Calendar,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  GraduationCap,
+  Laptop,
+  MapPin,
+  MessageSquare,
+  Star,
+  XCircle,
+} from 'lucide-react';
 import { Avatar, Badge, Button } from '../common';
 import { PROPOSAL_STATUSES, TASK_STATUSES } from '../../utils/constants';
 import { formatCurrency, formatDate, getStatusBadgeVariant } from '../../utils/formatters';
+import { buildApproximateMapsUrl } from '../../utils/maps';
 
 /**
- * Reusable ProposalCard supporting both Client review mode and Freelancer tracking mode.
+ * Reusable ProposalCard supporting Client review/negotiation and Freelancer mutual confirmation.
  */
 export default function ProposalCard({
   proposal,
   mode = 'client',
   onAccept,
   onReject,
+  onMessage,
+  onConfirmAgreement,
+  onDeclineAgreement,
   isProcessing = false,
 }) {
   const isPending = proposal.status === PROPOSAL_STATUSES.PENDING;
+  const isAwaitingFreelancer = proposal.agreementStatus === 'Pending Freelancer Confirmation';
+  const isAgreementDeclined = proposal.agreementStatus === 'Declined';
   const canTakeAction =
-    mode === 'client' && isPending && proposal.taskStatus === TASK_STATUSES.OPEN;
+    mode === 'client' &&
+    isPending &&
+    proposal.taskStatus === TASK_STATUSES.OPEN &&
+    !isAwaitingFreelancer;
+
+  const hasNegotiatedPrice =
+    proposal.negotiatedPrice !== null &&
+    proposal.negotiatedPrice !== undefined &&
+    Number(proposal.negotiatedPrice) !== Number(proposal.proposedPrice);
+
+  const approxMapUrl = buildApproximateMapsUrl(proposal.taskPickupPreview);
 
   return (
     <article className="card-surface p-5 space-y-4">
@@ -62,6 +89,19 @@ export default function ProposalCard({
                   {proposal.taskCategory}
                 </Badge>
               )}
+              <Badge variant={proposal.taskIsPhysicalRequired ? 'warning' : 'info'} size="sm">
+                {proposal.taskIsPhysicalRequired ? (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3 w-3" />
+                    Physical Task
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    <Laptop className="h-3 w-3" />
+                    Online Task
+                  </span>
+                )}
+              </Badge>
               <span className="text-xs text-navy-500">
                 Submitted {formatDate(proposal.createdAt)}
               </span>
@@ -72,31 +112,50 @@ export default function ProposalCard({
             >
               {proposal.taskTitle}
             </Link>
-            <p className="text-xs text-navy-500">Client: {proposal.clientName}</p>
+            {proposal.clientId && (
+              <Link
+                to={`/clients/${proposal.clientId}`}
+                className="text-xs text-brand-600 hover:underline inline-block"
+              >
+                View Client Profile
+              </Link>
+            )}
           </div>
         )}
 
-        <Badge
-          variant={getStatusBadgeVariant(proposal.status)}
-          size="md"
-          dot
-          className="w-fit shrink-0"
-        >
-          {proposal.status}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {isAwaitingFreelancer ? (
+            <Badge variant="warning" size="md" dot>
+              Awaiting Confirmation
+            </Badge>
+          ) : isAgreementDeclined ? (
+            <Badge variant="danger" size="md" dot>
+              Agreement Declined
+            </Badge>
+          ) : (
+            <Badge variant={getStatusBadgeVariant(proposal.status)} size="md" dot>
+              {proposal.status}
+            </Badge>
+          )}
+        </div>
       </div>
 
       {/* Task link in Client mode */}
       {mode === 'client' && (
         <div className="rounded-xl bg-navy-50/80 px-3.5 py-2.5 text-xs text-navy-600 flex flex-wrap items-center justify-between gap-2">
-          <span className="truncate">
-            For task:{' '}
-            <Link
-              to={`/tasks/${proposal.taskId}`}
-              className="font-semibold text-navy-900 hover:text-brand-600"
-            >
-              {proposal.taskTitle}
-            </Link>
+          <span className="flex flex-wrap items-center gap-2 truncate">
+            <span>
+              For task:{' '}
+              <Link
+                to={`/tasks/${proposal.taskId}`}
+                className="font-semibold text-navy-900 hover:text-brand-600"
+              >
+                {proposal.taskTitle}
+              </Link>
+            </span>
+            <Badge variant={proposal.taskIsPhysicalRequired ? 'warning' : 'info'} size="sm">
+              {proposal.taskIsPhysicalRequired ? 'Physical Task' : 'Online Task'}
+            </Badge>
           </span>
           <span className="shrink-0 text-navy-500">
             Task budget: {formatCurrency(proposal.taskBudget)}
@@ -105,7 +164,11 @@ export default function ProposalCard({
       )}
 
       {/* Price & Delivery Comparison Strip */}
-      <div className="grid grid-cols-2 gap-3 rounded-xl border border-navy-200/70 bg-white p-3.5 sm:grid-cols-3">
+      <div
+        className={`grid grid-cols-2 gap-3 rounded-xl border border-navy-200/70 bg-white p-3.5 ${
+          hasNegotiatedPrice ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+        }`}
+      >
         <div>
           <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
             Proposed Price
@@ -114,6 +177,17 @@ export default function ProposalCard({
             {formatCurrency(proposal.proposedPrice)}
           </p>
         </div>
+
+        {hasNegotiatedPrice && (
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-700">
+              Agreed Price
+            </p>
+            <p className="mt-0.5 text-base font-bold text-emerald-700">
+              {formatCurrency(proposal.agreedPrice)}
+            </p>
+          </div>
+        )}
 
         <div>
           <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
@@ -125,7 +199,7 @@ export default function ProposalCard({
           </p>
         </div>
 
-        <div className="col-span-2 sm:col-span-1">
+        <div className={hasNegotiatedPrice ? 'col-span-2 sm:col-span-1' : 'col-span-2 sm:col-span-1'}>
           <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
             Submitted On
           </p>
@@ -146,15 +220,106 @@ export default function ProposalCard({
         </p>
       </div>
 
+      {/* Freelancer Mutual Confirmation Prompt (Physical Tasks) */}
+      {mode === 'freelancer' && isAwaitingFreelancer && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50/90 p-4 space-y-3">
+          <div className="space-y-1">
+            <p className="text-sm font-bold text-amber-950">
+              Agreement Confirmation Requested
+            </p>
+            <p className="text-xs text-amber-900 leading-relaxed">
+              The client selected your proposal for{' '}
+              <strong>{formatCurrency(proposal.agreedPrice ?? proposal.proposedPrice)}</strong>
+              {proposal.taskDeadline ? ` (Deadline: ${formatDate(proposal.taskDeadline)})` : ''}.
+              Confirm this physical task agreement to activate the order and unlock the full pickup
+              address and client phone number.
+            </p>
+          </div>
+
+          {proposal.taskPickupPreview && (
+            <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-white p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-navy-900">
+                  Approximate Pickup: {proposal.taskPickupPreview.locationName}
+                </p>
+                <p className="text-navy-600">
+                  {[proposal.taskPickupPreview.city, proposal.taskPickupPreview.state]
+                    .filter(Boolean)
+                    .join(', ')}
+                  {proposal.taskPickupPreview.pinCode ? ` – ${proposal.taskPickupPreview.pinCode}` : ''}
+                </p>
+              </div>
+              {approxMapUrl && (
+                <a href={approxMapUrl} target="_blank" rel="noopener noreferrer">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<ExternalLink className="h-3.5 w-3.5" />}
+                  >
+                    View Approximate Location
+                  </Button>
+                </a>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isProcessing}
+              onClick={() => onDeclineAgreement?.(proposal)}
+              leftIcon={<XCircle className="h-4 w-4 text-rose-600" />}
+              className="border-rose-200 text-rose-600 hover:bg-rose-50"
+            >
+              Decline Agreement
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={isProcessing}
+              onClick={() => onConfirmAgreement?.(proposal)}
+              leftIcon={<CheckCircle2 className="h-4 w-4" />}
+            >
+              Confirm Agreement
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Client Pending Confirmation Notice */}
+      {mode === 'client' && isAwaitingFreelancer && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+          Waiting for <strong>{proposal.freelancerName}</strong> to confirm the agreement (
+          <strong>{formatCurrency(proposal.agreedPrice ?? proposal.proposedPrice)}</strong>). Your
+          full pickup address and phone remain private until they confirm.
+        </div>
+      )}
+
       {/* Actions */}
       <div className="flex flex-col gap-2.5 border-t border-navy-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
         {mode === 'client' ? (
           <>
-            <Link to={`/freelancers/${proposal.freelancerId}`}>
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
-                View Freelancer Profile
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/freelancers/${proposal.freelancerId}`}>
+                <Button variant="outline" size="sm">
+                  View Freelancer Profile
+                </Button>
+              </Link>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => onMessage?.(proposal)}
+                leftIcon={<MessageSquare className="h-4 w-4" />}
+              >
+                Message
               </Button>
-            </Link>
+            </div>
 
             {canTakeAction && (
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -184,11 +349,23 @@ export default function ProposalCard({
           </>
         ) : (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <Link to={`/tasks/${proposal.taskId}`}>
-              <Button variant="outline" size="sm">
-                View Task
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/tasks/${proposal.taskId}`}>
+                <Button variant="outline" size="sm">
+                  View Task
+                </Button>
+              </Link>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => onMessage?.(proposal)}
+                leftIcon={<MessageSquare className="h-4 w-4" />}
+              >
+                Message Client
               </Button>
-            </Link>
+            </div>
 
             {proposal.status === PROPOSAL_STATUSES.ACCEPTED && (
               <Link to="/freelancer/projects">

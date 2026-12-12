@@ -12,6 +12,7 @@ const DesignSystemPreview = lazy(() => import('./pages/public/DesignSystemPrevie
 const ExploreTasksPage = lazy(() => import('./pages/public/ExploreTasksPage'));
 const TaskDetailsPage = lazy(() => import('./pages/public/TaskDetailsPage'));
 const FreelancerProfilePage = lazy(() => import('./pages/public/FreelancerProfilePage'));
+const UserProfilePage = lazy(() => import('./pages/public/UserProfilePage'));
 
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
@@ -45,6 +46,8 @@ export default function App() {
             <Route path="/explore" element={<ExploreTasksPage />} />
             <Route path="/tasks/:id" element={<TaskDetailsPage />} />
             <Route path="/freelancers/:id" element={<FreelancerProfilePage />} />
+            <Route path="/clients/:id" element={<UserProfilePage />} />
+            <Route path="/users/:id" element={<UserProfilePage />} />
 
             {/* Client Protected Routes */}
             <Route

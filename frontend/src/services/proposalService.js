@@ -27,8 +27,22 @@ export const proposalService = {
     return data.proposals || [];
   },
 
-  async acceptProposal(proposalId) {
-    const { data } = await api.patch(`/proposals/${proposalId}/accept`);
+  async acceptProposal(proposalId, agreedPrice) {
+    const body =
+      agreedPrice !== undefined && agreedPrice !== null && agreedPrice !== ''
+        ? { agreedPrice: Number(agreedPrice) }
+        : {};
+    const { data } = await api.patch(`/proposals/${proposalId}/accept`, body);
+    return data;
+  },
+
+  async confirmAgreement(proposalId) {
+    const { data } = await api.patch(`/proposals/${proposalId}/confirm-agreement`);
+    return data;
+  },
+
+  async declineAgreement(proposalId) {
+    const { data } = await api.patch(`/proposals/${proposalId}/decline-agreement`);
     return data;
   },
 

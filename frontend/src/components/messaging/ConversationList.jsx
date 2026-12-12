@@ -30,11 +30,21 @@ export default function ConversationList({
   return (
     <ul className="divide-y divide-navy-100" role="listbox" aria-label="Conversations">
       {conversations.map((conv) => {
+        const peerProfile = Array.isArray(conv.participantProfiles)
+          ? conv.participantProfiles.find((p) => String(p.id) !== String(currentUserId))
+          : null;
         const isClient = conv.clientId === currentUserId;
-        const peerName = isClient ? conv.freelancerName : conv.clientName;
-        const peerAvatar = isClient ? conv.freelancerAvatar : conv.clientAvatar;
+        const peerName = peerProfile?.name || (isClient ? conv.freelancerName : conv.clientName);
+        const peerAvatar =
+          peerProfile?.avatar || (isClient ? conv.freelancerAvatar : conv.clientAvatar);
         const isSelected = conv.id === activeConversationId;
         const unreadCount = Number(unreadByConversation[conv.id] ?? conv.unreadCount ?? 0);
+        const typeLabel =
+          conv.conversationType === 'direct'
+            ? 'Direct Message'
+            : conv.conversationType === 'proposal'
+              ? `Negotiation • ${conv.taskTitle}`
+              : conv.taskTitle;
 
         return (
           <li key={conv.id}>
@@ -71,7 +81,7 @@ export default function ConversationList({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs font-medium text-brand-600">{conv.taskTitle}</p>
+                  <p className="truncate text-xs font-medium text-brand-600">{typeLabel}</p>
                   {unreadCount > 0 && (
                     <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">
                       {unreadCount > 99 ? '99+' : unreadCount}

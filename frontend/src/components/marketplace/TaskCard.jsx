@@ -16,12 +16,14 @@ export default function TaskCard({ task }) {
     requiredSkills = [],
     budget,
     deadline,
+    clientId,
     clientName,
     clientAvatar,
     clientProfile,
     clientCollege,
     proposalCount = 0,
     isPhysicalRequired = false,
+    pickupPreview = null,
     createdAt,
     status = 'Open',
   } = task;
@@ -103,11 +105,27 @@ export default function TaskCard({ task }) {
           </div>
         </div>
 
+        {/* Approximate Pickup Area (Public Safe) */}
+        {isPhysicalRequired && pickupPreview?.locationName && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-amber-800 bg-amber-50/90 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <span className="truncate">
+              Pickup area: {pickupPreview.locationName}
+              {pickupPreview.city ? `, ${pickupPreview.city}` : ''}
+            </span>
+          </p>
+        )}
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <Link
+            to={`/clients/${clientId}`}
+            className="flex min-w-0 items-center gap-2.5 rounded-lg hover:opacity-85 transition-opacity"
+          >
             <Avatar src={clientAvatar || clientProfile?.avatar} name={clientName} size="sm" />
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-navy-900">{clientName}</p>
+              <p className="truncate text-xs font-semibold text-navy-900 hover:text-brand-700">
+                {clientName}
+              </p>
               {clientCollege && (
                 <p className="flex items-center gap-1 truncate text-[11px] text-navy-500">
                   <GraduationCap className="h-3 w-3 shrink-0" />
@@ -115,7 +133,7 @@ export default function TaskCard({ task }) {
                 </p>
               )}
             </div>
-          </div>
+          </Link>
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-navy-500">

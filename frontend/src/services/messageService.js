@@ -7,6 +7,16 @@ export const messageService = {
     return data.conversations || [];
   },
 
+  async openDirectConversation(recipientId) {
+    const { data } = await api.post('/messages/conversations/direct', { recipientId });
+    return data.conversation;
+  },
+
+  async openProposalConversation(proposalId) {
+    const { data } = await api.post(`/messages/conversations/proposal/${proposalId}`);
+    return data.conversation;
+  },
+
   async getUnreadSummary() {
     const { data } = await api.get('/messages/unread-summary');
     return {

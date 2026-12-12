@@ -126,7 +126,7 @@ export function RealtimeProvider({ children }) {
       });
     });
 
-    socket.on('proposal:accepted', (payload) => {
+    const handleProposalNotification = (payload) => {
       const proposal = payload?.proposal;
       if (proposal) {
         setAcceptedProposalsCount((prev) => prev + 1);
@@ -135,6 +135,7 @@ export function RealtimeProvider({ children }) {
             id: proposal.id,
             taskId: proposal.taskId,
             taskTitle: proposal.taskTitle || payload?.order?.taskTitle || 'Accepted Project',
+            agreementStatus: proposal.agreementStatus || 'Confirmed',
             acceptedAt: new Date().toISOString(),
           },
           ...prev.filter((item) => item.id !== proposal.id),
@@ -146,6 +147,29 @@ export function RealtimeProvider({ children }) {
           handler(payload);
         } catch {
           // Ignore individual subscriber error
+        }
+      });
+    };
+
+    socket.on('proposal:accepted', handleProposalNotification);
+    socket.on('proposal:confirmation_requested', handleProposalNotification);
+
+    socket.on('agreement:confirmed', (payload) => {
+      proposalListenersRef.current.forEach((handler) => {
+        try {
+          handler(payload);
+        } catch {
+          // Ignore
+        }
+      });
+    });
+
+    socket.on('agreement:declined', (payload) => {
+      proposalListenersRef.current.forEach((handler) => {
+        try {
+          handler(payload);
+        } catch {
+          // Ignore
         }
       });
     });

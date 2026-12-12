@@ -1,24 +1,34 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowLeft,
   Award,
   Briefcase,
   CheckCircle2,
   GraduationCap,
+  MessageSquare,
   Star,
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
 import { ReviewCard } from '../../components/marketplace';
+import { useAuth } from '../../hooks/useAuth';
 import { freelancerService } from '../../services/freelancerService';
+import { messageService } from '../../services/messageService';
+import { USER_ROLES } from '../../utils/constants';
 
 export default function FreelancerProfilePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+
   const [profile, setProfile] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isStartingChat, setIsStartingChat] = useState(false);
+  const [chatError, setChatError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -42,6 +52,29 @@ export default function FreelancerProfilePage() {
       active = false;
     };
   }, [id]);
+
+  const isOwnProfile = Boolean(user && profile && user.id === profile.id);
+
+  const handleStartMessage = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: { pathname: `/freelancers/${id}` } } });
+      return;
+    }
+    if (!profile || isOwnProfile) return;
+
+    setIsStartingChat(true);
+    setChatError('');
+    try {
+      const conversation = await messageService.openDirectConversation(profile.id);
+      const baseMessagesPath =
+        user.role === USER_ROLES.FREELANCER ? '/freelancer/messages' : '/client/messages';
+      navigate(`${baseMessagesPath}?conversationId=${conversation.id}`);
+    } catch (err) {
+      setChatError(err.message || 'Unable to start conversation.');
+    } finally {
+      setIsStartingChat(false);
+    }
+  };
 
   return (
     <PublicLayout>
@@ -87,6 +120,27 @@ export default function FreelancerProfilePage() {
                     </p>
                   </div>
                 </div>
+
+                {!isOwnProfile && (
+                  <div className="space-y-2">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      fullWidth
+                      isLoading={isStartingChat}
+                      onClick={handleStartMessage}
+                      leftIcon={<MessageSquare className="h-4 w-4" />}
+                    >
+                      {isAuthenticated ? 'Message' : 'Login to Message'}
+                    </Button>
+                    {chatError && (
+                      <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{chatError}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Rating & Completed KPI Strip */}
                 <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 p-4 text-center">

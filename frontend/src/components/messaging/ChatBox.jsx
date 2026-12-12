@@ -50,10 +50,25 @@ export default function ChatBox({
     );
   }
 
+  const peerProfile = Array.isArray(conversation.participantProfiles)
+    ? conversation.participantProfiles.find((p) => String(p.id) !== String(currentUserId))
+    : null;
   const isClient = conversation.clientId === currentUserId;
-  const peerName = isClient ? conversation.freelancerName : conversation.clientName;
-  const peerAvatar = isClient ? conversation.freelancerAvatar : conversation.clientAvatar;
-  const peerRoleLabel = isClient ? 'Freelancer' : 'Client';
+  const peerId = peerProfile?.id || (isClient ? conversation.freelancerId : conversation.clientId);
+  const peerName =
+    peerProfile?.name || (isClient ? conversation.freelancerName : conversation.clientName);
+  const peerAvatar =
+    peerProfile?.avatar || (isClient ? conversation.freelancerAvatar : conversation.clientAvatar);
+  const peerRole = peerProfile?.role || (isClient ? 'freelancer' : 'client');
+  const peerRoleLabel = peerRole === 'freelancer' ? 'Freelancer' : 'Client';
+  const peerProfilePath =
+    peerRole === 'freelancer' ? `/freelancers/${peerId}` : `/clients/${peerId}`;
+  const contextSubtitle =
+    conversation.conversationType === 'direct'
+      ? 'Direct Conversation'
+      : conversation.conversationType === 'proposal'
+        ? `Proposal Discussion • ${conversation.taskTitle}`
+        : conversation.taskTitle;
 
   const clearAttachment = () => {
     if (attachment?.previewUrl) {
@@ -138,9 +153,9 @@ export default function ChatBox({
           <Avatar src={peerAvatar} name={peerName} size="sm" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              {isClient ? (
+              {peerId ? (
                 <Link
-                  to={`/freelancers/${conversation.freelancerId}`}
+                  to={peerProfilePath}
                   className="truncate text-sm font-semibold text-navy-900 hover:text-brand-600"
                 >
                   {peerName}
@@ -152,7 +167,7 @@ export default function ChatBox({
                 • {peerRoleLabel}
               </span>
             </div>
-            <p className="truncate text-xs text-navy-500">{conversation.taskTitle}</p>
+            <p className="truncate text-xs text-navy-500">{contextSubtitle}</p>
           </div>
         </div>
       </div>

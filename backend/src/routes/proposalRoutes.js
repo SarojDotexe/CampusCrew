@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import {
   acceptProposal,
+  confirmAgreement,
+  declineAgreement,
   getClientProposals,
   getMyProposals,
   getTaskProposals,
@@ -11,6 +13,7 @@ import {
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
+  acceptProposalBodySchema,
   createProposalSchema,
   proposalIdParamSchema,
   proposalTaskParamSchema,
@@ -42,8 +45,24 @@ router.patch(
   '/:id/accept',
   requireAuth,
   requireRole('client'),
-  validate({ params: proposalIdParamSchema }),
+  validate({ params: proposalIdParamSchema, body: acceptProposalBodySchema }),
   acceptProposal
+);
+
+router.patch(
+  '/:id/confirm-agreement',
+  requireAuth,
+  requireRole('freelancer'),
+  validate({ params: proposalIdParamSchema }),
+  confirmAgreement
+);
+
+router.patch(
+  '/:id/decline-agreement',
+  requireAuth,
+  requireRole('freelancer'),
+  validate({ params: proposalIdParamSchema }),
+  declineAgreement
 );
 
 router.patch(

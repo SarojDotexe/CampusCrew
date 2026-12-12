@@ -1,38 +1,98 @@
 import React from 'react';
-import { Lock, MapPin, Phone } from 'lucide-react';
+import { ExternalLink, Lock, MapPin, Navigation, Phone } from 'lucide-react';
+import { Button } from '../common';
+import {
+  buildApproximateLocationQuery,
+  buildApproximateMapsUrl,
+  buildDirectionsUrl,
+  buildExactMapsSearchUrl,
+} from '../../utils/maps';
 
 /**
- * Displays physical pickup point details for authorized participants (client owner
- * or accepted freelancer) and a privacy-safe notice for public viewers.
+ * Displays approximate pickup locality + Google Maps link before mutual confirmation,
+ * and full private address, contact phone, and exact Google Maps directions after confirmation.
  */
-export default function PickupPointCard({ isPhysicalRequired, pickupPoint }) {
+export default function PickupPointCard({ isPhysicalRequired, pickupPreview, pickupPoint }) {
   if (!isPhysicalRequired) return null;
 
   if (!pickupPoint) {
+    const approxLabel = buildApproximateLocationQuery(pickupPreview);
+    const approxMapUrl = buildApproximateMapsUrl(pickupPreview);
+
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
-        <p className="flex items-center gap-2 font-semibold text-amber-900">
-          <Lock className="h-4 w-4 shrink-0 text-amber-700" />
-          Physical Coordination Required
-        </p>
-        <p className="text-amber-800 leading-relaxed">
-          This task requires in-person pickup or handover. The full pickup point address is kept
-          private and shared only with the freelancer whose proposal is accepted.
-        </p>
+      <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs sm:text-sm text-amber-950 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 font-semibold text-amber-900">
+            <MapPin className="h-4 w-4 shrink-0 text-amber-700" />
+            Approximate Pickup Location
+          </p>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-900 border border-amber-200">
+            <Lock className="h-3 w-3" />
+            Full address &amp; phone hidden until mutual confirmation
+          </span>
+        </div>
+
+        {pickupPreview && approxLabel ? (
+          <div className="grid grid-cols-1 gap-2 rounded-lg border border-amber-200/70 bg-white p-3 sm:grid-cols-2">
+            {pickupPreview.locationName && (
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                  Pickup Landmark / Area
+                </p>
+                <p className="font-semibold text-navy-900">{pickupPreview.locationName}</p>
+              </div>
+            )}
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                City, State &amp; PIN
+              </p>
+              <p className="font-medium text-navy-900">
+                {[pickupPreview.city, pickupPreview.state].filter(Boolean).join(', ')}
+                {pickupPreview.pinCode ? ` – ${pickupPreview.pinCode}` : ''}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="text-amber-800 leading-relaxed">
+            This task requires physical coordination. Exact pickup address and contact phone are
+            revealed only after mutual agreement.
+          </p>
+        )}
+
+        {approxMapUrl && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] text-amber-800">
+              Use the approximate area to estimate travel distance before quoting.
+            </p>
+            <a href={approxMapUrl} target="_blank" rel="noopener noreferrer">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                leftIcon={<ExternalLink className="h-3.5 w-3.5" />}
+              >
+                View Approximate Location
+              </Button>
+            </a>
+          </div>
+        )}
       </div>
     );
   }
 
+  const exactMapUrl = buildExactMapsSearchUrl(pickupPoint);
+  const directionsUrl = buildDirectionsUrl(pickupPoint);
+
   return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-2.5 text-xs sm:text-sm">
+    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-3 text-xs sm:text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 font-semibold text-amber-950">
           <MapPin className="h-4 w-4 shrink-0 text-amber-700" />
-          Pickup Point Details
+          Confirmed Pickup Point Details
         </p>
         <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-900 border border-amber-200">
           <Lock className="h-3 w-3" />
-          Private to Client &amp; Accepted Freelancer
+          Private to Client &amp; Confirmed Freelancer
         </span>
       </div>
 
@@ -80,6 +140,35 @@ export default function PickupPointCard({ isPhysicalRequired, pickupPoint }) {
           </div>
         )}
       </div>
+
+      {(exactMapUrl || directionsUrl) && (
+        <div className="flex flex-wrap gap-2 pt-0.5">
+          {directionsUrl && (
+            <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                leftIcon={<Navigation className="h-3.5 w-3.5" />}
+              >
+                Get Directions
+              </Button>
+            </a>
+          )}
+          {exactMapUrl && (
+            <a href={exactMapUrl} target="_blank" rel="noopener noreferrer">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                leftIcon={<ExternalLink className="h-3.5 w-3.5" />}
+              >
+                Open in Google Maps
+              </Button>
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { paiseToRupees } from './money.js';
 
 /**
  * Serializes a Mongoose Task document (with optional populated clientId)
- * into a clean API DTO. Pickup details are stripped unless explicitly authorized.
+ * into a clean API DTO. Full pickup address/phone are stripped unless explicitly authorized.
  */
 export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
   if (!taskDoc) return null;
@@ -30,6 +30,17 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
 
   const isPhysicalRequired = Boolean(task.isPhysicalRequired);
   const rawPickup = task.pickupPoint && typeof task.pickupPoint === 'object' ? task.pickupPoint : null;
+
+  const pickupPreview =
+    isPhysicalRequired && rawPickup
+      ? {
+          locationName: rawPickup.locationName || '',
+          city: rawPickup.city || '',
+          state: rawPickup.state || '',
+          pinCode: rawPickup.pinCode || '',
+        }
+      : null;
+
   const pickupPoint =
     isPhysicalRequired && includePickupDetails && rawPickup
       ? {
@@ -65,6 +76,7 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
     proposalCount: task.proposalCount ?? 0,
     acceptedProposalId: task.acceptedProposalId ? String(task.acceptedProposalId) : null,
     isPhysicalRequired,
+    pickupPreview,
     pickupPoint,
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,

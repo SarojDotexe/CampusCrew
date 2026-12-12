@@ -32,3 +32,11 @@ export const getFreelancerProfile = asyncHandler(async (req, res) => {
     ...profile,
   });
 });
+
+export const getPublicUserProfile = asyncHandler(async (req, res) => {
+  const profile = await reviewService.getPublicUserProfile(req.params.id);
+  res.status(200).json({
+    success: true,
+    ...profile,
+  });
+});

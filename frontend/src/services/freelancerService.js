@@ -13,4 +13,12 @@ export const freelancerService = {
       reviews: data.reviews || [],
     };
   },
+
+  async getPublicUserProfile(userId) {
+    const { data } = await api.get(`/freelancers/users/${userId}`);
+    return {
+      user: data.user,
+      reviews: data.reviews || [],
+    };
+  },
 };

@@ -1,6 +1,12 @@
 import mongoose from 'mongoose';
 
 export const PROPOSAL_STATUS_ENUM = ['Pending', 'Accepted', 'Rejected'];
+export const AGREEMENT_STATUS_ENUM = [
+  'None',
+  'Pending Freelancer Confirmation',
+  'Confirmed',
+  'Declined',
+];
 
 const proposalSchema = new mongoose.Schema(
   {
@@ -48,6 +54,33 @@ const proposalSchema = new mongoose.Schema(
       enum: PROPOSAL_STATUS_ENUM,
       default: 'Pending',
       index: true,
+    },
+    agreementStatus: {
+      type: String,
+      enum: AGREEMENT_STATUS_ENUM,
+      default: 'None',
+      index: true,
+    },
+    negotiatedPrice: {
+      type: Number,
+      default: null,
+      min: [10000, 'Minimum negotiated price is ₹100 (10000 paise)'],
+      validate: {
+        validator: (v) => v === null || v === undefined || Number.isInteger(v),
+        message: 'Negotiated price must be stored in integer paise',
+      },
+    },
+    clientConfirmedAt: {
+      type: Date,
+      default: null,
+    },
+    freelancerConfirmedAt: {
+      type: Date,
+      default: null,
+    },
+    agreedAt: {
+      type: Date,
+      default: null,
     },
     freelancerSeenAt: {
       type: Date,

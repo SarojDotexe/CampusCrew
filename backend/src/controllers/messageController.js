@@ -34,6 +34,28 @@ export const getOrCreateOrderConversation = asyncHandler(async (req, res) => {
   });
 });
 
+export const openDirectConversation = asyncHandler(async (req, res) => {
+  const conversation = await messageService.openDirectConversation(
+    req.body.recipientId,
+    req.user.id
+  );
+  res.status(200).json({
+    success: true,
+    conversation,
+  });
+});
+
+export const openProposalConversation = asyncHandler(async (req, res) => {
+  const conversation = await messageService.openProposalConversation(
+    req.params.proposalId,
+    req.user.id
+  );
+  res.status(200).json({
+    success: true,
+    conversation,
+  });
+});
+
 export const getMessages = asyncHandler(async (req, res) => {
   const messages = await messageService.getMessages(req.params.conversationId, req.user.id);
   res.status(200).json({

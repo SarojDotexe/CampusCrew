@@ -6,6 +6,8 @@ import {
   getOrCreateOrderConversation,
   getUnreadSummary,
   markConversationRead,
+  openDirectConversation,
+  openProposalConversation,
   sendMessage,
 } from '../controllers/messageController.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -13,7 +15,9 @@ import { validate } from '../middleware/validate.js';
 import {
   attachmentDownloadParamSchema,
   conversationIdParamSchema,
+  directConversationBodySchema,
   messageOrderParamSchema,
+  proposalConversationParamSchema,
   sendMessageSchema,
 } from '../validators/messageValidators.js';
 
@@ -27,6 +31,18 @@ router.post(
   requireAuth,
   validate({ params: messageOrderParamSchema }),
   getOrCreateOrderConversation
+);
+router.post(
+  '/conversations/direct',
+  requireAuth,
+  validate({ body: directConversationBodySchema }),
+  openDirectConversation
+);
+router.post(
+  '/conversations/proposal/:proposalId',
+  requireAuth,
+  validate({ params: proposalConversationParamSchema }),
+  openProposalConversation
 );
 
 router.patch(

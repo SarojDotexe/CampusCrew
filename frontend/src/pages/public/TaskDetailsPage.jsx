@@ -194,6 +194,7 @@ export default function TaskDetailsPage() {
                 {task.isPhysicalRequired && (
                   <PickupPointCard
                     isPhysicalRequired={task.isPhysicalRequired}
+                    pickupPreview={task.pickupPreview}
                     pickupPoint={task.pickupPoint}
                   />
                 )}
@@ -367,14 +368,17 @@ export default function TaskDetailsPage() {
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-navy-500">
                   About the Client
                 </h2>
-                <div className="flex items-center gap-3">
+                <Link
+                  to={`/clients/${task.clientId}`}
+                  className="flex items-center gap-3 rounded-xl p-1 -m-1 hover:bg-navy-50 transition-colors"
+                >
                   <Avatar
                     src={task.clientProfile?.avatar || task.clientAvatar}
                     name={task.clientProfile?.fullName || task.clientName}
                     size="lg"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-base font-semibold text-navy-900">
+                    <p className="truncate text-base font-semibold text-navy-900 hover:text-brand-600">
                       {task.clientProfile?.fullName || task.clientName}
                     </p>
                     {(task.clientProfile?.college || task.clientCollege) && (
@@ -394,7 +398,7 @@ export default function TaskDetailsPage() {
                       </p>
                     )}
                   </div>
-                </div>
+                </Link>
                 {task.clientProfile?.bio && (
                   <p className="text-xs sm:text-sm text-navy-600 leading-relaxed">
                     {task.clientProfile.bio}
