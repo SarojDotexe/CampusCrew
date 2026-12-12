@@ -27,6 +27,16 @@ export function toOrderDTO(orderDoc) {
             pinCode: o.taskId.pickupPoint.pinCode || '',
             contactPhone: o.taskId.pickupPoint.contactPhone || '',
             instructions: o.taskId.pickupPoint.instructions || '',
+            googleMapsUrl: o.taskId.pickupPoint.googleMapsUrl || '',
+            coordinates:
+              o.taskId.pickupPoint.coordinates &&
+              o.taskId.pickupPoint.coordinates.lat != null &&
+              o.taskId.pickupPoint.coordinates.lng != null
+                ? {
+                    lat: o.taskId.pickupPoint.coordinates.lat,
+                    lng: o.taskId.pickupPoint.coordinates.lng,
+                  }
+                : null,
           }
         : null,
     proposalId: String(o.proposalId),

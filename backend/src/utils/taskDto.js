@@ -51,6 +51,13 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
           pinCode: rawPickup.pinCode || '',
           contactPhone: rawPickup.contactPhone || '',
           instructions: rawPickup.instructions || '',
+          googleMapsUrl: rawPickup.googleMapsUrl || '',
+          coordinates:
+            rawPickup.coordinates &&
+            rawPickup.coordinates.lat != null &&
+            rawPickup.coordinates.lng != null
+              ? { lat: rawPickup.coordinates.lat, lng: rawPickup.coordinates.lng }
+              : null,
         }
       : null;
 

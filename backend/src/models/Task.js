@@ -111,6 +111,11 @@ const taskSchema = new mongoose.Schema(
       pinCode: { type: String, trim: true, default: '', maxlength: 12 },
       contactPhone: { type: String, trim: true, default: '', maxlength: 20 },
       instructions: { type: String, trim: true, default: '', maxlength: 500 },
+      googleMapsUrl: { type: String, trim: true, default: '', maxlength: 1000 },
+      coordinates: {
+        lat: { type: Number, default: null },
+        lng: { type: Number, default: null },
+      },
     },
   },
   {

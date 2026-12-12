@@ -204,7 +204,31 @@ describe('CampusCrew Enhancements (Profile Images, Physical Tasks, Unread, Attac
     expect(invalidRes.status).toBe(400);
     expect(invalidRes.body.code).toBe('VALIDATION_ERROR');
 
-    // Valid physical task succeeds
+    // Non-Google-Maps link should be rejected
+    const badMapsRes = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({
+        title: 'Handwritten Physics Practical Copy',
+        description: 'Need 40 pages neatly handwritten in blue/black ink.',
+        category: 'Assignments & Documentation',
+        requiredSkills: ['Handwriting'],
+        budget: 600,
+        deadline: futureDate,
+        isPhysicalRequired: true,
+        pickupPoint: {
+          locationName: 'Central Library Gate',
+          address: 'Hostel Block C, Room 204',
+          city: 'Kolkata',
+          state: 'West Bengal',
+          pinCode: '700091',
+          googleMapsUrl: 'https://evil.example.com/not-google-maps',
+        },
+      });
+    expect(badMapsRes.status).toBe(400);
+    expect(badMapsRes.body.code).toBe('VALIDATION_ERROR');
+
+    // Valid physical task with Google Maps pin succeeds
     const validRes = await request(app)
       .post('/api/tasks')
       .set('Authorization', `Bearer ${clientToken}`)
@@ -224,20 +248,26 @@ describe('CampusCrew Enhancements (Profile Images, Physical Tasks, Unread, Attac
           pinCode: '700091',
           contactPhone: '+91 9876543210',
           instructions: 'Call on arrival around 5 PM.',
+          googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=22.4989,88.3714',
+          coordinates: { lat: 22.4989, lng: 88.3714 },
         },
       });
 
     expect(validRes.status).toBe(201);
     expect(validRes.body.task.isPhysicalRequired).toBe(true);
     expect(validRes.body.task.pickupPoint.locationName).toBe('Central Library Gate');
+    expect(validRes.body.task.pickupPoint.googleMapsUrl).toContain('google.com/maps');
+    expect(validRes.body.task.pickupPoint.coordinates).toEqual({ lat: 22.4989, lng: 88.3714 });
 
     const createdTaskId = validRes.body.task.id;
 
-    // Public list must NOT expose pickupPoint
+    // Public list must NOT expose pickupPoint, googleMapsUrl, or coordinates
     const listRes = await request(app).get('/api/tasks');
     expect(listRes.status).toBe(200);
     expect(listRes.body.tasks[0].isPhysicalRequired).toBe(true);
     expect(listRes.body.tasks[0].pickupPoint).toBeNull();
+    expect(listRes.body.tasks[0].pickupPreview.googleMapsUrl).toBeUndefined();
+    expect(listRes.body.tasks[0].pickupPreview.coordinates).toBeUndefined();
 
     // Unrelated freelancer & guest cannot see pickupPoint on GET /api/tasks/:id
     const guestRes = await request(app).get(`/api/tasks/${createdTaskId}`);
@@ -260,13 +290,15 @@ describe('CampusCrew Enhancements (Profile Images, Physical Tasks, Unread, Attac
       clientId: clientUser._id,
     });
 
-    // Accepted freelancer CAN see pickupPoint (including contactPhone), while unrelated freelancer STILL cannot
+    // Accepted freelancer CAN see pickupPoint (including contactPhone & Google Maps pin), while unrelated freelancer STILL cannot
     const acceptedRes = await request(app)
       .get(`/api/tasks/${createdTaskId}`)
       .set('Authorization', `Bearer ${freelancerToken}`);
     expect(acceptedRes.status).toBe(200);
     expect(acceptedRes.body.task.pickupPoint.address).toContain('Hostel Block C');
     expect(acceptedRes.body.task.pickupPoint.contactPhone).toBe('+91 9876543210');
+    expect(acceptedRes.body.task.pickupPoint.googleMapsUrl).toContain('google.com/maps');
+    expect(acceptedRes.body.task.pickupPoint.coordinates).toEqual({ lat: 22.4989, lng: 88.3714 });
 
     const intruderAfterRes = await request(app)
       .get(`/api/tasks/${createdTaskId}`)

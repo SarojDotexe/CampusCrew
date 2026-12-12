@@ -58,6 +58,16 @@ export const taskService = {
               pinCode: formValues.pickupPoint?.pinCode?.trim() || '',
               contactPhone: formValues.pickupPoint?.contactPhone?.trim() || '',
               instructions: formValues.pickupPoint?.instructions?.trim() || '',
+              googleMapsUrl: formValues.pickupPoint?.googleMapsUrl?.trim() || '',
+              coordinates:
+                formValues.pickupPoint?.coordinates &&
+                Number.isFinite(formValues.pickupPoint.coordinates.lat) &&
+                Number.isFinite(formValues.pickupPoint.coordinates.lng)
+                  ? {
+                      lat: formValues.pickupPoint.coordinates.lat,
+                      lng: formValues.pickupPoint.coordinates.lng,
+                    }
+                  : undefined,
             },
           }
         : {}),

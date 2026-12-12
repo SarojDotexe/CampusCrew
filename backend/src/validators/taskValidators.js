@@ -24,6 +24,50 @@ function isFutureOrTodayDate(dateInput) {
   return parsed.getTime() >= startOfToday.getTime();
 }
 
+function isGoogleMapsUrl(rawUrl) {
+  if (!rawUrl) return true;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'maps.app.goo.gl') return true;
+    if (host === 'goo.gl') return parsed.pathname.startsWith('/maps');
+    return (
+      host === 'maps.google.com' ||
+      host.startsWith('maps.google.') ||
+      ((host === 'google.com' || host === 'www.google.com' || host.startsWith('www.google.')) &&
+        parsed.pathname.startsWith('/maps'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function normalizeCoordinates(rawCoords) {
+  if (!rawCoords || typeof rawCoords !== 'object') {
+    return { lat: null, lng: null };
+  }
+  const lat = rawCoords.lat === null || rawCoords.lat === '' || rawCoords.lat === undefined
+    ? null
+    : Number(rawCoords.lat);
+  const lng = rawCoords.lng === null || rawCoords.lng === '' || rawCoords.lng === undefined
+    ? null
+    : Number(rawCoords.lng);
+  if (
+    lat === null ||
+    lng === null ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    return { lat: null, lng: null };
+  }
+  return { lat, lng };
+}
+
 function normalizePickupPoint(raw) {
   if (!raw || typeof raw !== 'object') {
     return {
@@ -34,6 +78,8 @@ function normalizePickupPoint(raw) {
       pinCode: '',
       contactPhone: '',
       instructions: '',
+      googleMapsUrl: '',
+      coordinates: { lat: null, lng: null },
     };
   }
   return {
@@ -44,6 +90,8 @@ function normalizePickupPoint(raw) {
     pinCode: String(raw.pinCode || '').trim(),
     contactPhone: String(raw.contactPhone || '').trim(),
     instructions: String(raw.instructions || '').trim(),
+    googleMapsUrl: String(raw.googleMapsUrl || '').trim(),
+    coordinates: normalizeCoordinates(raw.coordinates),
   };
 }
 
@@ -93,6 +141,13 @@ function validateRequiredPickupFields(pickup, ctx) {
       });
     }
   }
+  if (pickup.googleMapsUrl && !isGoogleMapsUrl(pickup.googleMapsUrl)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['pickupPoint', 'googleMapsUrl'],
+      message: 'Enter a valid Google Maps link (e.g., https://maps.google.com/... or https://maps.app.goo.gl/...).',
+    });
+  }
 }
 
 const pickupPointInputSchema = z.object({
@@ -103,6 +158,13 @@ const pickupPointInputSchema = z.object({
   pinCode: z.string().trim().max(12).optional().default(''),
   contactPhone: z.string().trim().max(20).optional().default(''),
   instructions: z.string().trim().max(500).optional().default(''),
+  googleMapsUrl: z.string().trim().max(1000).optional().default(''),
+  coordinates: z
+    .object({
+      lat: z.number().min(-90).max(90).nullable().optional(),
+      lng: z.number().min(-180).max(180).nullable().optional(),
+    })
+    .optional(),
 });
 
 export const taskIdParamSchema = z.object({

@@ -1,4 +1,5 @@
 import { USER_ROLES } from '../utils/constants';
+import { isValidGoogleMapsUrl } from './maps';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -130,6 +131,10 @@ export function validateTaskForm(values) {
       if (!/^\+?\d{10,15}$/.test(cleanedPhone)) {
         errors['pickupPoint.contactPhone'] = 'Enter a valid 10-15 digit phone number.';
       }
+    }
+    if (pickup.googleMapsUrl?.trim() && !isValidGoogleMapsUrl(pickup.googleMapsUrl)) {
+      errors['pickupPoint.googleMapsUrl'] =
+        'Enter a valid Google Maps link (e.g., https://maps.google.com/... or https://maps.app.goo.gl/...).';
     }
   }
 
