@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Download, Paperclip, Send, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Download, Paperclip, Send, ShieldCheck, X } from 'lucide-react';
 import { Avatar, Button, Modal } from '../common';
 import { messageService } from '../../services/messageService';
 import MessageBubble from './MessageBubble';
@@ -18,6 +18,7 @@ export default function ChatBox({
   currentUserId,
   onSendMessage,
   onBackMobile,
+  onOpenSafetyTips,
   isSending = false,
   sendError = '',
 }) {
@@ -170,6 +171,18 @@ export default function ChatBox({
             <p className="truncate text-xs text-navy-500">{contextSubtitle}</p>
           </div>
         </div>
+
+        {onOpenSafetyTips && (
+          <button
+            type="button"
+            onClick={onOpenSafetyTips}
+            aria-label="View safety tips"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-navy-200 bg-navy-50/70 px-2.5 py-1 text-xs font-medium text-navy-700 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800 transition-colors"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+            <span className="hidden sm:inline">Safety Tips</span>
+          </button>
+        )}
       </div>
 
       {/* Scrollable Messages Area */}

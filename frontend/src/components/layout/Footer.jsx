@@ -13,7 +13,7 @@ const INFO_MODALS = {
   terms: {
     title: 'Terms and Conditions',
     description: 'Platform collaboration terms for CampusCrew.',
-    body: 'CampusCrew connects students for academic, technical, and creative collaboration. Orders display an estimated 5% platform fee breakdown; online payment processing is not active yet.',
+    body: 'CampusCrew connects students for academic, technical, and creative collaboration. Online payment processing is not active on the platform yet.',
   },
   privacy: {
     title: 'Privacy Policy',
@@ -152,7 +152,7 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-navy-100 pt-6 text-xs text-navy-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {APP_NAME}. Built for student collaboration.</p>
-          <p>CampusCrew • Estimated 5% fee shown (payments not active yet)</p>
+          <p>CampusCrew • Direct student collaboration (payments not active yet)</p>
         </div>
       </div>
 

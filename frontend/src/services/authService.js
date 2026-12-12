@@ -41,4 +41,9 @@ export const authService = {
     const { data } = await api.patch('/auth/profile', updates);
     return data.user;
   },
+
+  async acknowledgeChatSafety() {
+    const { data } = await api.post('/auth/chat-safety-ack');
+    return data.user;
+  },
 };

@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ShieldCheck } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Loader } from '../../components/common';
-import { ChatBox, ConversationList } from '../../components/messaging';
+import { ChatBox, ChatSafetyModal, ConversationList } from '../../components/messaging';
 import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
+import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
 import { messageService } from '../../services/messageService';
 import { cn } from '../../utils/cn';
 
@@ -36,6 +38,35 @@ export default function MessagesPage() {
   const activeConversationIdRef = useRef(null);
   activeConversationIdRef.current = activeConversation?.id || null;
 
+  const {
+    isSafetyModalOpen,
+    isConfirmingSafety,
+    safetyModalError,
+    runWithSafetyGate,
+    openSafetyInfo,
+    closeSafetyModal,
+    confirmSafetyModal,
+  } = useChatSafetyGate();
+
+  const hasAcknowledgedSafetyRef = useRef(false);
+  hasAcknowledgedSafetyRef.current = Boolean(user?.hasAcknowledgedChatSafety);
+  const runWithSafetyGateRef = useRef(runWithSafetyGate);
+  runWithSafetyGateRef.current = runWithSafetyGate;
+
+  const enterConversation = useCallback(
+    (conv, showMobile = true) => {
+      setSendError('');
+      setActiveConversation(conv);
+      if (showMobile) {
+        setMobileShowChat(true);
+      }
+      markConversationRead(conv.id);
+    },
+    [markConversationRead]
+  );
+  const enterConversationRef = useRef(enterConversation);
+  enterConversationRef.current = enterConversation;
+
   useEffect(() => {
     let active = true;
     async function loadConversations() {
@@ -45,15 +76,29 @@ export default function MessagesPage() {
         if (active) {
           setConversations(list);
           if (list.length > 0) {
-            setActiveConversation((prev) => {
-              if (requestedConversationId) {
-                const matched = list.find((c) => c.id === requestedConversationId);
+            const matched = requestedConversationId
+              ? list.find((c) => c.id === requestedConversationId)
+              : null;
+            const targetConv = matched || list[0];
+
+            if (hasAcknowledgedSafetyRef.current) {
+              setActiveConversation((prev) => {
                 if (matched) return matched;
+                return prev ? list.find((c) => c.id === prev.id) || list[0] : list[0];
+              });
+              if (requestedConversationId) {
+                setMobileShowChat(true);
               }
-              return prev ? list.find((c) => c.id === prev.id) || list[0] : list[0];
-            });
-            if (requestedConversationId) {
-              setMobileShowChat(true);
+            } else {
+              const isDesktop =
+                typeof window !== 'undefined' &&
+                window.matchMedia &&
+                window.matchMedia('(min-width: 768px)').matches;
+              if (requestedConversationId || isDesktop) {
+                runWithSafetyGateRef.current(() =>
+                  enterConversationRef.current(targetConv, Boolean(requestedConversationId))
+                );
+              }
             }
           }
         }
@@ -132,14 +177,13 @@ export default function MessagesPage() {
   }, [subscribeToMessages, markConversationRead, user.id]);
 
   const handleSelectConversation = (conv) => {
-    setSendError('');
-    setActiveConversation(conv);
-    setMobileShowChat(true);
-    if (searchParams.get('conversationId')) {
-      searchParams.delete('conversationId');
-      setSearchParams(searchParams, { replace: true });
-    }
-    markConversationRead(conv.id);
+    runWithSafetyGate(() => {
+      enterConversation(conv, true);
+      if (searchParams.get('conversationId')) {
+        searchParams.delete('conversationId');
+        setSearchParams(searchParams, { replace: true });
+      }
+    });
   };
 
   const handleSendMessage = async ({ text, attachment }) => {
@@ -199,10 +243,18 @@ export default function MessagesPage() {
               mobileShowChat ? 'hidden md:block' : 'block'
             )}
           >
-            <div className="border-b border-navy-100 px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-navy-100 px-4 py-3">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-navy-500">
-                Active Order Chats ({conversations.length})
+                Active Chats ({conversations.length})
               </h2>
+              <button
+                type="button"
+                onClick={openSafetyInfo}
+                className="inline-flex items-center gap-1 text-xs font-medium text-navy-600 hover:text-amber-700"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+                <span>Safety Tips</span>
+              </button>
             </div>
             <ConversationList
               conversations={conversations}
@@ -226,12 +278,21 @@ export default function MessagesPage() {
               currentUserId={user.id}
               onSendMessage={handleSendMessage}
               onBackMobile={() => setMobileShowChat(false)}
+              onOpenSafetyTips={openSafetyInfo}
               isSending={isSending}
               sendError={sendError}
             />
           </section>
         </div>
       )}
+
+      <ChatSafetyModal
+        isOpen={isSafetyModalOpen}
+        onClose={closeSafetyModal}
+        onConfirm={confirmSafetyModal}
+        isConfirming={isConfirmingSafety}
+        error={safetyModalError}
+      />
     </DashboardLayout>
   );
 }

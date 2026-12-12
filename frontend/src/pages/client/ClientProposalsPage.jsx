@@ -4,8 +4,10 @@ import { AlertCircle, CheckCircle2, IndianRupee } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Button, EmptyState, Input, Loader, Modal, Select } from '../../components/common';
 import { ProposalCard } from '../../components/marketplace';
+import { ChatSafetyModal } from '../../components/messaging';
 import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
+import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
 import { messageService } from '../../services/messageService';
 import { proposalService } from '../../services/proposalService';
 import { taskService } from '../../services/taskService';
@@ -135,17 +137,28 @@ export default function ClientProposalsPage() {
     }
   };
 
+  const {
+    isSafetyModalOpen,
+    isConfirmingSafety,
+    safetyModalError,
+    runWithSafetyGate,
+    closeSafetyModal,
+    confirmSafetyModal,
+  } = useChatSafetyGate();
+
   const handleMessageFreelancer = async (proposal) => {
-    setIsProcessing(true);
-    setFeedback({ type: '', text: '' });
-    try {
-      const conversation = await messageService.openProposalConversation(proposal.id);
-      navigate(`/client/messages?conversationId=${conversation.id}`);
-    } catch (err) {
-      setFeedback({ type: 'error', text: err.message || 'Unable to open proposal chat.' });
-    } finally {
-      setIsProcessing(false);
-    }
+    await runWithSafetyGate(async () => {
+      setIsProcessing(true);
+      setFeedback({ type: '', text: '' });
+      try {
+        const conversation = await messageService.openProposalConversation(proposal.id);
+        navigate(`/client/messages?conversationId=${conversation.id}`);
+      } catch (err) {
+        setFeedback({ type: 'error', text: err.message || 'Unable to open proposal chat.' });
+      } finally {
+        setIsProcessing(false);
+      }
+    });
   };
 
   return (
@@ -310,6 +323,14 @@ export default function ClientProposalsPage() {
           </div>
         )}
       </Modal>
+
+      <ChatSafetyModal
+        isOpen={isSafetyModalOpen}
+        onClose={closeSafetyModal}
+        onConfirm={confirmSafetyModal}
+        isConfirming={isConfirmingSafety}
+        error={safetyModalError}
+      />
     </DashboardLayout>
   );
 }

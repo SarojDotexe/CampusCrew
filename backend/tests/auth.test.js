@@ -208,4 +208,44 @@ describe('Auth & Authorization APIs (Phase 4)', () => {
     expect(res.body.success).toBe(true);
     expect(res.headers['set-cookie']?.[0]).toContain('campuscrew_token=;');
   });
+
+  it('persists chat safety acknowledgement per authenticated user and hides it from public profiles', async () => {
+    const unauthRes = await request(app).post('/api/auth/chat-safety-ack');
+    expect(unauthRes.status).toBe(401);
+
+    const regRes = await request(app).post('/api/auth/register').send({
+      name: 'Safety Tester',
+      email: 'safety@campus.edu',
+      password: 'Password@123',
+      role: 'client',
+    });
+
+    expect(regRes.status).toBe(201);
+    expect(regRes.body.user.hasAcknowledgedChatSafety).toBe(false);
+
+    const ackRes = await request(app)
+      .post('/api/auth/chat-safety-ack')
+      .set('Authorization', `Bearer ${regRes.body.token}`);
+    expect(ackRes.status).toBe(200);
+    expect(ackRes.body.user.hasAcknowledgedChatSafety).toBe(true);
+    expect(ackRes.body.user.chatSafetyAcknowledgedAt).toBeTruthy();
+
+    const meRes = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${regRes.body.token}`);
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.user.hasAcknowledgedChatSafety).toBe(true);
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'safety@campus.edu',
+      password: 'Password@123',
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.user.hasAcknowledgedChatSafety).toBe(true);
+
+    const publicRes = await request(app).get(`/api/freelancers/users/${regRes.body.user.id}`);
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.body.user.hasAcknowledgedChatSafety).toBeUndefined();
+    expect(publicRes.body.user.chatSafetyAcknowledgedAt).toBeUndefined();
+  });
 });

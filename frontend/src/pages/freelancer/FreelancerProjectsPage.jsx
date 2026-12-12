@@ -220,26 +220,14 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
 
               {(() => {
                 const agreed = Number(order.agreedPrice || 0);
-                const estFee =
-                  order.platformCommission ?? Number((agreed * 0.05).toFixed(2));
-                const estNet =
-                  order.freelancerEarnings ?? Number((agreed - estFee).toFixed(2));
                 return (
-                  <div className="grid grid-cols-1 gap-2 rounded-xl border border-navy-200/80 bg-navy-50/50 p-3 text-xs sm:grid-cols-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-navy-200/80 bg-navy-50/50 p-3 text-xs">
                     <div>
-                      <p className="text-navy-500">Agreed Price</p>
-                      <p className="font-semibold text-navy-900">{formatCurrency(agreed)}</p>
+                      <p className="text-navy-500">Your Earnings</p>
+                      <p className="font-semibold text-emerald-700">{formatCurrency(agreed)}</p>
                     </div>
-                    <div>
-                      <p className="text-navy-500">Est. 5% Platform Fee</p>
-                      <p className="font-semibold text-navy-900">-{formatCurrency(estFee)}</p>
-                    </div>
-                    <div>
-                      <p className="text-navy-500">Est. Net Earnings</p>
-                      <p className="font-semibold text-emerald-700">{formatCurrency(estNet)}</p>
-                    </div>
-                    <p className="sm:col-span-3 text-[11px] text-navy-500">
-                      Estimate &bull; Payments not active ({order.paymentStatus || 'NOT_REQUIRED'})
+                    <p className="text-[11px] text-navy-500">
+                      Expected earnings (full agreed amount) &bull; Payments not processed in-app yet
                     </p>
                   </div>
                 );

@@ -46,6 +46,12 @@ export function AuthProvider({ children }) {
     setUser(nextUser);
   }, []);
 
+  const acknowledgeChatSafety = useCallback(async () => {
+    const updatedUser = await authService.acknowledgeChatSafety();
+    setUser(updatedUser);
+    return updatedUser;
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -56,6 +62,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         updateSessionUser,
+        acknowledgeChatSafety,
       }}
     >
       {children}

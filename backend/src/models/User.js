@@ -81,6 +81,14 @@ const userSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    hasAcknowledgedChatSafety: {
+      type: Boolean,
+      default: false,
+    },
+    chatSafetyAcknowledgedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

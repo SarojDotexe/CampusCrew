@@ -28,6 +28,8 @@ export function toUserDTO(userDoc) {
     rating: user.rating || { average: 0, count: 0 },
     completedProjects: user.completedJobs ?? 0,
     completedJobs: user.completedJobs ?? 0,
+    hasAcknowledgedChatSafety: Boolean(user.hasAcknowledgedChatSafety),
+    chatSafetyAcknowledgedAt: user.chatSafetyAcknowledgedAt || null,
     createdAt: user.createdAt,
   };
 }
@@ -38,6 +40,11 @@ export function toUserDTO(userDoc) {
 export function toPublicFreelancerDTO(userDoc) {
   const full = toUserDTO(userDoc);
   if (!full) return null;
-  const { email: _omitted, ...publicProfile } = full;
+  const {
+    email: _omitted,
+    hasAcknowledgedChatSafety: _ackOmitted,
+    chatSafetyAcknowledgedAt: _ackAtOmitted,
+    ...publicProfile
+  } = full;
   return publicProfile;
 }

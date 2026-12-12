@@ -4,8 +4,10 @@ import { AlertCircle, CheckCircle2, Compass } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Button, EmptyState, Loader, Modal } from '../../components/common';
 import { ProposalCard } from '../../components/marketplace';
+import { ChatSafetyModal } from '../../components/messaging';
 import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
+import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
 import { messageService } from '../../services/messageService';
 import { proposalService } from '../../services/proposalService';
 import { formatCurrency } from '../../utils/formatters';
@@ -61,17 +63,28 @@ export default function FreelancerProposalsPage() {
     return proposals.filter((p) => p.status === statusFilter);
   }, [proposals, statusFilter]);
 
+  const {
+    isSafetyModalOpen,
+    isConfirmingSafety,
+    safetyModalError,
+    runWithSafetyGate,
+    closeSafetyModal,
+    confirmSafetyModal,
+  } = useChatSafetyGate();
+
   const handleMessageClient = async (proposal) => {
-    setIsProcessing(true);
-    setFeedback({ type: '', text: '' });
-    try {
-      const conversation = await messageService.openProposalConversation(proposal.id);
-      navigate(`/freelancer/messages?conversationId=${conversation.id}`);
-    } catch (err) {
-      setFeedback({ type: 'error', text: err.message || 'Unable to open proposal chat.' });
-    } finally {
-      setIsProcessing(false);
-    }
+    await runWithSafetyGate(async () => {
+      setIsProcessing(true);
+      setFeedback({ type: '', text: '' });
+      try {
+        const conversation = await messageService.openProposalConversation(proposal.id);
+        navigate(`/freelancer/messages?conversationId=${conversation.id}`);
+      } catch (err) {
+        setFeedback({ type: 'error', text: err.message || 'Unable to open proposal chat.' });
+      } finally {
+        setIsProcessing(false);
+      }
+    });
   };
 
   const handleConfirmAgreement = async () => {
@@ -273,6 +286,14 @@ export default function FreelancerProposalsPage() {
           the client will be free to select another freelancer.
         </p>
       </Modal>
+
+      <ChatSafetyModal
+        isOpen={isSafetyModalOpen}
+        onClose={closeSafetyModal}
+        onConfirm={confirmSafetyModal}
+        isConfirming={isConfirmingSafety}
+        error={safetyModalError}
+      />
     </DashboardLayout>
   );
 }

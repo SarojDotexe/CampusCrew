@@ -101,4 +101,28 @@ export const authService = {
 
     return toUserDTO(user);
   },
+
+  async acknowledgeChatSafety(userId) {
+    const existing = await User.findById(userId);
+    if (!existing) {
+      throw new AppError('User not found.', 404, 'USER_NOT_FOUND');
+    }
+
+    if (existing.hasAcknowledgedChatSafety) {
+      return toUserDTO(existing);
+    }
+
+    const updated = await User.findByIdAndUpdate(
+      userId,
+      {
+        $set: {
+          hasAcknowledgedChatSafety: true,
+          chatSafetyAcknowledgedAt: existing.chatSafetyAcknowledgedAt || new Date(),
+        },
+      },
+      { new: true }
+    );
+
+    return toUserDTO(updated);
+  },
 };

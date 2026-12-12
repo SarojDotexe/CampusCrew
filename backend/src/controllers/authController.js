@@ -61,3 +61,11 @@ export const updateMe = asyncHandler(async (req, res) => {
     user,
   });
 });
+
+export const acknowledgeChatSafety = asyncHandler(async (req, res) => {
+  const user = await authService.acknowledgeChatSafety(req.user.id);
+  res.status(200).json({
+    success: true,
+    user,
+  });
+});

@@ -260,10 +260,6 @@ export default function ClientTasksPage() {
                 {/* Deliverable / Order Panel when an Order exists */}
                 {order && (() => {
                   const agreed = Number(order.agreedPrice || 0);
-                  const estFee =
-                    order.platformCommission ?? Number((agreed * 0.05).toFixed(2));
-                  const estNet =
-                    order.freelancerEarnings ?? Number((agreed - estFee).toFixed(2));
 
                   return (
                     <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-3">
@@ -282,27 +278,15 @@ export default function ClientTasksPage() {
                         </Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 rounded-lg border border-navy-200/70 bg-white p-3 text-xs sm:grid-cols-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navy-200/70 bg-white p-3 text-xs">
                         <div>
-                          <p className="text-navy-500">Agreed Price</p>
+                          <p className="text-navy-500">Agreed Project Amount</p>
                           <p className="font-semibold text-navy-900">
                             {formatCurrency(agreed)}
                           </p>
                         </div>
-                        <div>
-                          <p className="text-navy-500">Est. 5% Platform Fee</p>
-                          <p className="font-semibold text-navy-900">
-                            {formatCurrency(estFee)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-navy-500">Est. Freelancer Payout</p>
-                          <p className="font-semibold text-emerald-700">
-                            {formatCurrency(estNet)}
-                          </p>
-                        </div>
-                        <p className="sm:col-span-3 text-[11px] text-navy-500">
-                          Estimate only &bull; Payments not active ({order.paymentStatus || 'NOT_REQUIRED'})
+                        <p className="text-[11px] text-navy-500">
+                          Payments not processed in-app yet
                         </p>
                       </div>
 

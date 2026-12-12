@@ -13,7 +13,9 @@ import {
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
 import { ReviewCard } from '../../components/marketplace';
+import { ChatSafetyModal } from '../../components/messaging';
 import { useAuth } from '../../hooks/useAuth';
+import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
 import { freelancerService } from '../../services/freelancerService';
 import { messageService } from '../../services/messageService';
 import { USER_ROLES } from '../../utils/constants';
@@ -29,6 +31,14 @@ export default function FreelancerProfilePage() {
   const [error, setError] = useState('');
   const [isStartingChat, setIsStartingChat] = useState(false);
   const [chatError, setChatError] = useState('');
+  const {
+    isSafetyModalOpen,
+    isConfirmingSafety,
+    safetyModalError,
+    runWithSafetyGate,
+    closeSafetyModal,
+    confirmSafetyModal,
+  } = useChatSafetyGate();
 
   useEffect(() => {
     let active = true;
@@ -62,18 +72,20 @@ export default function FreelancerProfilePage() {
     }
     if (!profile || isOwnProfile) return;
 
-    setIsStartingChat(true);
-    setChatError('');
-    try {
-      const conversation = await messageService.openDirectConversation(profile.id);
-      const baseMessagesPath =
-        user.role === USER_ROLES.FREELANCER ? '/freelancer/messages' : '/client/messages';
-      navigate(`${baseMessagesPath}?conversationId=${conversation.id}`);
-    } catch (err) {
-      setChatError(err.message || 'Unable to start conversation.');
-    } finally {
-      setIsStartingChat(false);
-    }
+    await runWithSafetyGate(async () => {
+      setIsStartingChat(true);
+      setChatError('');
+      try {
+        const conversation = await messageService.openDirectConversation(profile.id);
+        const baseMessagesPath =
+          user.role === USER_ROLES.FREELANCER ? '/freelancer/messages' : '/client/messages';
+        navigate(`${baseMessagesPath}?conversationId=${conversation.id}`);
+      } catch (err) {
+        setChatError(err.message || 'Unable to start conversation.');
+      } finally {
+        setIsStartingChat(false);
+      }
+    });
   };
 
   return (
@@ -254,6 +266,14 @@ export default function FreelancerProfilePage() {
           </div>
         )}
       </div>
+
+      <ChatSafetyModal
+        isOpen={isSafetyModalOpen}
+        onClose={closeSafetyModal}
+        onConfirm={confirmSafetyModal}
+        isConfirming={isConfirmingSafety}
+        error={safetyModalError}
+      />
     </PublicLayout>
   );
 }

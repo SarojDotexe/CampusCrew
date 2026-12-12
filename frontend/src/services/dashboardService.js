@@ -114,7 +114,9 @@ export const dashboardService = {
         totalProposals: myProposals.length,
         activeProjects: activeOrders.length,
         completedProjects: Math.max(completedOrders.length, user.completedProjects || 0),
-        estimatedEarnings: summary?.totalEstimatedEarnings ?? 0,
+        estimatedEarnings:
+          summary?.totalAgreed ??
+          completedOrders.reduce((sum, o) => sum + Number(o.agreedPrice || 0), 0),
       },
       profileCompletion,
       profileChecklist: checklist,
