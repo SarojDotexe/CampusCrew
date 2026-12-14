@@ -6,6 +6,7 @@ import {
   Order,
   Proposal,
   Review,
+  ReviewReport,
   Task,
   User,
 } from '../src/models/index.js';
@@ -113,23 +114,74 @@ describe('Mongoose Models & Constraints (Phase 3)', () => {
     await expect(msg.validate()).resolves.toBeUndefined();
   });
 
-  it('Review enforces 1..5 integer rating and unique orderId', async () => {
+  it('Review supports two-way ratings, category integers, optional comment, compound unique index, and hides privateFeedback', async () => {
+    const indexes = Review.schema.indexes();
+    const hasCompoundUnique = indexes.some(
+      ([fields, opts]) =>
+        fields.orderId === 1 && fields.reviewerId === 1 && opts.unique === true
+    );
+    expect(hasCompoundUnique).toBe(true);
+
+    const clientId = new mongoose.Types.ObjectId();
+    const freelancerId = new mongoose.Types.ObjectId();
+
     const review = new Review({
       orderId: new mongoose.Types.ObjectId(),
-      clientId: new mongoose.Types.ObjectId(),
-      freelancerId: new mongoose.Types.ObjectId(),
-      rating: 5,
-      comment: 'Very neat diagrams and delivered ahead of schedule!',
+      taskId: new mongoose.Types.ObjectId(),
+      reviewerId: clientId,
+      revieweeId: freelancerId,
+      reviewerRole: 'client',
+      clientId,
+      freelancerId,
+      overallRating: 4.8,
+      categoryRatings: {
+        workQuality: 5,
+        communication: 5,
+        onTimeDelivery: 4,
+        requirementUnderstanding: 5,
+        professionalism: 5,
+      },
+      tags: ['Excellent Work', 'Delivered on Time'],
+      comment: '',
+      privateFeedback: {
+        reason: 'Other',
+        note: 'Confidential admin-only context',
+      },
     });
     await expect(review.validate()).resolves.toBeUndefined();
+    const serialized = review.toJSON();
+    expect(serialized.privateFeedback).toBeUndefined();
 
+    // Self-review blocked
+    const selfReview = new Review({
+      orderId: new mongoose.Types.ObjectId(),
+      reviewerId: clientId,
+      revieweeId: clientId,
+      reviewerRole: 'client',
+      clientId,
+      freelancerId: clientId,
+      rating: 5,
+    });
+    await expect(selfReview.validate()).rejects.toThrow(/Self-reviews/i);
+
+    // Out-of-bounds rating rejected
     const badReview = new Review({
       orderId: new mongoose.Types.ObjectId(),
-      clientId: new mongoose.Types.ObjectId(),
-      freelancerId: new mongoose.Types.ObjectId(),
+      reviewerId: clientId,
+      revieweeId: freelancerId,
+      reviewerRole: 'client',
+      clientId,
+      freelancerId,
       rating: 6,
-      comment: 'Rating out of bounds test comment.',
     });
     await expect(badReview.validate()).rejects.toThrow();
+
+    // ReviewReport enforces unique (reviewId, reporterId)
+    const reportIndexes = ReviewReport.schema.indexes();
+    expect(
+      reportIndexes.some(
+        ([fields, opts]) => fields.reviewId === 1 && fields.reporterId === 1 && opts.unique === true
+      )
+    ).toBe(true);
   });
 });

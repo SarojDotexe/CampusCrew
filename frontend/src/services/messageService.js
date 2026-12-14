@@ -26,6 +26,8 @@ export const messageService = {
       recentAcceptedProposals: Array.isArray(data.recentAcceptedProposals)
         ? data.recentAcceptedProposals
         : [],
+      pendingReviewsCount: Number(data.pendingReviewsCount || 0),
+      pendingReviews: Array.isArray(data.pendingReviews) ? data.pendingReviews : [],
     };
   },
 

@@ -1,13 +1,16 @@
+import { REVIEW_WINDOW_MS } from '../config/reviews.js';
 import { Order } from '../models/Order.js';
 import { Task } from '../models/Task.js';
 import { User } from '../models/User.js';
+import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
 import { paiseToRupees } from '../utils/money.js';
 import { toOrderDTO } from '../utils/orderDto.js';
+import { reviewService } from './reviewService.js';
 
 const ORDER_POPULATE = [
   { path: 'taskId', select: 'title category status isPhysicalRequired pickupPoint' },
-  { path: 'clientId', select: 'name collegeName profilePicture' },
+  { path: 'clientId', select: 'name collegeName rating completedJobs profilePicture' },
   { path: 'freelancerId', select: 'name collegeName rating completedJobs profilePicture' },
 ];
 
@@ -25,7 +28,8 @@ export const orderService = {
       .populate(ORDER_POPULATE[2].path, ORDER_POPULATE[2].select)
       .sort({ createdAt: -1 });
 
-    const orders = docs.map(toOrderDTO);
+    const baseOrders = docs.map(toOrderDTO);
+    const orders = await reviewService.attachReviewSummariesToOrders(baseOrders, userId);
 
     const completedOrders = docs.filter((o) => o.orderStatus === 'Completed');
     const totalAgreedPaise = completedOrders.reduce((sum, o) => sum + o.agreedPrice, 0);
@@ -64,7 +68,8 @@ export const orderService = {
       throw new AppError('You do not have permission to view this order.', 403, 'FORBIDDEN');
     }
 
-    return dto;
+    const [enriched] = await reviewService.attachReviewSummariesToOrders([dto], userId);
+    return enriched;
   },
 
   async submitWork(orderId, { deliveryMessage, submittedFiles }, freelancerId) {
@@ -129,12 +134,16 @@ export const orderService = {
     }
 
     // Atomic status check guarantees completedJobs can never be double-incremented
+    const now = new Date();
+    const reviewWindowExpiresAt = new Date(now.getTime() + REVIEW_WINDOW_MS);
+
     const completed = await Order.findOneAndUpdate(
       { _id: existing._id, orderStatus: 'Submitted' },
       {
         $set: {
           orderStatus: 'Completed',
-          completedAt: new Date(),
+          completedAt: now,
+          reviewWindowExpiresAt,
         },
       },
       { new: true }
@@ -145,12 +154,23 @@ export const orderService = {
     }
 
     await Task.findByIdAndUpdate(existing.taskId, { $set: { status: 'Completed' } });
-    await User.findByIdAndUpdate(existing.freelancerId, { $inc: { completedJobs: 1 } });
+    await Promise.all([
+      User.findByIdAndUpdate(existing.freelancerId, { $inc: { completedJobs: 1 } }),
+      User.findByIdAndUpdate(existing.clientId, { $inc: { completedJobs: 1 } }),
+    ]);
 
     await completed.populate(ORDER_POPULATE[0].path, ORDER_POPULATE[0].select);
     await completed.populate(ORDER_POPULATE[1].path, ORDER_POPULATE[1].select);
     await completed.populate(ORDER_POPULATE[2].path, ORDER_POPULATE[2].select);
 
-    return toOrderDTO(completed);
+    const dto = toOrderDTO(completed);
+    emitToUser(getRefId(existing.freelancerId), 'order:completed', {
+      orderId: dto.id,
+      taskId: dto.taskId,
+      taskTitle: dto.taskTitle,
+      reviewWindowExpiresAt: reviewWindowExpiresAt.toISOString(),
+    });
+
+    return dto;
   },
 };

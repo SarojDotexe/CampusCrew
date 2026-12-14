@@ -16,6 +16,16 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
     ? task.clientId.profilePicture?.url || ''
     : task.clientAvatar || '';
 
+  const clientRatingAvg = isPopulatedClient
+    ? task.clientId.rating?.average ?? 0
+    : task.clientRatingAvg ?? 0;
+  const clientRatingCount = isPopulatedClient
+    ? task.clientId.rating?.count ?? 0
+    : task.clientRatingCount ?? 0;
+  const clientCompletedProjects = isPopulatedClient
+    ? task.clientId.completedJobs ?? 0
+    : task.clientCompletedProjects ?? 0;
+
   const clientProfile = isPopulatedClient
     ? {
         id: clientId,
@@ -25,6 +35,9 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
         program: task.clientId.programEnrolled || '',
         academicYear: task.clientId.academicYear || '',
         bio: task.clientId.bio || '',
+        ratingAvg: clientRatingAvg,
+        ratingCount: clientRatingCount,
+        completedProjects: clientCompletedProjects,
       }
     : undefined;
 
@@ -69,6 +82,9 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
     clientCollege: isPopulatedClient
       ? task.clientId.collegeName || ''
       : task.clientCollege || '',
+    clientRatingAvg,
+    clientRatingCount,
+    clientCompletedProjects,
     ...(clientProfile ? { clientProfile } : {}),
     title: task.title,
     description: task.description,

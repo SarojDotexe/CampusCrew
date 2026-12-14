@@ -9,11 +9,63 @@ export const submitReview = asyncHandler(async (req, res) => {
   });
 });
 
-export const getFreelancerReviews = asyncHandler(async (req, res) => {
-  const reviews = await reviewService.getFreelancerReviews(req.params.freelancerId);
+export const editReview = asyncHandler(async (req, res) => {
+  const review = await reviewService.editReview(req.params.id, req.body, req.user.id);
   res.status(200).json({
     success: true,
-    reviews,
+    review,
+  });
+});
+
+export const getPendingReviews = asyncHandler(async (req, res) => {
+  const pendingReviews = await reviewService.getPendingReviews(req.user.id);
+  res.status(200).json({
+    success: true,
+    pendingReviews,
+  });
+});
+
+export const getOrderReviewStatus = asyncHandler(async (req, res) => {
+  const summary = await reviewService.getOrderReviewStatus(req.params.orderId, req.user.id);
+  res.status(200).json({
+    success: true,
+    summary,
+  });
+});
+
+export const getUserReviews = asyncHandler(async (req, res) => {
+  const result = await reviewService.getUserReviews(req.params.userId, {
+    page: req.query.page,
+    limit: req.query.limit,
+    star: req.query.star,
+    withComment: req.query.withComment === 'true',
+    sort: req.query.sort,
+  });
+  res.status(200).json({
+    success: true,
+    ...result,
+  });
+});
+
+export const getFreelancerReviews = asyncHandler(async (req, res) => {
+  const result = await reviewService.getUserReviews(req.params.freelancerId, {
+    page: req.query.page,
+    limit: req.query.limit,
+    star: req.query.star,
+    withComment: req.query.withComment === 'true',
+    sort: req.query.sort,
+  });
+  res.status(200).json({
+    success: true,
+    ...result,
+  });
+});
+
+export const reportReview = asyncHandler(async (req, res) => {
+  const result = await reviewService.reportReview(req.params.id, req.body, req.user.id);
+  res.status(201).json({
+    success: true,
+    ...result,
   });
 });
 

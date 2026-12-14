@@ -14,6 +14,7 @@ import {
   MapPin,
   MessageSquare,
   Send,
+  Star,
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader, Modal } from '../../components/common';
@@ -404,6 +405,38 @@ export default function TaskDetailsPage() {
                     {task.clientProfile.bio}
                   </p>
                 )}
+
+                <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-navy-50 dark:bg-night-surface p-3 text-center">
+                  <div>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
+                      Client Rating
+                    </p>
+                    <p className="mt-0.5 flex items-center justify-center gap-1 text-sm font-bold text-navy-900 dark:text-night-text">
+                      <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                      {Number(task.clientRatingCount ?? task.clientProfile?.ratingCount ?? 0) > 0
+                        ? `${Number(task.clientRatingAvg ?? task.clientProfile?.ratingAvg ?? 0).toFixed(1)} (${Number(
+                            task.clientRatingCount ?? task.clientProfile?.ratingCount ?? 0
+                          )})`
+                        : 'New'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
+                      Completed
+                    </p>
+                    <p className="mt-0.5 flex items-center justify-center gap-1 text-sm font-bold text-navy-900 dark:text-night-text">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      {Number(task.clientCompletedProjects ?? task.clientProfile?.completedProjects ?? 0)}
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  to={`/clients/${task.clientId}`}
+                  className="inline-flex text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                >
+                  View Client Profile &amp; Reviews &rarr;
+                </Link>
               </section>
             </aside>
           </div>

@@ -29,6 +29,8 @@ export function RealtimeProvider({ children }) {
   const [unreadByConversation, setUnreadByConversation] = useState({});
   const [acceptedProposalsCount, setAcceptedProposalsCount] = useState(0);
   const [recentAcceptedProposals, setRecentAcceptedProposals] = useState([]);
+  const [pendingReviewsCount, setPendingReviewsCount] = useState(0);
+  const [pendingReviews, setPendingReviews] = useState([]);
   const [connectionStatus, setConnectionStatus] = useState('disconnected');
 
   const refreshNotifications = useCallback(async () => {
@@ -37,6 +39,8 @@ export function RealtimeProvider({ children }) {
       setUnreadByConversation({});
       setAcceptedProposalsCount(0);
       setRecentAcceptedProposals([]);
+      setPendingReviewsCount(0);
+      setPendingReviews([]);
       return;
     }
 
@@ -46,6 +50,8 @@ export function RealtimeProvider({ children }) {
       setUnreadByConversation(summary.unreadByConversation);
       setAcceptedProposalsCount(summary.acceptedProposalsCount);
       setRecentAcceptedProposals(summary.recentAcceptedProposals);
+      setPendingReviewsCount(summary.pendingReviewsCount);
+      setPendingReviews(summary.pendingReviews);
     } catch {
       // Non-fatal: keep existing badge state on transient network hiccups
     }
@@ -62,6 +68,8 @@ export function RealtimeProvider({ children }) {
       setUnreadByConversation({});
       setAcceptedProposalsCount(0);
       setRecentAcceptedProposals([]);
+      setPendingReviewsCount(0);
+      setPendingReviews([]);
       return undefined;
     }
 
@@ -174,6 +182,14 @@ export function RealtimeProvider({ children }) {
       });
     });
 
+    const handleReviewOrCompletionEvent = () => {
+      refreshNotifications();
+    };
+
+    socket.on('order:completed', handleReviewOrCompletionEvent);
+    socket.on('review:counterpart_submitted', handleReviewOrCompletionEvent);
+    socket.on('review:published', handleReviewOrCompletionEvent);
+
     return () => {
       socket.disconnect();
       if (socketRef.current === socket) {
@@ -242,6 +258,8 @@ export function RealtimeProvider({ children }) {
         unreadByConversation,
         acceptedProposalsCount,
         recentAcceptedProposals,
+        pendingReviewsCount,
+        pendingReviews,
         connectionStatus,
         refreshNotifications,
         markConversationRead,
@@ -265,6 +283,8 @@ export function useRealtime() {
       unreadByConversation: {},
       acceptedProposalsCount: 0,
       recentAcceptedProposals: [],
+      pendingReviewsCount: 0,
+      pendingReviews: [],
       connectionStatus: 'disconnected',
       refreshNotifications: async () => {},
       markConversationRead: async () => {},

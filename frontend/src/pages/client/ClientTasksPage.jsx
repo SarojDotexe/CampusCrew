@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
-  AlertCircle,
   Calendar,
   CheckCircle2,
   Download,
@@ -13,7 +12,13 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { Badge, Button, EmptyState, Loader, Modal, SearchBar } from '../../components/common';
-import { PickupPointCard } from '../../components/marketplace';
+import {
+  OrderReviewSection,
+  PickupPointCard,
+  ReportReviewModal,
+  ReviewModal,
+} from '../../components/marketplace';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { taskService } from '../../services/taskService';
 import { orderService } from '../../services/orderService';
@@ -31,7 +36,9 @@ const STATUS_TABS = ['All', 'Open', 'In Progress', 'Submitted', 'Completed', 'Ca
 
 export default function ClientTasksPage() {
   const { user } = useAuth();
+  const { refreshNotifications } = useRealtime();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [tasks, setTasks] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -44,12 +51,17 @@ export default function ClientTasksPage() {
       : ''
   );
 
-  // Review modal state
+  // Two-way Review modal state
   const [reviewOrder, setReviewOrder] = useState(null);
-  const [rating, setRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
+  const [editingReview, setEditingReview] = useState(null);
   const [reviewError, setReviewError] = useState('');
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+
+  // Report inappropriate review modal state
+  const [reportingReview, setReportingReview] = useState(null);
+  const [reportError, setReportError] = useState('');
+  const [reportSuccess, setReportSuccess] = useState('');
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
   // Attachment notice
   const [downloadNotice, setDownloadNotice] = useState('');
@@ -72,6 +84,19 @@ export default function ClientTasksPage() {
     loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id]);
+
+  // Auto-open review modal if navigated with ?reviewOrderId=
+  useEffect(() => {
+    const targetOrderId = searchParams.get('reviewOrderId');
+    if (!targetOrderId || orders.length === 0) return;
+    const match = orders.find((o) => o.id === targetOrderId);
+    if (match?.reviewSummary?.canReview) {
+      openReviewModal(match);
+      searchParams.delete('reviewOrderId');
+      setSearchParams(searchParams, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, searchParams]);
 
   const ordersByTaskId = useMemo(() => {
     const map = new Map();
@@ -102,7 +127,7 @@ export default function ClientTasksPage() {
 
   const handleMarkCompleted = async (order) => {
     await orderService.markOrderCompleted(order.id, user);
-    await loadAll();
+    await Promise.all([loadAll(), refreshNotifications()]);
     setBannerMessage(
       `Marked "${order.taskTitle}" as Completed! You can now rate and review ${order.freelancerName}.`
     );
@@ -110,34 +135,55 @@ export default function ClientTasksPage() {
 
   const openReviewModal = (order) => {
     setReviewOrder(order);
-    setRating(5);
-    setReviewComment('');
+    setEditingReview(null);
     setReviewError('');
   };
 
-  const handleSubmitReview = async (e) => {
-    e.preventDefault();
-    if (!reviewComment.trim() || reviewComment.trim().length < 10) {
-      setReviewError('Please write a review of at least 10 characters.');
-      return;
-    }
+  const openEditReviewModal = (order, myReview) => {
+    setReviewOrder(order);
+    setEditingReview(myReview);
+    setReviewError('');
+  };
 
+  const handleSubmitReview = async (payload) => {
     setIsSubmittingReview(true);
     setReviewError('');
     try {
-      await reviewService.submitReview(
-        { orderId: reviewOrder.id, rating, comment: reviewComment },
-        user
-      );
-      await loadAll();
-      setBannerMessage(
-        `Review submitted (${rating}/5 ★) for ${reviewOrder.freelancerName}. Their profile rating has been updated.`
-      );
+      if (editingReview) {
+        await reviewService.editReview(editingReview.id, payload);
+        setBannerMessage(`Updated your sealed review for ${reviewOrder.freelancerName}.`);
+      } else {
+        const res = await reviewService.submitReview({
+          orderId: reviewOrder.id,
+          ...payload,
+        });
+        setBannerMessage(
+          res.publishedImmediately
+            ? `Review submitted and published! Both you and ${reviewOrder.freelancerName} can now see each other's reviews.`
+            : `Review submitted (${Number(res.review?.overallRating || 0).toFixed(1)}/5 ★) for ${reviewOrder.freelancerName}. It stays private until they review or 7 days pass.`
+        );
+      }
+      await Promise.all([loadAll(), refreshNotifications()]);
       setReviewOrder(null);
+      setEditingReview(null);
     } catch (err) {
       setReviewError(err.message || 'Could not submit review.');
     } finally {
       setIsSubmittingReview(false);
+    }
+  };
+
+  const handleSubmitReport = async (payload) => {
+    if (!reportingReview) return;
+    setIsSubmittingReport(true);
+    setReportError('');
+    try {
+      await reviewService.reportReview(reportingReview.id, payload);
+      setReportSuccess('Report submitted. Thank you for helping keep Prackxy safe and fair.');
+    } catch (err) {
+      setReportError(err.message || 'Could not submit report.');
+    } finally {
+      setIsSubmittingReport(false);
     }
   };
 
@@ -327,6 +373,20 @@ export default function ClientTasksPage() {
                   );
                 })()}
 
+                {order && order.status === TASK_STATUSES.COMPLETED && (
+                  <OrderReviewSection
+                    order={order}
+                    counterpartName={order.freelancerName}
+                    onOpenReview={(o) => openReviewModal(o)}
+                    onEditReview={(o, rev) => openEditReviewModal(o, rev)}
+                    onReportReview={(rev) => {
+                      setReportingReview(rev);
+                      setReportError('');
+                      setReportSuccess('');
+                    }}
+                  />
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-navy-100 dark:border-night-border pt-3.5 text-xs text-navy-600 dark:text-night-muted">
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="inline-flex items-center gap-1.5">
@@ -382,7 +442,7 @@ export default function ClientTasksPage() {
                       </Button>
                     )}
 
-                    {order && order.status === TASK_STATUSES.COMPLETED && !order.isReviewed && (
+                    {order && order.status === TASK_STATUSES.COMPLETED && !order.reviewSummary?.hasReviewed && order.reviewSummary?.canReview && (
                       <Button
                         type="button"
                         variant="primary"
@@ -394,9 +454,9 @@ export default function ClientTasksPage() {
                       </Button>
                     )}
 
-                    {order && order.status === TASK_STATUSES.COMPLETED && order.isReviewed && (
+                    {order && order.status === TASK_STATUSES.COMPLETED && order.reviewSummary?.isRevealed && (
                       <Badge variant="success" size="md">
-                        ★ Reviewed {order.review ? `(${order.review.rating}/5)` : ''}
+                        ★ Mutual Review Complete
                       </Badge>
                     )}
                   </div>
@@ -407,88 +467,34 @@ export default function ClientTasksPage() {
         </div>
       )}
 
-      {/* Rating & Review Modal */}
-      <Modal
+      {/* Two-way Rating & Review Modal */}
+      <ReviewModal
         isOpen={Boolean(reviewOrder)}
-        onClose={() => !isSubmittingReview && setReviewOrder(null)}
-        title="Rate & Review Freelancer"
-        description={
-          reviewOrder ? `${reviewOrder.freelancerName} — ${reviewOrder.taskTitle}` : undefined
-        }
-      >
-        <form onSubmit={handleSubmitReview} className="space-y-4">
-          {reviewError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-3 text-sm text-rose-700 dark:text-rose-300"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{reviewError}</span>
-            </div>
-          )}
+        onClose={() => {
+          if (!isSubmittingReview) {
+            setReviewOrder(null);
+            setEditingReview(null);
+          }
+        }}
+        onSubmit={handleSubmitReview}
+        mode="client"
+        counterpartName={reviewOrder?.freelancerName}
+        taskTitle={reviewOrder?.taskTitle}
+        counterpartReviewed={Boolean(reviewOrder?.reviewSummary?.counterpartReviewed)}
+        initialReview={editingReview}
+        isSubmitting={isSubmittingReview}
+        submitError={reviewError}
+      />
 
-          <div className="space-y-2">
-            <span className="block text-sm font-medium text-navy-800 dark:text-slate-200">
-              Rating (1 to 5 Stars) <span className="text-rose-600 dark:text-rose-400">*</span>
-            </span>
-            <div className="flex items-center gap-1.5">
-              {[1, 2, 3, 4, 5].map((starValue) => (
-                <button
-                  key={starValue}
-                  type="button"
-                  onClick={() => setRating(starValue)}
-                  aria-label={`Rate ${starValue} out of 5 stars`}
-                  className="touch-target inline-flex items-center justify-center rounded-lg hover:bg-amber-50 dark:hover:bg-amber-500/15 transition-colors"
-                >
-                  <Star
-                    className={cn(
-                      'h-7 w-7',
-                      starValue <= rating
-                        ? 'fill-amber-500 text-amber-500'
-                        : 'text-navy-300 dark:text-slate-600'
-                    )}
-                  />
-                </button>
-              ))}
-              <span className="ml-2 text-sm font-semibold text-navy-700 dark:text-slate-300">{rating} / 5</span>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="review-comment"
-              className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
-            >
-              Written Review <span className="text-rose-600 dark:text-rose-400">*</span>
-            </label>
-            <textarea
-              id="review-comment"
-              rows={4}
-              value={reviewComment}
-              onChange={(e) => {
-                setReviewComment(e.target.value);
-                if (reviewError) setReviewError('');
-              }}
-              placeholder="Share feedback on quality, communication, and timely delivery..."
-              className="w-full rounded-lg border border-navy-300 dark:border-night-border bg-white dark:bg-night-surface px-3.5 py-2.5 text-base sm:text-sm text-navy-900 dark:text-night-text placeholder:text-navy-400 dark:placeholder:text-night-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
-
-          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmittingReview}
-              onClick={() => setReviewOrder(null)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmittingReview}>
-              Submit Review
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      <ReportReviewModal
+        isOpen={Boolean(reportingReview)}
+        onClose={() => !isSubmittingReport && setReportingReview(null)}
+        onSubmit={handleSubmitReport}
+        review={reportingReview}
+        isSubmitting={isSubmittingReport}
+        error={reportError}
+        successMessage={reportSuccess}
+      />
 
       {/* Download Prototype Notice */}
       <Modal

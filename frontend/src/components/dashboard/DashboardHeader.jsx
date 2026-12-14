@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Menu, MessageSquare } from 'lucide-react';
+import { Bell, Menu, MessageSquare, Star } from 'lucide-react';
 import { Avatar, ThemeToggle } from '../common';
 import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -12,10 +12,23 @@ import { USER_ROLES } from '../../utils/constants';
  */
 export default function DashboardHeader({ title, subtitle, action, onOpenSidebar }) {
   const { user } = useAuth();
-  const { unreadMessagesCount, acceptedProposalsCount } = useRealtime();
+  const {
+    unreadMessagesCount,
+    acceptedProposalsCount,
+    pendingReviewsCount,
+    pendingReviews,
+  } = useRealtime();
 
   const isFreelancer = user?.role === USER_ROLES.FREELANCER;
   const messagesPath = isFreelancer ? '/freelancer/messages' : '/client/messages';
+  const primaryReviewOrderId = pendingReviews?.[0]?.orderId;
+  const pendingReviewPath = isFreelancer
+    ? primaryReviewOrderId
+      ? `/freelancer/projects?tab=completed&reviewOrderId=${primaryReviewOrderId}`
+      : '/freelancer/completed'
+    : primaryReviewOrderId
+      ? `/client/tasks?reviewOrderId=${primaryReviewOrderId}`
+      : '/client/tasks';
 
   return (
     <header className="sticky top-0 z-30 border-b border-navy-200/80 bg-white/95 backdrop-blur-sm dark:border-night-border dark:bg-night-surface/95">
@@ -46,6 +59,20 @@ export default function DashboardHeader({ title, subtitle, action, onOpenSidebar
           {action}
 
           <ThemeToggle />
+
+          {pendingReviewsCount > 0 && (
+            <Link
+              to={pendingReviewPath}
+              aria-label={`${pendingReviewsCount} completed project pending your review`}
+              title={`${pendingReviewsCount} completed project(s) awaiting your review`}
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 transition-colors"
+            >
+              <Star className="h-4 w-4" />
+              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
+                {pendingReviewsCount > 9 ? '9+' : pendingReviewsCount}
+              </span>
+            </Link>
+          )}
 
           {isFreelancer && acceptedProposalsCount > 0 && (
             <Link

@@ -7,6 +7,21 @@ export function toUserDTO(userDoc) {
   const user = typeof userDoc.toObject === 'function' ? userDoc.toObject() : userDoc;
   const id = String(user._id || user.id);
 
+  const dist = user.rating?.distribution || {};
+  const ratingDistribution = {
+    5: Number(dist[5] ?? dist['5'] ?? 0),
+    4: Number(dist[4] ?? dist['4'] ?? 0),
+    3: Number(dist[3] ?? dist['3'] ?? 0),
+    2: Number(dist[2] ?? dist['2'] ?? 0),
+    1: Number(dist[1] ?? dist['1'] ?? 0),
+  };
+  const categoryAverages =
+    user.rating?.categoryAverages && typeof user.rating.categoryAverages === 'object'
+      ? { ...user.rating.categoryAverages }
+      : {};
+  const ratingAverage = user.rating?.average ?? 0;
+  const ratingCount = user.rating?.count ?? 0;
+
   return {
     id,
     name: user.name,
@@ -23,9 +38,16 @@ export function toUserDTO(userDoc) {
     avatar: user.profilePicture?.url || '',
     profilePicture: user.profilePicture || { url: '', publicId: '' },
     portfolio: Array.isArray(user.portfolio) ? user.portfolio : [],
-    ratingAvg: user.rating?.average ?? 0,
-    ratingCount: user.rating?.count ?? 0,
-    rating: user.rating || { average: 0, count: 0 },
+    ratingAvg: ratingAverage,
+    ratingCount,
+    ratingDistribution,
+    categoryAverages,
+    rating: {
+      average: ratingAverage,
+      count: ratingCount,
+      distribution: ratingDistribution,
+      categoryAverages,
+    },
     completedProjects: user.completedJobs ?? 0,
     completedJobs: user.completedJobs ?? 0,
     hasAcknowledgedChatSafety: Boolean(user.hasAcknowledgedChatSafety),

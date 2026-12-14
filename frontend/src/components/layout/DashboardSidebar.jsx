@@ -47,6 +47,7 @@ function SidebarContent({
   user,
   unreadMessagesCount,
   acceptedProposalsCount,
+  pendingReviewsCount,
   onNavigate,
   onLogout,
   showClose,
@@ -88,11 +89,16 @@ function SidebarContent({
           const Icon = item.icon;
           const isMessages = item.label === 'Messages';
           const isFreelancerProposals = item.label === 'My Proposals';
+          const isPendingReviewNav =
+            (user?.role === USER_ROLES.FREELANCER && item.label === 'Completed Projects') ||
+            (user?.role === USER_ROLES.CLIENT && item.label === 'My Tasks');
           const badgeCount = isMessages
             ? unreadMessagesCount
             : isFreelancerProposals
               ? acceptedProposalsCount
-              : 0;
+              : isPendingReviewNav
+                ? pendingReviewsCount
+                : 0;
 
           return (
             <NavLink
@@ -117,7 +123,11 @@ function SidebarContent({
                       aria-hidden="true"
                       className={cn(
                         'absolute -right-1 -top-1 h-2 w-2 rounded-full ring-2 ring-white dark:ring-night-surface',
-                        isFreelancerProposals ? 'bg-emerald-500' : 'bg-rose-500'
+                        isFreelancerProposals
+                          ? 'bg-emerald-500'
+                          : isPendingReviewNav
+                            ? 'bg-amber-500'
+                            : 'bg-rose-500'
                       )}
                     />
                   )}
@@ -128,7 +138,11 @@ function SidebarContent({
                 <span
                   className={cn(
                     'inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none text-white',
-                    isFreelancerProposals ? 'bg-emerald-600' : 'bg-rose-600'
+                    isFreelancerProposals
+                      ? 'bg-emerald-600'
+                      : isPendingReviewNav
+                        ? 'bg-amber-600'
+                        : 'bg-rose-600'
                   )}
                 >
                   {badgeCount > 99 ? '99+' : badgeCount}
@@ -171,7 +185,7 @@ function SidebarContent({
  */
 export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
   const { user, logout } = useAuth();
-  const { unreadMessagesCount, acceptedProposalsCount } = useRealtime();
+  const { unreadMessagesCount, acceptedProposalsCount, pendingReviewsCount } = useRealtime();
   const navigate = useNavigate();
 
   const items =
@@ -206,6 +220,7 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
             user={user}
             unreadMessagesCount={unreadMessagesCount}
             acceptedProposalsCount={acceptedProposalsCount}
+            pendingReviewsCount={pendingReviewsCount}
             onLogout={handleLogout}
           />
         </div>
@@ -230,6 +245,7 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
               user={user}
               unreadMessagesCount={unreadMessagesCount}
               acceptedProposalsCount={acceptedProposalsCount}
+              pendingReviewsCount={pendingReviewsCount}
               onNavigate={onCloseMobile}
               onLogout={handleLogout}
               showClose

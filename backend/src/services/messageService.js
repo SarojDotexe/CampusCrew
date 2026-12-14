@@ -8,6 +8,7 @@ import { User } from '../models/User.js';
 import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
 import { toConversationDTO, toMessageDTO } from '../utils/messageDto.js';
+import { reviewService } from './reviewService.js';
 
 function isParticipant(participants, userId) {
   return (
@@ -332,11 +333,22 @@ export const messageService = {
       });
     }
 
+    let pendingReviews = [];
+    if (canRunModelQuery(Order.find)) {
+      try {
+        pendingReviews = await reviewService.getPendingReviews(userId);
+      } catch {
+        pendingReviews = [];
+      }
+    }
+
     return {
       unreadMessagesCount,
       unreadByConversation,
       acceptedProposalsCount,
       recentAcceptedProposals,
+      pendingReviewsCount: pendingReviews.length,
+      pendingReviews: pendingReviews.slice(0, 5),
     };
   },
 

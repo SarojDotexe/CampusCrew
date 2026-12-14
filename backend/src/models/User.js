@@ -75,6 +75,17 @@ const userSchema = new mongoose.Schema(
     rating: {
       average: { type: Number, default: 0, min: 0, max: 5 },
       count: { type: Number, default: 0, min: 0 },
+      distribution: {
+        5: { type: Number, default: 0, min: 0 },
+        4: { type: Number, default: 0, min: 0 },
+        3: { type: Number, default: 0, min: 0 },
+        2: { type: Number, default: 0, min: 0 },
+        1: { type: Number, default: 0, min: 0 },
+      },
+      categoryAverages: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {},
+      },
     },
     completedJobs: {
       type: Number,

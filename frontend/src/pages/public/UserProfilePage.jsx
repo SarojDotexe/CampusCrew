@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  Award,
   CheckCircle2,
   GraduationCap,
   MessageSquare,
@@ -11,7 +10,7 @@ import {
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
-import { ReviewCard } from '../../components/marketplace';
+import { ProfileReviewsSection } from '../../components/marketplace';
 import { ChatSafetyModal } from '../../components/messaging';
 import { useAuth } from '../../hooks/useAuth';
 import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
@@ -30,6 +29,7 @@ export default function UserProfilePage() {
 
   const [profile, setProfile] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [ratingStats, setRatingStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isStartingChat, setIsStartingChat] = useState(false);
@@ -45,6 +45,7 @@ export default function UserProfilePage() {
         if (active) {
           setProfile(data.user);
           setReviews(data.reviews || []);
+          setRatingStats(data.ratingStats || null);
         }
       } catch (err) {
         if (active) setError(err.message || 'User profile not found.');
@@ -162,28 +163,31 @@ export default function UserProfilePage() {
                   </div>
                 )}
 
-                {isFreelancer && (
-                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 dark:bg-night-surface p-4 text-center">
-                    <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
-                        Avg Rating
-                      </p>
-                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
-                        <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-                        {profile.ratingAvg ? Number(profile.ratingAvg).toFixed(1) : 'New'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
-                        Completed
-                      </p>
-                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        {profile.completedProjects || 0}
-                      </p>
-                    </div>
+                {/* Rating & Completed KPI Strip (Client and Freelancer) */}
+                <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 dark:bg-night-surface p-4 text-center">
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
+                      Avg Rating
+                    </p>
+                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
+                      <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                      {profile.ratingAvg ? Number(profile.ratingAvg).toFixed(1) : 'New'}
+                    </p>
+                    <p className="text-[11px] text-navy-500 dark:text-night-muted">
+                      ({profile.ratingCount || reviews.length} {((profile.ratingCount || reviews.length) === 1 ? 'review' : 'reviews')})
+                    </p>
                   </div>
-                )}
+                  <div>
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
+                      Completed
+                    </p>
+                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      {profile.completedProjects || 0}
+                    </p>
+                    <p className="text-[11px] text-navy-500 dark:text-night-muted">projects</p>
+                  </div>
+                </div>
               </section>
             </aside>
 
@@ -194,7 +198,7 @@ export default function UserProfilePage() {
                   {profile.bio ||
                     (isFreelancer
                       ? 'Student freelancer ready to collaborate on campus projects.'
-                      : 'CampusCrew student client posting academic and creative tasks.')}
+                      : 'Prackxy student client posting academic and creative tasks.')}
                 </p>
               </section>
 
@@ -211,29 +215,13 @@ export default function UserProfilePage() {
                 </section>
               )}
 
-              {isFreelancer && (
-                <section className="card-surface p-6 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">
-                      Client Reviews ({reviews.length})
-                    </h2>
-                    <Award className="h-4 w-4 text-amber-500" />
-                  </div>
-                  {reviews.length === 0 ? (
-                    <EmptyState
-                      title="No client reviews yet"
-                      description="Reviews appear here automatically after this student completes an order."
-                      className="border-0 bg-navy-50/60 dark:bg-night-surface py-8 shadow-none"
-                    />
-                  ) : (
-                    <div className="space-y-3">
-                      {reviews.map((review) => (
-                        <ReviewCard key={review.id} review={review} />
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )}
+              <ProfileReviewsSection
+                profile={profile}
+                reviews={reviews}
+                ratingStats={ratingStats}
+                isAuthenticated={isAuthenticated}
+                currentUserId={user?.id}
+              />
             </div>
           </div>
         )}

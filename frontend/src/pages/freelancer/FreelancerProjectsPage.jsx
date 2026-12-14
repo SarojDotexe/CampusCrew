@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   CheckCircle2,
@@ -13,19 +13,30 @@ import {
 import { DashboardLayout } from '../../components/layout';
 import { Badge, Button, EmptyState, Loader, Modal } from '../../components/common';
 import { FileUpload } from '../../components/forms';
-import { PickupPointCard } from '../../components/marketplace';
+import {
+  OrderReviewSection,
+  PickupPointCard,
+  ReportReviewModal,
+  ReviewModal,
+} from '../../components/marketplace';
+import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { orderService } from '../../services/orderService';
+import { reviewService } from '../../services/reviewService';
 import { TASK_STATUSES } from '../../utils/constants';
 import { formatCurrency, formatDate, getStatusBadgeVariant } from '../../utils/formatters';
 import { cn } from '../../utils/cn';
 
 /**
- * Freelancer Active & Completed Projects view with Work Submission modal.
+ * Freelancer Active & Completed Projects view with Work Submission & two-way Review modals.
  */
 export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
   const { user } = useAuth();
-  const [tab, setTab] = useState(defaultTab);
+  const { refreshNotifications } = useRealtime();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTab] = useState(() =>
+    searchParams.get('tab') === 'completed' ? 'completed' : defaultTab
+  );
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -36,9 +47,26 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successBanner, setSuccessBanner] = useState('');
 
+  // Two-way Review state
+  const [reviewOrder, setReviewOrder] = useState(null);
+  const [editingReview, setEditingReview] = useState(null);
+  const [reviewError, setReviewError] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+
+  // Report review state
+  const [reportingReview, setReportingReview] = useState(null);
+  const [reportError, setReportError] = useState('');
+  const [reportSuccess, setReportSuccess] = useState('');
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+
   useEffect(() => {
-    setTab(defaultTab);
-  }, [defaultTab]);
+    const queryTab = searchParams.get('tab');
+    if (queryTab === 'completed' || queryTab === 'active') {
+      setTab(queryTab);
+    } else {
+      setTab(defaultTab);
+    }
+  }, [defaultTab, searchParams]);
 
   const loadOrders = async () => {
     setIsLoading(true);
@@ -54,6 +82,24 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
     loadOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id]);
+
+  // Auto-open review modal when linked via ?reviewOrderId=
+  useEffect(() => {
+    const targetOrderId = searchParams.get('reviewOrderId');
+    if (!targetOrderId || orders.length === 0) return;
+    const match = orders.find((o) => o.id === targetOrderId);
+    if (match?.status === TASK_STATUSES.COMPLETED) {
+      setTab('completed');
+      if (match.reviewSummary?.canReview) {
+        setReviewOrder(match);
+        setEditingReview(null);
+        setReviewError('');
+      }
+      searchParams.delete('reviewOrderId');
+      setSearchParams(searchParams, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, searchParams]);
 
   const activeOrders = useMemo(
     () =>
@@ -102,6 +148,49 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
       setFormError(err.message || 'Unable to submit work.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmitReview = async (payload) => {
+    if (!reviewOrder) return;
+    setIsSubmittingReview(true);
+    setReviewError('');
+    try {
+      if (editingReview) {
+        await reviewService.editReview(editingReview.id, payload);
+        setSuccessBanner(`Updated your sealed review for ${reviewOrder.clientName}.`);
+      } else {
+        const res = await reviewService.submitReview({
+          orderId: reviewOrder.id,
+          ...payload,
+        });
+        setSuccessBanner(
+          res.publishedImmediately
+            ? `Review submitted and published! Both you and ${reviewOrder.clientName} can now view each other's reviews.`
+            : `Review submitted (${Number(res.review?.overallRating || 0).toFixed(1)}/5 ★) for ${reviewOrder.clientName}. It stays private until they review or 7 days pass.`
+        );
+      }
+      await Promise.all([loadOrders(), refreshNotifications()]);
+      setReviewOrder(null);
+      setEditingReview(null);
+    } catch (err) {
+      setReviewError(err.message || 'Unable to submit review.');
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
+  const handleSubmitReport = async (payload) => {
+    if (!reportingReview) return;
+    setIsSubmittingReport(true);
+    setReportError('');
+    try {
+      await reviewService.reportReview(reportingReview.id, payload);
+      setReportSuccess('Report submitted. Thank you for helping keep Prackxy safe and fair.');
+    } catch (err) {
+      setReportError(err.message || 'Could not submit report.');
+    } finally {
+      setIsSubmittingReport(false);
     }
   };
 
@@ -276,14 +365,26 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                 </div>
               )}
 
-              {order.review && (
-                <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/10 p-4 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
-                    <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-                    Client Rated {order.review.rating}/5
-                  </div>
-                  <p className="text-sm text-navy-700 dark:text-slate-300">{order.review.comment}</p>
-                </div>
+              {order.status === TASK_STATUSES.COMPLETED && (
+                <OrderReviewSection
+                  order={order}
+                  counterpartName={order.clientName}
+                  onOpenReview={(o) => {
+                    setReviewOrder(o);
+                    setEditingReview(null);
+                    setReviewError('');
+                  }}
+                  onEditReview={(o, rev) => {
+                    setReviewOrder(o);
+                    setEditingReview(rev);
+                    setReviewError('');
+                  }}
+                  onReportReview={(rev) => {
+                    setReportingReview(rev);
+                    setReportError('');
+                    setReportSuccess('');
+                  }}
+                />
               )}
 
               <div className="flex flex-col gap-2.5 border-t border-navy-100 dark:border-night-border pt-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -303,6 +404,23 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                       Message Client
                     </Button>
                   </Link>
+
+                  {order.status === TASK_STATUSES.COMPLETED && order.reviewSummary?.canReview && (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setReviewOrder(order);
+                        setEditingReview(null);
+                        setReviewError('');
+                      }}
+                      leftIcon={<Star className="h-4 w-4" />}
+                      className="w-full sm:w-auto"
+                    >
+                      Rate Client
+                    </Button>
+                  )}
 
                   {order.status === TASK_STATUSES.IN_PROGRESS && (
                     <Button
@@ -389,6 +507,34 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
           </div>
         </form>
       </Modal>
+
+      <ReviewModal
+        isOpen={Boolean(reviewOrder)}
+        onClose={() => {
+          if (!isSubmittingReview) {
+            setReviewOrder(null);
+            setEditingReview(null);
+          }
+        }}
+        onSubmit={handleSubmitReview}
+        mode="freelancer"
+        counterpartName={reviewOrder?.clientName}
+        taskTitle={reviewOrder?.taskTitle}
+        counterpartReviewed={Boolean(reviewOrder?.reviewSummary?.counterpartReviewed)}
+        initialReview={editingReview}
+        isSubmitting={isSubmittingReview}
+        submitError={reviewError}
+      />
+
+      <ReportReviewModal
+        isOpen={Boolean(reportingReview)}
+        onClose={() => !isSubmittingReport && setReportingReview(null)}
+        onSubmit={handleSubmitReport}
+        review={reportingReview}
+        isSubmitting={isSubmittingReport}
+        error={reportError}
+        successMessage={reportSuccess}
+      />
     </DashboardLayout>
   );
 }

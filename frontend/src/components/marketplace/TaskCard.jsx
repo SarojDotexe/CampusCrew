@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, FileText, GraduationCap, Laptop, MapPin, MessageSquare } from 'lucide-react';
+import { Calendar, FileText, GraduationCap, Laptop, MapPin, MessageSquare, Star } from 'lucide-react';
 import { Avatar, Badge, Button } from '../common';
 import { formatCurrency, formatDate, formatDeadlineCountdown } from '../../utils/formatters';
 
@@ -21,6 +21,8 @@ export default function TaskCard({ task }) {
     clientAvatar,
     clientProfile,
     clientCollege,
+    clientRatingAvg,
+    clientRatingCount,
     proposalCount = 0,
     isPhysicalRequired = false,
     pickupPreview = null,
@@ -123,9 +125,22 @@ export default function TaskCard({ task }) {
           >
             <Avatar src={clientAvatar || clientProfile?.avatar} name={clientName} size="sm" />
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-navy-900 dark:text-night-text hover:text-brand-700 dark:hover:text-brand-300">
-                {clientName}
-              </p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <p className="truncate text-xs font-semibold text-navy-900 dark:text-night-text hover:text-brand-700 dark:hover:text-brand-300">
+                  {clientName}
+                </p>
+                {Number(clientRatingCount ?? clientProfile?.ratingCount ?? 0) > 0 ? (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30">
+                    <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500" />
+                    {Number(clientRatingAvg ?? clientProfile?.ratingAvg ?? 0).toFixed(1)} (
+                    {Number(clientRatingCount ?? clientProfile?.ratingCount ?? 0)})
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-[10px] font-medium text-navy-400 dark:text-night-muted">
+                    New Client
+                  </span>
+                )}
+              </div>
               {clientCollege && (
                 <p className="flex items-center gap-1 truncate text-[11px] text-navy-500 dark:text-night-muted">
                   <GraduationCap className="h-3 w-3 shrink-0" />

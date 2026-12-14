@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  Award,
   Briefcase,
   CheckCircle2,
   GraduationCap,
@@ -12,7 +11,7 @@ import {
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
-import { ReviewCard } from '../../components/marketplace';
+import { ProfileReviewsSection } from '../../components/marketplace';
 import { ChatSafetyModal } from '../../components/messaging';
 import { useAuth } from '../../hooks/useAuth';
 import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
@@ -27,6 +26,7 @@ export default function FreelancerProfilePage() {
 
   const [profile, setProfile] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [ratingStats, setRatingStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isStartingChat, setIsStartingChat] = useState(false);
@@ -50,6 +50,7 @@ export default function FreelancerProfilePage() {
         if (active) {
           setProfile(data.freelancer);
           setReviews(data.reviews);
+          setRatingStats(data.ratingStats || null);
         }
       } catch (err) {
         if (active) setError(err.message || 'Freelancer not found.');
@@ -239,29 +240,14 @@ export default function FreelancerProfilePage() {
                 )}
               </section>
 
-              {/* Reviews */}
-              <section className="card-surface p-6 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">
-                    Client Reviews ({reviews.length})
-                  </h2>
-                  <Award className="h-4 w-4 text-amber-500" />
-                </div>
-
-                {reviews.length === 0 ? (
-                  <EmptyState
-                    title="No client reviews yet"
-                    description="Reviews appear here automatically after this student completes an order."
-                    className="border-0 bg-navy-50/60 dark:bg-night-surface py-8 shadow-none"
-                  />
-                ) : (
-                  <div className="space-y-3">
-                    {reviews.map((review) => (
-                      <ReviewCard key={review.id} review={review} />
-                    ))}
-                  </div>
-                )}
-              </section>
+              {/* Reviews & Rating Breakdown */}
+              <ProfileReviewsSection
+                profile={profile}
+                reviews={reviews}
+                ratingStats={ratingStats}
+                isAuthenticated={isAuthenticated}
+                currentUserId={user?.id}
+              />
             </div>
           </div>
         )}

@@ -11,6 +11,7 @@ export const freelancerService = {
     return {
       freelancer: data.freelancer,
       reviews: data.reviews || [],
+      ratingStats: data.ratingStats || null,
     };
   },
 
@@ -19,6 +20,7 @@ export const freelancerService = {
     return {
       user: data.user,
       reviews: data.reviews || [],
+      ratingStats: data.ratingStats || null,
     };
   },
 };

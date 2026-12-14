@@ -28,3 +28,17 @@ export const authRateLimiter = rateLimit({
     message: 'Too many authentication attempts. Please wait 15 minutes and try again.',
   },
 });
+
+/**
+ * Rate limiter protecting review submission, edits, and abuse reports.
+ */
+export const reviewActionRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.isTest ? 500 : 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many review actions submitted. Please wait a few minutes and try again.',
+  },
+});

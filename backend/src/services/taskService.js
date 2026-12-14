@@ -9,7 +9,8 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const CLIENT_POPULATE_FIELDS = 'name collegeName programEnrolled academicYear bio profilePicture';
+const CLIENT_POPULATE_FIELDS =
+  'name collegeName programEnrolled academicYear bio profilePicture rating completedJobs';
 
 export const taskService = {
   async createTask(payload, clientId) {

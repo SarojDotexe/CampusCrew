@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { ActivityCard, StatCard } from '../../components/dashboard';
+import { PendingReviewsBanner } from '../../components/marketplace';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
 import { useAuth } from '../../hooks/useAuth';
 import { dashboardService } from '../../services/dashboardService';
@@ -53,6 +54,8 @@ export default function ClientDashboardPage() {
         <Loader label="Loading your client overview..." />
       ) : (
         <>
+          <PendingReviewsBanner />
+
           {/* Quick Banner */}
           <section className="card-surface flex flex-col gap-4 bg-white dark:bg-night-card p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">

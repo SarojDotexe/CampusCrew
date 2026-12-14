@@ -58,7 +58,7 @@ describe('Order Management & Commission Integrity (Phase 7)', () => {
     tasks.length = 0;
     orders.length = 0;
 
-    clientOwner = { _id: new mongoose.Types.ObjectId(), name: 'Rohan', role: 'client' };
+    clientOwner = { _id: new mongoose.Types.ObjectId(), name: 'Rohan', role: 'client', completedJobs: 3 };
     otherClient = { _id: new mongoose.Types.ObjectId(), name: 'Sneha', role: 'client' };
     assignedFreelancer = {
       _id: new mongoose.Types.ObjectId(),
@@ -282,6 +282,8 @@ describe('Order Management & Commission Integrity (Phase 7)', () => {
     expect(completeRes.body.order.payoutStatus).toBe('NOT_STARTED');
     expect(taskRec.status).toBe('Completed');
     expect(assignedFreelancer.completedJobs).toBe(17);
+    expect(clientOwner.completedJobs).toBe(4);
+    expect(completeRes.body.order.reviewWindowExpiresAt).toBeTruthy();
 
     // Double completion blocked
     const secondComplete = await request(app)

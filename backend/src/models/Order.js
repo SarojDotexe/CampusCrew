@@ -119,6 +119,31 @@ const orderSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    clientReviewed: {
+      type: Boolean,
+      default: false,
+    },
+    clientReviewedAt: {
+      type: Date,
+      default: null,
+    },
+    freelancerReviewed: {
+      type: Boolean,
+      default: false,
+    },
+    freelancerReviewedAt: {
+      type: Date,
+      default: null,
+    },
+    reviewWindowExpiresAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    reviewsRevealedAt: {
+      type: Date,
+      default: null,
+    },
     completedAt: {
       type: Date,
       default: null,

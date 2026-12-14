@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../../components/layout';
 import { ActivityCard, StatCard } from '../../components/dashboard';
+import { PendingReviewsBanner } from '../../components/marketplace';
 import { Badge, Button, EmptyState, Loader } from '../../components/common';
 import { useRealtime } from '../../context/RealtimeContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -65,6 +66,8 @@ export default function FreelancerDashboardPage() {
         <Loader label="Loading your freelancer workspace..." />
       ) : (
         <>
+          <PendingReviewsBanner />
+
           {acceptedProposalsCount > 0 && (
             <section
               role="status"

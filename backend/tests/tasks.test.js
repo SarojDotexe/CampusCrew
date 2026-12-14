@@ -76,6 +76,8 @@ describe('Task Management APIs (Phase 5)', () => {
       programEnrolled: 'B.Tech IT',
       academicYear: '3rd Year',
       bio: 'Client A bio',
+      rating: { average: 4.7, count: 3 },
+      completedJobs: 3,
     };
     clientB = {
       _id: new mongoose.Types.ObjectId(),
@@ -204,6 +206,10 @@ describe('Task Management APIs (Phase 5)', () => {
     expect(res.body.task.budgetPaise).toBe(25000);
     expect(inMemoryTasks[0].budget).toBe(25000);
     expect(res.body.task.clientName).toBe('Rohan Chatterjee');
+    expect(res.body.task.clientRatingAvg).toBe(4.7);
+    expect(res.body.task.clientRatingCount).toBe(3);
+    expect(res.body.task.clientCompletedProjects).toBe(3);
+    expect(res.body.task.clientProfile.ratingAvg).toBe(4.7);
   });
 
   it('blocks freelancers from creating tasks and rejects invalid budgets/past deadlines', async () => {
@@ -264,6 +270,8 @@ describe('Task Management APIs (Phase 5)', () => {
     expect(searchRes.status).toBe(200);
     expect(searchRes.body.tasks).toHaveLength(1);
     expect(searchRes.body.tasks[0].title).toContain('Handwritten');
+    expect(searchRes.body.tasks[0].clientRatingAvg).toBe(4.7);
+    expect(searchRes.body.tasks[0].clientRatingCount).toBe(3);
 
     const sortedRes = await request(app).get('/api/tasks?sort=budget_high&limit=1&page=1');
     expect(sortedRes.status).toBe(200);
