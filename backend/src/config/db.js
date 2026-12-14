@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 /**
  * Connects Mongoose to MongoDB Atlas (or local MongoDB) without exposing URI secrets in logs.
  */
-export async function connectDatabase(mongoUri) {
+export async function connectDatabase(mongoUri, { skipReviewMigration = false } = {}) {
   if (!mongoUri) {
     console.warn(
       '[CampusCrew DB] MONGODB_URI is not set. Database-backed routes will fail until configured in .env.'
@@ -38,6 +38,24 @@ export async function connectDatabase(mongoUri) {
     }
   } catch {
     // Collection may not exist on first boot; Mongoose schema indexes will be created normally.
+  }
+
+  // Ensure legacy reviews.orderId_1 unique index & existing completed orders/reviews
+  // are safely upgraded for two-way double-blind reviews without deleting data.
+  if (!skipReviewMigration) {
+    try {
+      const { ensureTwoWayReviewSchemaReady } = await import('../utils/reviewMigration.js');
+      const summary = await ensureTwoWayReviewSchemaReady({ recalculateRatings: true });
+      if (
+        summary &&
+        !summary.skipped &&
+        (summary.droppedLegacyIndex || summary.backfilledReviews > 0 || summary.backfilledOrders > 0)
+      ) {
+        console.log('[CampusCrew DB] Two-way review migration summary:', summary);
+      }
+    } catch (err) {
+      console.warn('[CampusCrew DB] Non-fatal review migration warning:', err?.message || err);
+    }
   }
 
   return connection;

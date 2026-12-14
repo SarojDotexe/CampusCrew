@@ -9,6 +9,7 @@ import { Order } from '../src/models/Order.js';
 import { Review } from '../src/models/Review.js';
 import { ReviewReport } from '../src/models/ReviewReport.js';
 import { User } from '../src/models/User.js';
+import { isLegacyOrderIdUniqueError } from '../src/utils/reviewMigration.js';
 
 const users = [];
 const tasks = [];
@@ -631,5 +632,87 @@ describe('Two-Way Double-Blind Review & Rating System', () => {
       });
     expect(lateSubmit.status).toBe(400);
     expect(lateSubmit.body.code).toBe('REVIEW_WINDOW_EXPIRED');
+  });
+
+  it('handles legacy hydrated orders (clientReviewed: false with isReviewed: true) so freelancer can still review client', async () => {
+    // Simulate a pre-migration Order hydrated by Mongoose where schema default sets clientReviewed=false
+    // even though isReviewed=true on the stored document.
+    completedOrder.isReviewed = true;
+    completedOrder.clientReviewed = false;
+    reviews.push({
+      _id: new mongoose.Types.ObjectId(),
+      orderId: completedOrder._id,
+      taskId: completedOrder.taskId,
+      clientId: clientOwner._id,
+      freelancerId: freelancer._id,
+      rating: 5,
+      comment: 'Legacy review before two-way schema migration.',
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+    });
+
+    const freelancerStatusRes = await request(app)
+      .get(`/api/reviews/order/${completedOrder._id}`)
+      .set('Authorization', `Bearer ${freelancerToken}`);
+    expect(freelancerStatusRes.status).toBe(200);
+    expect(freelancerStatusRes.body.summary.canReview).toBe(true);
+    expect(freelancerStatusRes.body.summary.counterpartReviewed).toBe(true);
+    expect(freelancerStatusRes.body.summary.receivedReview?.rating).toBe(5);
+
+    const clientStatusRes = await request(app)
+      .get(`/api/reviews/order/${completedOrder._id}`)
+      .set('Authorization', `Bearer ${clientToken}`);
+    expect(clientStatusRes.status).toBe(200);
+    expect(clientStatusRes.body.summary.canReview).toBe(false);
+    expect(clientStatusRes.body.summary.hasReviewed).toBe(true);
+
+    const freelancerSubmit = await request(app)
+      .post('/api/reviews')
+      .set('Authorization', `Bearer ${freelancerToken}`)
+      .send({
+        orderId: String(completedOrder._id),
+        categoryRatings: VALID_FREELANCER_CATEGORIES,
+        tags: ['Clear Requirements'],
+        comment: 'Submitting freelancer review on legacy completed order.',
+      });
+    expect(freelancerSubmit.status).toBe(201);
+    expect(freelancerSubmit.body.publishedImmediately).toBe(true);
+    expect(freelancerSubmit.body.review.visibilityStatus).toBe('published');
+    expect(completedOrder.freelancerReviewed).toBe(true);
+  });
+
+  it('distinguishes legacy orderId_1 unique index conflicts from genuine duplicate reviews and rolls back Order lock', async () => {
+    expect(isLegacyOrderIdUniqueError({ code: 11000, keyPattern: { orderId: 1 } })).toBe(true);
+    expect(isLegacyOrderIdUniqueError({ code: 11000, keyPattern: { orderId: 1, reviewerId: 1 } })).toBe(false);
+    expect(
+      isLegacyOrderIdUniqueError({
+        code: 11000,
+        message: 'E11000 duplicate key error collection: test.reviews index: orderId_1 dup key: { orderId: ObjectId(...) }',
+      })
+    ).toBe(true);
+    expect(
+      isLegacyOrderIdUniqueError({
+        code: 11000,
+        message: 'E11000 duplicate key error collection: test.reviews index: orderId_1_reviewerId_1 dup key',
+      })
+    ).toBe(false);
+
+    Review.create.mockImplementationOnce(async () => {
+      const err = new Error('E11000 duplicate key error index: orderId_1 dup key');
+      err.code = 11000;
+      err.keyPattern = { orderId: 1 };
+      throw err;
+    });
+
+    const conflictRes = await request(app)
+      .post('/api/reviews')
+      .set('Authorization', `Bearer ${freelancerToken}`)
+      .send({
+        orderId: String(completedOrder._id),
+        categoryRatings: VALID_FREELANCER_CATEGORIES,
+      });
+
+    expect(conflictRes.status).toBe(503);
+    expect(conflictRes.body.code).toBe('REVIEW_INDEX_UPGRADED');
+    expect(completedOrder.freelancerReviewed).toBe(false);
   });
 });

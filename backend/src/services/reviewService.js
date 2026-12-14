@@ -15,6 +15,10 @@ import { User } from '../models/User.js';
 import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
 import { toReviewDTO } from '../utils/reviewDto.js';
+import {
+  ensureTwoWayReviewSchemaReady,
+  isLegacyOrderIdUniqueError,
+} from '../utils/reviewMigration.js';
 import { withOptionalTransaction } from '../utils/transaction.js';
 import { toPublicFreelancerDTO } from '../utils/userDto.js';
 
@@ -383,22 +387,23 @@ export const reviewService = {
       ? { clientReviewed: false, clientReviewedAt: null, isReviewed: false }
       : { freelancerReviewed: false, freelancerReviewedAt: null };
 
-    const txResult = await withOptionalTransaction(async (session) => {
-      const sessionOpt = session ? { session } : {};
+    const runSubmitTransaction = () =>
+      withOptionalTransaction(async (session) => {
+        const sessionOpt = session ? { session } : {};
 
-      const claimedOrder = await Order.findOneAndUpdate(
-        slotFilter,
-        { $set: slotUpdate },
-        { new: true, ...sessionOpt }
-      );
+        const claimedOrder = await Order.findOneAndUpdate(
+          slotFilter,
+          { $set: slotUpdate },
+          { new: true, ...sessionOpt }
+        );
 
-      if (!claimedOrder) {
-        throw new AppError('You have already reviewed this order.', 409, 'DUPLICATE_REVIEW');
-      }
+        if (!claimedOrder) {
+          throw new AppError('You have already reviewed this order.', 409, 'DUPLICATE_REVIEW');
+        }
 
-      const counterpartAlreadyReviewed = isClient
-        ? Boolean(claimedOrder.freelancerReviewed)
-        : Boolean(claimedOrder.clientReviewed ?? claimedOrder.isReviewed);
+        const counterpartAlreadyReviewed = isClient
+          ? Boolean(claimedOrder.freelancerReviewed)
+          : Boolean(claimedOrder.clientReviewed || claimedOrder.isReviewed);
 
       const initialVisibility = counterpartAlreadyReviewed ? 'published' : 'pending_counterpart';
       const reviewPayload = {
@@ -434,6 +439,13 @@ export const reviewService = {
           await Order.findByIdAndUpdate(order._id, { $set: slotRollback });
         }
         if (err?.code === 11000) {
+          if (isLegacyOrderIdUniqueError(err)) {
+            throw new AppError(
+              'Upgrading legacy review database index. Please submit your review again.',
+              503,
+              'REVIEW_INDEX_UPGRADED'
+            );
+          }
           throw new AppError('You have already reviewed this order.', 409, 'DUPLICATE_REVIEW');
         }
         throw err;
@@ -442,7 +454,7 @@ export const reviewService = {
       // Check fresh order state in case both participants submitted simultaneously
       const latestOrder = session ? claimedOrder : await Order.findById(order._id);
       const bothSubmitted = Boolean(
-        (latestOrder?.clientReviewed ?? latestOrder?.isReviewed) && latestOrder?.freelancerReviewed
+        (latestOrder?.clientReviewed || latestOrder?.isReviewed) && latestOrder?.freelancerReviewed
       );
 
       let updatedRevieweeRating = null;
@@ -489,6 +501,22 @@ export const reviewService = {
         freelancerId,
       };
     });
+
+    let txResult;
+    try {
+      txResult = await runSubmitTransaction();
+    } catch (err) {
+      if (err?.code === 'REVIEW_INDEX_UPGRADED' && mongoose.connection.readyState === 1) {
+        const migrationRes = await ensureTwoWayReviewSchemaReady({ recalculateRatings: false });
+        if (migrationRes?.droppedLegacyIndex) {
+          txResult = await runSubmitTransaction();
+        } else {
+          throw err;
+        }
+      } else {
+        throw err;
+      }
+    }
 
     await populateReviewDoc(txResult.createdReview);
     const reviewDto = toReviewDTO(txResult.createdReview);
@@ -640,7 +668,7 @@ export const reviewService = {
       const counterpartId = getRefId(counterpart);
       const counterpartReviewed = isClient
         ? Boolean(obj.freelancerReviewed)
-        : Boolean(obj.clientReviewed ?? obj.isReviewed);
+        : Boolean(obj.clientReviewed || obj.isReviewed);
 
       const msRemaining = expiresAt ? Math.max(0, expiresAt.getTime() - now.getTime()) : null;
       const hoursRemaining = msRemaining != null ? Math.ceil(msRemaining / (1000 * 60 * 60)) : null;
@@ -959,10 +987,15 @@ function buildOrderReviewSummary(order, orderReviews, viewerUserId) {
     }
   }
 
+  const myFlag =
+    myRole === 'client'
+      ? Boolean(order.clientReviewed || order.isReviewed)
+      : Boolean(order.freelancerReviewed);
+
   const counterpartFlag =
     myRole === 'client'
       ? Boolean(order.freelancerReviewed)
-      : Boolean(order.clientReviewed ?? order.isReviewed);
+      : Boolean(order.clientReviewed || order.isReviewed);
 
   const counterpartPublished = Boolean(counterpartReviewDoc && isReviewPublished(counterpartReviewDoc));
 
@@ -978,14 +1011,18 @@ function buildOrderReviewSummary(order, orderReviews, viewerUserId) {
     windowOpen,
     hoursRemaining,
     myRole,
-    canReview: (order.orderStatus || order.status) === 'Completed' && !myReviewDoc && windowOpen,
+    canReview:
+      (order.orderStatus || order.status) === 'Completed' &&
+      !myReviewDoc &&
+      !myFlag &&
+      windowOpen,
     canEdit: Boolean(
       myReviewDoc &&
         myReviewDoc.visibilityStatus === 'pending_counterpart' &&
         Number(myReviewDoc.editCount || 0) < MAX_REVIEW_EDITS &&
         windowOpen
     ),
-    hasReviewed: Boolean(myReviewDoc),
+    hasReviewed: Boolean(myReviewDoc || myFlag),
     counterpartReviewed: Boolean(counterpartReviewDoc || counterpartFlag),
     isRevealed: Boolean(
       order.reviewsRevealedAt ||

@@ -72,8 +72,8 @@ export function toOrderDTO(orderDoc) {
           submittedAt: o.updatedAt,
         }
       : null,
-    isReviewed: Boolean(o.clientReviewed ?? o.isReviewed),
-    clientReviewed: Boolean(o.clientReviewed ?? o.isReviewed),
+    isReviewed: Boolean(o.clientReviewed || o.isReviewed),
+    clientReviewed: Boolean(o.clientReviewed || o.isReviewed),
     clientReviewedAt: o.clientReviewedAt || null,
     freelancerReviewed: Boolean(o.freelancerReviewed),
     freelancerReviewedAt: o.freelancerReviewedAt || null,
