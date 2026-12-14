@@ -37,8 +37,14 @@ export const ACADEMIC_YEARS = [
   'Masters / PG',
 ];
 
+export const THEME_MODES = {
+  LIGHT: 'light',
+  DARK: 'dark',
+};
+
 export const STORAGE_KEYS = {
   DB: 'campuscrew_db_v1',
   AUTH_USER: 'campuscrew_auth_user_v1',
   AUTH_TOKEN: 'campuscrew_auth_token_v1',
+  THEME: 'campuscrew_theme_v1',
 };

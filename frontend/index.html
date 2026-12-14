@@ -8,6 +8,18 @@
       content="CampusCrew — Students. Skills. Opportunities. A student-to-student freelance marketplace for academic, technical, and creative projects."
     />
     <title>CampusCrew — Students. Skills. Opportunities.</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('campuscrew_theme_v1');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,7 +27,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-navy-50 text-navy-900 antialiased selection:bg-brand-100 selection:text-brand-900">
+  <body class="bg-navy-50 text-navy-900 antialiased selection:bg-brand-100 selection:text-brand-900 dark:bg-night-bg dark:text-night-text dark:selection:bg-brand-900 dark:selection:text-brand-100">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

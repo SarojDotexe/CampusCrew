@@ -144,18 +144,18 @@ export default function AccountProfilePage() {
       subtitle="Keep your student information and profile photo accurate across CampusCrew"
     >
       <div className="mx-auto max-w-3xl card-surface p-5 sm:p-8 space-y-6">
-        <div className="flex flex-col gap-4 border-b border-navy-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-navy-100 dark:border-night-border pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <Avatar src={avatarPreviewUrl} name={form.fullName || user?.fullName} size="xl" />
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold text-navy-900">{user?.fullName}</h2>
+                <h2 className="text-lg font-bold text-navy-900 dark:text-night-text">{user?.fullName}</h2>
                 <Badge variant="primary" className="capitalize">
                   {user?.role}
                 </Badge>
               </div>
-              <p className="text-sm text-navy-600">{user?.email}</p>
-              <p className="text-xs text-navy-500">
+              <p className="text-sm text-navy-600 dark:text-slate-300">{user?.email}</p>
+              <p className="text-xs text-navy-500 dark:text-night-muted">
                 JPG, PNG, or WEBP up to 5 MB. Click Save Profile Changes after selecting a photo.
               </p>
             </div>
@@ -186,7 +186,7 @@ export default function AccountProfilePage() {
                 size="sm"
                 leftIcon={<Trash2 className="h-4 w-4" />}
                 onClick={handleRemoveAvatar}
-                className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300"
               >
                 Remove
               </Button>
@@ -197,7 +197,7 @@ export default function AccountProfilePage() {
         {(avatarError || saveError) && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
+            className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-3.5 text-sm text-rose-700 dark:text-rose-300"
           >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{avatarError || saveError}</span>
@@ -207,9 +207,9 @@ export default function AccountProfilePage() {
         {savedNotice && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800"
+            className="flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-3.5 text-sm text-emerald-800 dark:text-emerald-200"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <span>Profile updated and saved to your account.</span>
           </div>
         )}
@@ -268,7 +268,7 @@ export default function AccountProfilePage() {
           )}
 
           <div>
-            <label htmlFor="profile-bio" className="mb-1.5 block text-sm font-medium text-navy-800">
+            <label htmlFor="profile-bio" className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200">
               Short Biography
             </label>
             <textarea
@@ -278,8 +278,8 @@ export default function AccountProfilePage() {
               onChange={handleChange('bio')}
               placeholder="Share your background, coursework focus, or project interests..."
               className={cn(
-                'w-full rounded-lg border border-navy-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-navy-900',
-                'placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20'
+                'w-full rounded-lg border border-navy-300 dark:border-night-border bg-white dark:bg-night-surface px-3.5 py-2.5 text-base sm:text-sm text-navy-900 dark:text-night-text',
+                'placeholder:text-navy-400 dark:placeholder:text-night-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20'
               )}
             />
           </div>

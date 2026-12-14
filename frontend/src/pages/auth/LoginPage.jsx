@@ -65,11 +65,11 @@ export default function LoginPage() {
       <section className="container-app py-8 sm:py-14">
         <div className="mx-auto max-w-md space-y-6">
           <div className="text-center space-y-2">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 dark:bg-brand-600 text-white shadow-sm">
               <GraduationCap className="h-6 w-6" />
             </div>
-            <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Welcome back</h1>
-            <p className="text-sm text-navy-600">
+            <h1 className="text-2xl font-bold text-navy-900 dark:text-night-text sm:text-3xl">Welcome back</h1>
+            <p className="text-sm text-navy-600 dark:text-night-muted">
               Sign in to manage your campus tasks, proposals, and active projects.
             </p>
           </div>
@@ -78,7 +78,7 @@ export default function LoginPage() {
             {submitError && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
+                className="flex items-start gap-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-3.5 text-sm text-rose-700 dark:text-rose-300"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{submitError}</span>
@@ -112,7 +112,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 hover:bg-navy-100"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 dark:text-night-muted hover:bg-navy-100 dark:hover:bg-night-hover"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -121,12 +121,12 @@ export default function LoginPage() {
               />
 
               <div className="flex items-center justify-between gap-2 pt-1">
-                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-navy-700 select-none">
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-navy-700 dark:text-slate-300 select-none">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded border-navy-300 text-brand-600 focus:ring-brand-500"
+                    className="h-4 w-4 rounded border-navy-300 dark:border-night-border dark:bg-night-surface text-brand-600 focus:ring-brand-500"
                   />
                   <span>Remember me</span>
                 </label>
@@ -134,7 +134,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setForgotModalOpen(true)}
-                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-600 hover:text-brand-700"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                 >
                   Forgot password?
                 </button>
@@ -146,9 +146,9 @@ export default function LoginPage() {
             </form>
           </div>
 
-          <p className="text-center text-sm text-navy-600">
+          <p className="text-center text-sm text-navy-600 dark:text-night-muted">
             New to CampusCrew?{' '}
-            <Link to="/register" className="font-semibold text-brand-600 hover:text-brand-700">
+            <Link to="/register" className="font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300">
               Create an account
             </Link>
           </p>
@@ -166,7 +166,7 @@ export default function LoginPage() {
           </Button>
         }
       >
-        <p className="text-sm text-navy-600 leading-relaxed">
+        <p className="text-sm text-navy-600 dark:text-slate-300 leading-relaxed">
           Automated email password recovery is not enabled yet. Please sign in with your registered
           CampusCrew credentials, or create a new student account.
         </p>

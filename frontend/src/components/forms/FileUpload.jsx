@@ -44,9 +44,11 @@ export default function FileUpload({
 
   return (
     <div className="space-y-2.5">
-      {label && <label className="block text-sm font-medium text-navy-800">{label}</label>}
+      {label && (
+        <label className="block text-sm font-medium text-navy-800 dark:text-slate-200">{label}</label>
+      )}
 
-      <div className="rounded-xl border border-dashed border-navy-300 bg-navy-50/70 p-4 sm:p-5 text-center">
+      <div className="rounded-xl border border-dashed border-navy-300 bg-navy-50/70 p-4 text-center dark:border-night-border dark:bg-night-surface/70 sm:p-5">
         <input
           ref={inputRef}
           type="file"
@@ -57,11 +59,13 @@ export default function FileUpload({
           aria-label={label}
         />
 
-        <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm">
+        <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm dark:bg-night-card dark:text-brand-400">
           <Upload className="h-5 w-5" aria-hidden="true" />
         </div>
-        <p className="text-sm font-medium text-navy-800">Select reference files from your device</p>
-        {helperText && <p className="mt-1 text-xs text-navy-500">{helperText}</p>}
+        <p className="text-sm font-medium text-navy-800 dark:text-night-text">
+          Select reference files from your device
+        </p>
+        {helperText && <p className="mt-1 text-xs text-navy-500 dark:text-night-muted">{helperText}</p>}
 
         <div className="mt-3.5">
           <Button
@@ -83,17 +87,17 @@ export default function FileUpload({
             return (
               <li
                 key={file.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-navy-200 bg-white px-3.5 py-2.5"
+                className="flex items-center justify-between gap-3 rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 dark:border-night-border dark:bg-night-card"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {isImage ? (
                     <img
                       src={file.previewUrl}
                       alt={file.fileName}
-                      className="h-10 w-10 shrink-0 rounded-lg border border-navy-200 object-cover"
+                      className="h-10 w-10 shrink-0 rounded-lg border border-navy-200 object-cover dark:border-night-border"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
                       {file.mimeType?.startsWith('image/') ? (
                         <ImageIcon className="h-5 w-5" />
                       ) : (
@@ -102,8 +106,10 @@ export default function FileUpload({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-navy-900">{file.fileName}</p>
-                    <p className="text-xs text-navy-500">{file.fileSize}</p>
+                    <p className="truncate text-sm font-medium text-navy-900 dark:text-night-text">
+                      {file.fileName}
+                    </p>
+                    <p className="text-xs text-navy-500 dark:text-night-muted">{file.fileSize}</p>
                   </div>
                 </div>
 
@@ -111,7 +117,7 @@ export default function FileUpload({
                   type="button"
                   onClick={() => handleRemove(file.id)}
                   aria-label={`Remove ${file.fileName}`}
-                  className="touch-target inline-flex shrink-0 items-center justify-center rounded-lg text-navy-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="touch-target inline-flex shrink-0 items-center justify-center rounded-lg text-navy-400 hover:bg-rose-50 hover:text-rose-600 dark:text-night-muted dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

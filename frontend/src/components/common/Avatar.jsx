@@ -32,7 +32,7 @@ export default function Avatar({ src, name = 'Student', size = 'md', className }
     <div
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full',
-        'border border-navy-200 bg-brand-50 font-semibold text-brand-700',
+        'border border-navy-200 bg-brand-50 font-semibold text-brand-700 dark:border-night-border dark:bg-brand-500/20 dark:text-brand-200',
         SIZE_CLASSES[size] || SIZE_CLASSES.md,
         className
       )}

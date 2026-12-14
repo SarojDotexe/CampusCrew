@@ -18,6 +18,7 @@ import {
   Modal,
   SearchBar,
   Select,
+  ThemeToggle,
 } from '../../components/common';
 import { ACADEMIC_YEARS, APP_NAME, APP_TAGLINE, TASK_CATEGORIES } from '../../utils/constants';
 
@@ -33,28 +34,31 @@ export default function DesignSystemPreview() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-navy-50 text-navy-900">
+    <div className="min-h-screen bg-navy-50 dark:bg-night-bg text-navy-900 dark:text-night-text">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-navy-200 bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-navy-200 dark:border-night-border bg-white/95 dark:bg-night-surface/95 backdrop-blur-sm">
         <div className="container-app flex h-16 items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 dark:bg-brand-600 text-white">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="min-w-0 truncate">
-              <span className="font-display text-lg font-bold tracking-tight text-navy-900">
+              <span className="font-display text-lg font-bold tracking-tight text-navy-900 dark:text-night-text">
                 {APP_NAME}
               </span>
-              <span className="ml-2 hidden text-xs font-medium text-navy-500 sm:inline">
+              <span className="ml-2 hidden text-xs font-medium text-navy-500 dark:text-night-muted sm:inline">
                 {APP_TAGLINE}
               </span>
             </div>
           </div>
 
-          <Badge variant="primary" dot className="shrink-0">
-            <span>Phase 1</span>
-            <span className="hidden sm:inline">: Design System</span>
-          </Badge>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <Badge variant="primary" dot className="shrink-0">
+              <span>Phase 1</span>
+              <span className="hidden sm:inline">: Design System</span>
+            </Badge>
+          </div>
         </div>
       </header>
 
@@ -63,14 +67,14 @@ export default function DesignSystemPreview() {
         <section className="card-surface p-6 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 dark:bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 Mobile-First SaaS Foundation
               </div>
               <h1 className="text-2xl font-bold sm:text-3xl">
                 CampusCrew Design System & UI Primitives
               </h1>
-              <p className="max-w-2xl text-sm sm:text-base text-navy-600">
+              <p className="max-w-2xl text-sm sm:text-base text-navy-600 dark:text-night-muted">
                 Foundational typography, color tokens, spacing, and accessible 44px+ touch-target
                 components verified across mobile, tablet, and desktop breakpoints.
               </p>
@@ -117,7 +121,7 @@ export default function DesignSystemPreview() {
                 Saving
               </Button>
             </div>
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-navy-100">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-navy-100 dark:border-night-border">
               <Badge variant="primary" dot>Open</Badge>
               <Badge variant="info" dot>In Progress</Badge>
               <Badge variant="warning" dot>Pending</Badge>
@@ -153,7 +157,7 @@ export default function DesignSystemPreview() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 hover:bg-navy-100"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 dark:text-night-muted hover:bg-navy-100 dark:hover:bg-night-hover"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -187,7 +191,7 @@ export default function DesignSystemPreview() {
               <Avatar name="Kabir Das" size="lg" />
               <Avatar name="Meera Nair" size="xl" />
             </div>
-            <div className="rounded-xl border border-navy-100 bg-navy-50/70">
+            <div className="rounded-xl border border-navy-100 dark:border-night-border bg-navy-50/70 dark:bg-night-surface">
               <Loader label="Syncing marketplace data..." />
             </div>
           </div>
@@ -223,7 +227,7 @@ export default function DesignSystemPreview() {
           </>
         }
       >
-        <p className="text-sm text-navy-600 leading-relaxed">
+        <p className="text-sm text-navy-600 dark:text-slate-300 leading-relaxed">
           All interactive controls inside CampusCrew maintain a minimum 44px touch target so
           students on smartphones can navigate, submit proposals, and manage projects effortlessly.
         </p>

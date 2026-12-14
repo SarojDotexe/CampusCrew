@@ -77,21 +77,21 @@ export default function LandingPage() {
   return (
     <PublicLayout>
       {/* 1. HERO SECTION */}
-      <section className="border-b border-navy-200/80 bg-white">
+      <section className="border-b border-navy-200/80 dark:border-night-border bg-white dark:bg-night-surface">
         <div className="container-app py-10 sm:py-14 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Hero Copy */}
             <div className="space-y-6 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700">
+              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/15 px-3.5 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Students. Skills. Opportunities.</span>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-navy-900 dark:text-night-text sm:text-4xl lg:text-5xl lg:leading-[1.12]">
                 Your Skills Deserve More Than Just Grades.
               </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-navy-600 leading-relaxed">
+              <p className="max-w-xl text-base sm:text-lg text-navy-600 dark:text-slate-300 leading-relaxed">
                 Connect with talented students, discover opportunities, complete projects and turn
                 your skills into earnings.
               </p>
@@ -114,13 +114,13 @@ export default function LandingPage() {
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-navy-500">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-navy-500 dark:text-night-muted">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   Student-verified profiles
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-brand-600" />
+                  <CheckCircle2 className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   Clear budgets &amp; deadlines
                 </span>
               </div>
@@ -128,9 +128,9 @@ export default function LandingPage() {
 
             {/* Hero Marketplace Visual Preview */}
             <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-navy-200 bg-navy-50 p-4 sm:p-6 shadow-card">
+              <div className="rounded-2xl border border-navy-200 dark:border-night-border bg-navy-50 dark:bg-night-bg p-4 sm:p-6 shadow-card">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-navy-500">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-night-muted">
                     Live Marketplace Preview
                   </span>
                   <Badge variant="success" dot>
@@ -140,59 +140,59 @@ export default function LandingPage() {
 
                 <div className="space-y-4">
                   {/* Sample Task Preview Card */}
-                  <div className="rounded-xl border border-navy-200 bg-white p-4 shadow-sm">
+                  <div className="rounded-xl border border-navy-200 dark:border-night-border bg-white dark:bg-night-card p-4 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge variant="primary" size="sm" className="max-w-full truncate">
                         Programming &amp; Dev
                       </Badge>
-                      <span className="shrink-0 rounded-lg bg-navy-900 px-2.5 py-1 text-xs font-bold text-white">
+                      <span className="shrink-0 rounded-lg bg-navy-900 dark:bg-brand-600 px-2.5 py-1 text-xs font-bold text-white">
                         ₹1,800
                       </span>
                     </div>
-                    <h2 className="mt-2.5 text-sm sm:text-base font-semibold text-navy-900">
+                    <h2 className="mt-2.5 text-sm sm:text-base font-semibold text-navy-900 dark:text-night-text">
                       Responsive React Portfolio for Placement Season
                     </h2>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-navy-500">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-navy-500 dark:text-night-muted">
                       <span>Techno India University • 4 proposals</span>
-                      <span className="font-medium text-brand-600">Due in 10 days</span>
+                      <span className="font-medium text-brand-600 dark:text-brand-400">Due in 10 days</span>
                     </div>
                   </div>
 
                   {/* Sample Freelancer + Completion Indicator Row */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-navy-200 bg-white p-4 shadow-sm">
+                    <div className="rounded-xl border border-navy-200 dark:border-night-border bg-white dark:bg-night-card p-4 shadow-sm">
                       <div className="flex items-center gap-3">
                         <Avatar name="Ananya Roy" size="md" />
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-navy-900">
+                          <p className="truncate text-sm font-semibold text-navy-900 dark:text-night-text">
                             Ananya Roy
                           </p>
-                          <p className="truncate text-xs text-navy-500">B.Tech CSE • 3rd Year</p>
+                          <p className="truncate text-xs text-navy-500 dark:text-night-muted">B.Tech CSE • 3rd Year</p>
                         </div>
                       </div>
                       <div className="mt-3 flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                        <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300">
                           <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                           4.9 (14 reviews)
                         </span>
-                        <span className="text-navy-500">React, Tailwind</span>
+                        <span className="text-navy-500 dark:text-night-muted">React, Tailwind</span>
                       </div>
                     </div>
 
-                    <div className="flex flex-col justify-between rounded-xl border border-navy-200 bg-white p-4 shadow-sm">
+                    <div className="flex flex-col justify-between rounded-xl border border-navy-200 dark:border-night-border bg-white dark:bg-night-card p-4 shadow-sm">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-navy-500">
+                        <span className="text-xs font-medium text-navy-500 dark:text-night-muted">
                           Project Milestone
                         </span>
-                        <TrendingUp className="h-4 w-4 text-emerald-600" />
+                        <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                       </div>
                       <div className="my-2">
-                        <p className="text-sm font-semibold text-navy-900">
+                        <p className="text-sm font-semibold text-navy-900 dark:text-night-text">
                           Deliverable Accepted
                         </p>
-                        <p className="text-xs text-navy-500">16 projects completed</p>
+                        <p className="text-xs text-navy-500 dark:text-night-muted">16 projects completed</p>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-navy-100">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-navy-100 dark:bg-night-surface">
                         <div className="h-full w-4/5 rounded-full bg-emerald-500" />
                       </div>
                     </div>
@@ -209,7 +209,7 @@ export default function LandingPage() {
         <div className="container-app">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 Categories
               </p>
               <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
@@ -218,7 +218,7 @@ export default function LandingPage() {
             </div>
             <Link
               to="/explore"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
             >
               View all tasks <ArrowRight className="h-4 w-4" />
             </Link>
@@ -233,16 +233,16 @@ export default function LandingPage() {
       </section>
 
       {/* 3. HOW IT WORKS */}
-      <section id="how-it-works" className="border-y border-navy-200/80 bg-white py-12 sm:py-16">
+      <section id="how-it-works" className="border-y border-navy-200/80 dark:border-night-border bg-white dark:bg-night-surface py-12 sm:py-16">
         <div className="container-app">
           <div className="mx-auto mb-10 max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               How It Works
             </p>
             <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
               From Idea to Delivered Work in Three Steps
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-navy-600">
+            <p className="mt-2 text-sm sm:text-base text-navy-600 dark:text-night-muted">
               Built for busy semester schedules—simple proposals, clear scopes, and peer trust.
             </p>
           </div>
@@ -253,15 +253,15 @@ export default function LandingPage() {
               return (
                 <div key={item.step} className="card-surface p-6">
                   <div className="mb-4 flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 dark:bg-brand-600 text-white">
                       <StepIcon className="h-5 w-5" />
                     </div>
-                    <span className="font-display text-2xl font-bold text-navy-200">
+                    <span className="font-display text-2xl font-bold text-navy-200 dark:text-slate-700">
                       {item.step}
                     </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-navy-900">{item.title}</h3>
-                  <p className="mt-2 text-sm text-navy-600 leading-relaxed">{item.description}</p>
+                  <h3 className="text-lg font-semibold text-navy-900 dark:text-night-text">{item.title}</h3>
+                  <p className="mt-2 text-sm text-navy-600 dark:text-night-muted leading-relaxed">{item.description}</p>
                 </div>
               );
             })}
@@ -274,14 +274,14 @@ export default function LandingPage() {
         <div className="container-app">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 Campus Talent
               </p>
               <h2 className="mt-1 text-2xl font-bold sm:text-3xl">Featured Student Freelancers</h2>
             </div>
             <Link
               to="/register?role=freelancer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
             >
               Join as a freelancer <ArrowRight className="h-4 w-4" />
             </Link>
@@ -305,11 +305,11 @@ export default function LandingPage() {
       </section>
 
       {/* 5. LATEST OPPORTUNITIES */}
-      <section className="border-t border-navy-200/80 bg-white py-12 sm:py-16">
+      <section className="border-t border-navy-200/80 dark:border-night-border bg-white dark:bg-night-surface py-12 sm:py-16">
         <div className="container-app">
           <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 Open Tasks
               </p>
               <h2 className="mt-1 text-2xl font-bold sm:text-3xl">Latest Opportunities</h2>
@@ -341,12 +341,12 @@ export default function LandingPage() {
       {/* 7. FINAL CALL TO ACTION */}
       <section className="py-12 sm:py-16">
         <div className="container-app">
-          <div className="card-surface flex flex-col items-start justify-between gap-6 bg-white p-6 sm:p-10 lg:flex-row lg:items-center">
+          <div className="card-surface flex flex-col items-start justify-between gap-6 p-6 sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-xl space-y-2">
-              <h2 className="text-2xl font-bold text-navy-900">
+              <h2 className="text-2xl font-bold text-navy-900 dark:text-night-text">
                 Ready to collaborate on your next campus project?
               </h2>
-              <p className="text-sm sm:text-base text-navy-600">
+              <p className="text-sm sm:text-base text-navy-600 dark:text-night-muted">
                 Create a free student account to post tasks or submit proposals across 6 skill
                 categories.
               </p>

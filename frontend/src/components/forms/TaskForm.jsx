@@ -348,9 +348,9 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
       <div>
         <label
           htmlFor="task-description"
-          className="mb-1.5 block text-sm font-medium text-navy-800"
+          className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
         >
-          Task Description <span className="text-rose-600">*</span>
+          Task Description <span className="text-rose-600 dark:text-rose-400">*</span>
         </label>
         <textarea
           id="task-description"
@@ -361,23 +361,28 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
           className={cn(
             'w-full rounded-lg border bg-white px-3.5 py-2.5 text-base sm:text-sm text-navy-900 placeholder:text-navy-400',
             'transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-            errors.description ? 'border-rose-500' : 'border-navy-300'
+            'dark:bg-night-surface dark:text-night-text dark:placeholder:text-slate-500 dark:focus:border-brand-400',
+            errors.description
+              ? 'border-rose-500 dark:border-rose-500'
+              : 'border-navy-300 dark:border-night-border'
           )}
         />
         {errors.description && (
-          <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.description}</p>
+          <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            {errors.description}
+          </p>
         )}
       </div>
 
       {/* Physical Task / Pickup Coordination Section */}
-      <section className="rounded-xl border border-navy-200 bg-navy-50/50 p-4 sm:p-5 space-y-4">
+      <section className="rounded-xl border border-navy-200 bg-navy-50/50 p-4 dark:border-night-border dark:bg-night-surface/70 sm:p-5 space-y-4">
         <div className="flex items-start gap-2.5">
-          <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+          <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600 dark:text-brand-400" />
           <div>
-            <h3 className="text-sm font-semibold text-navy-900">
+            <h3 className="text-sm font-semibold text-navy-900 dark:text-night-text">
               Do you need this task to be completed physically?
             </h3>
-            <p className="mt-0.5 text-xs text-navy-600">
+            <p className="mt-0.5 text-xs text-navy-600 dark:text-night-muted">
               Select Yes if the freelancer needs to pick up or drop off physical items (such as
               handwritten lab copies, notebooks, or drawing sheets).
             </p>
@@ -389,8 +394,8 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
             className={cn(
               'flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors',
               !values.isPhysicalRequired
-                ? 'border-brand-600 bg-brand-50/70 font-medium text-navy-900'
-                : 'border-navy-200 bg-white text-navy-700 hover:bg-navy-50'
+                ? 'border-brand-600 bg-brand-50/70 font-medium text-navy-900 dark:border-brand-500 dark:bg-brand-500/15 dark:text-night-text'
+                : 'border-navy-200 bg-white text-navy-700 hover:bg-navy-50 dark:border-night-border dark:bg-night-card dark:text-slate-300 dark:hover:bg-night-hover'
             )}
           >
             <input
@@ -407,8 +412,8 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
             className={cn(
               'flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors',
               values.isPhysicalRequired
-                ? 'border-brand-600 bg-brand-50/70 font-medium text-navy-900'
-                : 'border-navy-200 bg-white text-navy-700 hover:bg-navy-50'
+                ? 'border-brand-600 bg-brand-50/70 font-medium text-navy-900 dark:border-brand-500 dark:bg-brand-500/15 dark:text-night-text'
+                : 'border-navy-200 bg-white text-navy-700 hover:bg-navy-50 dark:border-night-border dark:bg-night-card dark:text-slate-300 dark:hover:bg-night-hover'
             )}
           >
             <input
@@ -423,9 +428,9 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
         </div>
 
         {values.isPhysicalRequired && (
-          <div className="space-y-4 border-t border-navy-200/80 pt-4">
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <div className="space-y-4 border-t border-navy-200/80 pt-4 dark:border-night-border">
+            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
               <span>
                 <strong>Privacy protected:</strong> Your pickup point details will be shared{' '}
                 <strong>only</strong> with the freelancer whose proposal you accept—never publicly
@@ -436,10 +441,10 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
             {/* Address entry mode toggle: Manual vs Google Maps */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-navy-700">
+                <span className="text-xs font-semibold text-navy-700 dark:text-slate-300">
                   Choose how to enter your pickup address
                 </span>
-                <div className="inline-flex rounded-lg border border-navy-200 bg-white p-0.5">
+                <div className="inline-flex rounded-lg border border-navy-200 bg-white p-0.5 dark:border-night-border dark:bg-night-card">
                   <button
                     type="button"
                     onClick={() => setAddressMode('manual')}
@@ -447,7 +452,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                       'rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
                       addressMode === 'manual'
                         ? 'bg-brand-600 text-white shadow-xs'
-                        : 'text-navy-600 hover:bg-navy-50'
+                        : 'text-navy-600 hover:bg-navy-50 dark:text-slate-300 dark:hover:bg-night-hover'
                     )}
                   >
                     Enter Manually
@@ -459,7 +464,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                       'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
                       addressMode === 'google_maps'
                         ? 'bg-brand-600 text-white shadow-xs'
-                        : 'text-navy-600 hover:bg-navy-50'
+                        : 'text-navy-600 hover:bg-navy-50 dark:text-slate-300 dark:hover:bg-night-hover'
                     )}
                   >
                     <MapPin className="h-3.5 w-3.5" />
@@ -469,7 +474,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
               </div>
 
               {addressMode === 'google_maps' && (
-                <div className="rounded-xl border border-brand-200 bg-white p-3.5 sm:p-4 space-y-3">
+                <div className="rounded-xl border border-brand-200 bg-white p-3.5 dark:border-brand-500/30 dark:bg-night-card sm:p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
@@ -509,9 +514,9 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                   />
 
                   {(values.pickupPoint.googleMapsUrl || values.pickupPoint.coordinates) && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                       <span className="inline-flex items-center gap-1.5 font-medium">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         Google Maps pin linked
                         {values.pickupPoint.coordinates?.lat != null &&
                           ` (${values.pickupPoint.coordinates.lat}, ${values.pickupPoint.coordinates.lng})`}
@@ -520,7 +525,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                       <button
                         type="button"
                         onClick={handleClearMapsPin}
-                        className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:text-rose-700"
+                        className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:text-rose-700 dark:text-emerald-300 dark:hover:text-rose-400"
                       >
                         <X className="h-3.5 w-3.5" />
                         Clear
@@ -533,10 +538,10 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                       className={cn(
                         'text-xs',
                         mapsStatus.type === 'error'
-                          ? 'font-medium text-rose-600'
+                          ? 'font-medium text-rose-600 dark:text-rose-400'
                           : mapsStatus.type === 'success'
-                            ? 'text-emerald-700'
-                            : 'text-navy-600'
+                            ? 'text-emerald-700 dark:text-emerald-300'
+                            : 'text-navy-600 dark:text-night-muted'
                       )}
                     >
                       {mapsStatus.text}
@@ -612,7 +617,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
             <div>
               <label
                 htmlFor="pickup-instructions"
-                className="mb-1.5 block text-sm font-medium text-navy-800"
+                className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
               >
                 Additional Instructions (Optional)
               </label>
@@ -622,7 +627,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
                 value={values.pickupPoint.instructions}
                 onChange={handlePickupChange('instructions')}
                 placeholder="Preferred timings, landmark notes, or handover instructions..."
-                className="w-full rounded-lg border border-navy-300 bg-white px-3.5 py-2 text-base sm:text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                className="w-full rounded-lg border border-navy-300 bg-white px-3.5 py-2 text-base sm:text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-night-border dark:bg-night-surface dark:text-night-text dark:placeholder:text-slate-500 dark:focus:border-brand-400"
               />
             </div>
           </div>
@@ -634,7 +639,7 @@ export default function TaskForm({ onSubmit, isSubmitting = false, submitLabel =
         onChange={(attachments) => setValues((prev) => ({ ...prev, attachments }))}
       />
 
-      <div className="flex flex-col-reverse gap-3 border-t border-navy-100 pt-5 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-navy-100 pt-5 dark:border-night-border sm:flex-row sm:justify-end">
         <Button
           type="submit"
           variant="primary"

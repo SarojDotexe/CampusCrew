@@ -162,7 +162,7 @@ export default function TaskMarketplaceView() {
                 'min-h-[40px] rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors',
                 category === cat
                   ? 'border-brand-600 bg-brand-600 text-white'
-                  : 'border-navy-200 bg-navy-50 text-navy-700 hover:border-navy-300 hover:bg-navy-100'
+                  : 'border-navy-200 dark:border-night-border bg-navy-50 dark:bg-night-surface text-navy-700 dark:text-slate-300 hover:border-navy-300 dark:hover:border-slate-500 hover:bg-navy-100 dark:hover:bg-night-hover'
               )}
             >
               {cat}
@@ -173,7 +173,7 @@ export default function TaskMarketplaceView() {
         {/* Collapsible on Mobile/Tablet, Always Visible on Desktop lg+ */}
         <div
           className={cn(
-            'grid grid-cols-1 gap-3 border-t border-navy-100 pt-4 sm:grid-cols-3 lg:grid',
+            'grid grid-cols-1 gap-3 border-t border-navy-100 dark:border-night-border pt-4 sm:grid-cols-3 lg:grid',
             filtersOpen ? 'grid' : 'hidden'
           )}
         >
@@ -203,8 +203,8 @@ export default function TaskMarketplaceView() {
 
       {/* Results Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-navy-600">
-          Showing <span className="font-semibold text-navy-900">{tasks.length}</span> open{' '}
+        <p className="text-sm font-medium text-navy-600 dark:text-night-muted">
+          Showing <span className="font-semibold text-navy-900 dark:text-night-text">{tasks.length}</span> open{' '}
           {tasks.length === 1 ? 'task' : 'tasks'}
           {category !== 'All' ? ` in ${category}` : ''}
         </p>

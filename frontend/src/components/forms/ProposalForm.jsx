@@ -77,9 +77,9 @@ export default function ProposalForm({
       <div>
         <label
           htmlFor="proposal-cover-message"
-          className="mb-1.5 block text-sm font-medium text-navy-800"
+          className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
         >
-          Cover Message <span className="text-rose-600">*</span>
+          Cover Message <span className="text-rose-600 dark:text-rose-400">*</span>
         </label>
         <textarea
           id="proposal-cover-message"
@@ -90,11 +90,16 @@ export default function ProposalForm({
           className={cn(
             'w-full rounded-lg border bg-white px-3.5 py-2.5 text-base sm:text-sm text-navy-900 placeholder:text-navy-400',
             'transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-            errors.coverMessage ? 'border-rose-500' : 'border-navy-300'
+            'dark:bg-night-surface dark:text-night-text dark:placeholder:text-slate-500 dark:focus:border-brand-400',
+            errors.coverMessage
+              ? 'border-rose-500 dark:border-rose-500'
+              : 'border-navy-300 dark:border-night-border'
           )}
         />
         {errors.coverMessage && (
-          <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.coverMessage}</p>
+          <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            {errors.coverMessage}
+          </p>
         )}
       </div>
 

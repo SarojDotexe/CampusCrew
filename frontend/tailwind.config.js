@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
@@ -16,6 +17,15 @@ export default {
           800: '#1E293B',
           900: '#0F172A',
           950: '#090D16',
+        },
+        night: {
+          bg: '#0B1120',
+          surface: '#111827',
+          card: '#1E293B',
+          hover: '#263348',
+          border: '#334155',
+          text: '#F8FAFC',
+          muted: '#94A3B8',
         },
         brand: {
           50: '#EEF2FF',

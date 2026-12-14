@@ -2,23 +2,28 @@ import React from 'react';
 import { cn } from '../../utils/cn';
 
 const BADGE_VARIANTS = {
-  default: 'bg-navy-100 text-navy-700 border-navy-200',
-  primary: 'bg-brand-50 text-brand-700 border-brand-200',
-  navy: 'bg-navy-900 text-white border-navy-900',
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200',
-  danger: 'bg-rose-50 text-rose-700 border-rose-200',
-  info: 'bg-sky-50 text-sky-700 border-sky-200',
+  default:
+    'bg-navy-100 text-navy-700 border-navy-200 dark:bg-slate-800 dark:text-slate-300 dark:border-night-border',
+  primary:
+    'bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-500/15 dark:text-brand-300 dark:border-brand-500/30',
+  navy: 'bg-navy-900 text-white border-navy-900 dark:bg-slate-700 dark:text-slate-100 dark:border-slate-600',
+  success:
+    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+  warning:
+    'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+  danger:
+    'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+  info: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
 };
 
 const DOT_COLORS = {
-  default: 'bg-navy-500',
-  primary: 'bg-brand-600',
+  default: 'bg-navy-500 dark:bg-slate-400',
+  primary: 'bg-brand-600 dark:bg-brand-400',
   navy: 'bg-white',
-  success: 'bg-emerald-600',
-  warning: 'bg-amber-600',
-  danger: 'bg-rose-600',
-  info: 'bg-sky-600',
+  success: 'bg-emerald-600 dark:bg-emerald-400',
+  warning: 'bg-amber-600 dark:bg-amber-400',
+  danger: 'bg-rose-600 dark:bg-rose-400',
+  info: 'bg-sky-600 dark:bg-sky-400',
 };
 
 const SIZE_CLASSES = {

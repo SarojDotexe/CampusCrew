@@ -102,13 +102,13 @@ export default function RegisterPage() {
       <section className="container-app py-8 sm:py-12">
         <div className="mx-auto max-w-2xl space-y-6">
           <div className="text-center space-y-2">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 dark:bg-brand-600 text-white shadow-sm">
               <GraduationCap className="h-6 w-6" />
             </div>
-            <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold text-navy-900 dark:text-night-text sm:text-3xl">
               Join CampusCrew
             </h1>
-            <p className="text-sm sm:text-base text-navy-600">
+            <p className="text-sm sm:text-base text-navy-600 dark:text-night-muted">
               Choose how you want to participate in the student marketplace.
             </p>
           </div>
@@ -116,8 +116,8 @@ export default function RegisterPage() {
           <div className="card-surface p-5 sm:p-8 space-y-6">
             {/* Role Selection */}
             <div className="space-y-2">
-              <span className="block text-sm font-medium text-navy-800">
-                Select Your Role <span className="text-rose-600">*</span>
+              <span className="block text-sm font-medium text-navy-800 dark:text-slate-200">
+                Select Your Role <span className="text-rose-600 dark:text-rose-400">*</span>
               </span>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
@@ -127,8 +127,8 @@ export default function RegisterPage() {
                   className={cn(
                     'flex min-h-[76px] items-start gap-3 rounded-xl border p-4 text-left transition-all',
                     form.role === USER_ROLES.CLIENT
-                      ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-500/20'
-                      : 'border-navy-200 bg-white hover:border-navy-300'
+                      ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 ring-2 ring-brand-500/20'
+                      : 'border-navy-200 dark:border-night-border bg-white dark:bg-night-surface hover:border-navy-300 dark:hover:border-slate-500'
                   )}
                 >
                   <div
@@ -136,14 +136,14 @@ export default function RegisterPage() {
                       'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
                       form.role === USER_ROLES.CLIENT
                         ? 'bg-brand-600 text-white'
-                        : 'bg-navy-100 text-navy-600'
+                        : 'bg-navy-100 dark:bg-night-card text-navy-600 dark:text-night-muted'
                     )}
                   >
                     <Briefcase className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-navy-900">I’m a Client</p>
-                    <p className="mt-0.5 text-xs text-navy-600">
+                    <p className="text-sm font-semibold text-navy-900 dark:text-night-text">I’m a Client</p>
+                    <p className="mt-0.5 text-xs text-navy-600 dark:text-night-muted">
                       Post tasks &amp; hire talented students.
                     </p>
                   </div>
@@ -156,8 +156,8 @@ export default function RegisterPage() {
                   className={cn(
                     'flex min-h-[76px] items-start gap-3 rounded-xl border p-4 text-left transition-all',
                     form.role === USER_ROLES.FREELANCER
-                      ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-500/20'
-                      : 'border-navy-200 bg-white hover:border-navy-300'
+                      ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 ring-2 ring-brand-500/20'
+                      : 'border-navy-200 dark:border-night-border bg-white dark:bg-night-surface hover:border-navy-300 dark:hover:border-slate-500'
                   )}
                 >
                   <div
@@ -165,14 +165,14 @@ export default function RegisterPage() {
                       'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
                       form.role === USER_ROLES.FREELANCER
                         ? 'bg-brand-600 text-white'
-                        : 'bg-navy-100 text-navy-600'
+                        : 'bg-navy-100 dark:bg-night-card text-navy-600 dark:text-night-muted'
                     )}
                   >
                     <Wrench className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-navy-900">I’m a Freelancer</p>
-                    <p className="mt-0.5 text-xs text-navy-600">
+                    <p className="text-sm font-semibold text-navy-900 dark:text-night-text">I’m a Freelancer</p>
+                    <p className="mt-0.5 text-xs text-navy-600 dark:text-night-muted">
                       Offer skills, bid on tasks &amp; earn.
                     </p>
                   </div>
@@ -183,7 +183,7 @@ export default function RegisterPage() {
             {submitError && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
+                className="flex items-start gap-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-3.5 text-sm text-rose-700 dark:text-rose-300"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{submitError}</span>
@@ -230,7 +230,7 @@ export default function RegisterPage() {
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 hover:bg-navy-100"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 dark:text-night-muted hover:bg-navy-100 dark:hover:bg-night-hover"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -254,7 +254,7 @@ export default function RegisterPage() {
                       aria-label={
                         showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                       }
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 hover:bg-navy-100"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-md text-navy-500 dark:text-night-muted hover:bg-navy-100 dark:hover:bg-night-hover"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -269,9 +269,9 @@ export default function RegisterPage() {
 
               {/* Conditional Freelancer Fields */}
               {isFreelancer && (
-                <div className="space-y-4 rounded-xl border border-brand-200 bg-brand-50/40 p-4 sm:p-5">
+                <div className="space-y-4 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/40 dark:bg-brand-500/10 p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-navy-900">
+                    <h2 className="text-sm font-semibold text-navy-900 dark:text-night-text">
                       Student Freelancer Profile Details
                     </h2>
                     <Badge variant="primary" size="sm">
@@ -332,9 +332,9 @@ export default function RegisterPage() {
                   <div>
                     <label
                       htmlFor="freelancer-bio"
-                      className="mb-1.5 block text-sm font-medium text-navy-800"
+                      className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
                     >
-                      Short Biography <span className="text-rose-600">*</span>
+                      Short Biography <span className="text-rose-600 dark:text-rose-400">*</span>
                     </label>
                     <textarea
                       id="freelancer-bio"
@@ -343,13 +343,13 @@ export default function RegisterPage() {
                       onChange={handleFieldChange('bio')}
                       placeholder="Tell student clients about your strengths, coursework experience, and what tasks you deliver best..."
                       className={cn(
-                        'w-full rounded-lg border bg-white px-3.5 py-2.5 text-base sm:text-sm text-navy-900 placeholder:text-navy-400',
+                        'w-full rounded-lg border bg-white dark:bg-night-surface px-3.5 py-2.5 text-base sm:text-sm text-navy-900 dark:text-night-text placeholder:text-navy-400 dark:placeholder:text-night-muted',
                         'transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-                        errors.bio ? 'border-rose-500' : 'border-navy-300'
+                        errors.bio ? 'border-rose-500' : 'border-navy-300 dark:border-night-border'
                       )}
                     />
                     {errors.bio && (
-                      <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.bio}</p>
+                      <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">{errors.bio}</p>
                     )}
                   </div>
                 </div>
@@ -371,9 +371,9 @@ export default function RegisterPage() {
             </form>
           </div>
 
-          <p className="text-center text-sm text-navy-600">
+          <p className="text-center text-sm text-navy-600 dark:text-night-muted">
             Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700">
+            <Link to="/login" className="font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300">
               Sign in
             </Link>
           </p>

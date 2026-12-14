@@ -30,21 +30,23 @@ export default function Footer() {
   const modalInfo = activeModalKey ? INFO_MODALS[activeModalKey] : null;
 
   return (
-    <footer className="border-t border-navy-200 bg-white">
+    <footer className="border-t border-navy-200 bg-white dark:border-night-border dark:bg-night-surface">
       <div className="container-app py-10 sm:py-12">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div className="space-y-3 sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-white dark:bg-brand-600">
                 <GraduationCap className="h-5 w-5" />
               </div>
-              <span className="font-display text-lg font-bold text-navy-900">{APP_NAME}</span>
+              <span className="font-display text-lg font-bold text-navy-900 dark:text-night-text">
+                {APP_NAME}
+              </span>
             </Link>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               {APP_TAGLINE}
             </p>
-            <p className="max-w-xs text-sm text-navy-600 leading-relaxed">
+            <p className="max-w-xs text-sm text-navy-600 leading-relaxed dark:text-night-muted">
               A trusted student-to-student freelance marketplace built to help college peers
               collaborate, ship real work, and turn skills into earnings.
             </p>
@@ -52,12 +54,12 @@ export default function Footer() {
 
           {/* Marketplace Links */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-navy-900">Marketplace</h3>
-            <ul className="space-y-1.5 text-sm text-navy-600">
+            <h3 className="text-sm font-semibold text-navy-900 dark:text-night-text">Marketplace</h3>
+            <ul className="space-y-1.5 text-sm text-navy-600 dark:text-night-muted">
               <li>
                 <Link
                   to="/explore"
-                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 transition-colors"
+                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   Explore Tasks
                 </Link>
@@ -65,7 +67,7 @@ export default function Footer() {
               <li>
                 <Link
                   to="/register?role=freelancer"
-                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 transition-colors"
+                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   Become a Freelancer
                 </Link>
@@ -73,7 +75,7 @@ export default function Footer() {
               <li>
                 <a
                   href="/#how-it-works"
-                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 transition-colors"
+                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   About CampusCrew
                 </a>
@@ -83,13 +85,13 @@ export default function Footer() {
 
           {/* Legal & Support */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-navy-900">Support & Legal</h3>
-            <ul className="space-y-1.5 text-sm text-navy-600">
+            <h3 className="text-sm font-semibold text-navy-900 dark:text-night-text">Support & Legal</h3>
+            <ul className="space-y-1.5 text-sm text-navy-600 dark:text-night-muted">
               <li>
                 <button
                   type="button"
                   onClick={() => setActiveModalKey('contact')}
-                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 transition-colors"
+                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   Contact
                 </button>
@@ -98,7 +100,7 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={() => setActiveModalKey('terms')}
-                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 transition-colors"
+                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   Terms and Conditions
                 </button>
@@ -107,7 +109,7 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={() => setActiveModalKey('privacy')}
-                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 transition-colors"
+                  className="inline-flex min-h-[36px] items-center hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   Privacy Policy
                 </button>
@@ -117,8 +119,8 @@ export default function Footer() {
 
           {/* Community / Social */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-navy-900">Connect</h3>
-            <p className="text-sm text-navy-500">
+            <h3 className="text-sm font-semibold text-navy-900 dark:text-night-text">Connect</h3>
+            <p className="text-sm text-navy-500 dark:text-night-muted">
               Follow CampusCrew campus updates and community highlights.
             </p>
             <div className="flex items-center gap-2.5">
@@ -126,7 +128,7 @@ export default function Footer() {
                 type="button"
                 onClick={() => setActiveModalKey('contact')}
                 aria-label="Email CampusCrew"
-                className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-navy-50 text-navy-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 transition-colors"
+                className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-navy-50 text-navy-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-night-border dark:bg-night-card dark:text-slate-300 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/15 dark:hover:text-brand-300 transition-colors"
               >
                 <Mail className="h-4 w-4" />
               </button>
@@ -134,7 +136,7 @@ export default function Footer() {
                 type="button"
                 onClick={() => setActiveModalKey('contact')}
                 aria-label="CampusCrew Community Portal"
-                className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-navy-50 text-navy-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 transition-colors"
+                className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-navy-50 text-navy-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-night-border dark:bg-night-card dark:text-slate-300 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/15 dark:hover:text-brand-300 transition-colors"
               >
                 <Globe className="h-4 w-4" />
               </button>
@@ -142,7 +144,7 @@ export default function Footer() {
                 type="button"
                 onClick={() => setActiveModalKey('contact')}
                 aria-label="Share CampusCrew"
-                className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-navy-50 text-navy-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 transition-colors"
+                className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-navy-50 text-navy-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600 dark:border-night-border dark:bg-night-card dark:text-slate-300 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/15 dark:hover:text-brand-300 transition-colors"
               >
                 <Share2 className="h-4 w-4" />
               </button>
@@ -150,7 +152,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-navy-100 pt-6 text-xs text-navy-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-navy-100 pt-6 text-xs text-navy-500 dark:border-night-border dark:text-night-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {APP_NAME}. Built for student collaboration.</p>
           <p>CampusCrew • Direct student collaboration (payments not active yet)</p>
         </div>
@@ -167,7 +169,7 @@ export default function Footer() {
           </Button>
         }
       >
-        <p className="text-sm text-navy-600 leading-relaxed">{modalInfo?.body}</p>
+        <p className="text-sm text-navy-600 leading-relaxed dark:text-slate-300">{modalInfo?.body}</p>
       </Modal>
     </footer>
   );

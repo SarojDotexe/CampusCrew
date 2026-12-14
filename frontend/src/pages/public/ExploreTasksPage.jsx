@@ -16,14 +16,14 @@ export default function ExploreTasksPage() {
 
   return (
     <PublicLayout>
-      <section className="border-b border-navy-200/80 bg-white">
+      <section className="border-b border-navy-200/80 dark:border-night-border bg-white dark:bg-night-surface">
         <div className="container-app py-8 sm:py-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               Task Marketplace
             </p>
-            <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Explore Open Tasks</h1>
-            <p className="max-w-2xl text-sm sm:text-base text-navy-600">
+            <h1 className="text-2xl font-bold text-navy-900 dark:text-night-text sm:text-3xl">Explore Open Tasks</h1>
+            <p className="max-w-2xl text-sm sm:text-base text-navy-600 dark:text-night-muted">
               Browse coding projects, presentation decks, handwritten lab copies, engineering
               drawings, and creative student gigs.
             </p>

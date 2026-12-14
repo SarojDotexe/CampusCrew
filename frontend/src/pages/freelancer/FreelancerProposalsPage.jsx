@@ -144,15 +144,15 @@ export default function FreelancerProposalsPage() {
           className={cn(
             'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-xl border p-4 text-sm',
             feedback.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200'
+              : 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
           )}
         >
           <div className="flex items-start gap-2.5">
             {feedback.type === 'error' ? (
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             ) : (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -174,8 +174,8 @@ export default function FreelancerProposalsPage() {
             className={cn(
               'min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors',
               statusFilter === tab
-                ? 'bg-navy-900 text-white'
-                : 'bg-navy-100 text-navy-700 hover:bg-navy-200'
+                ? 'bg-navy-900 dark:bg-brand-600 text-white'
+                : 'bg-navy-100 dark:bg-night-surface text-navy-700 dark:text-slate-300 hover:bg-navy-200 dark:hover:bg-night-hover'
             )}
           >
             {tab} ({counts[tab] ?? 0})
@@ -239,16 +239,16 @@ export default function FreelancerProposalsPage() {
         }
       >
         {confirmProposal && (
-          <div className="space-y-3 text-sm text-navy-600 leading-relaxed">
+          <div className="space-y-3 text-sm text-navy-600 dark:text-slate-300 leading-relaxed">
             <p>
               You are confirming to complete this physical task for{' '}
-              <strong className="text-navy-900">
+              <strong className="text-navy-900 dark:text-night-text">
                 {formatCurrency(confirmProposal.agreedPrice ?? confirmProposal.proposedPrice)}
               </strong>{' '}
               with an estimated delivery of{' '}
-              <strong className="text-navy-900">{confirmProposal.deliveryDays} days</strong>.
+              <strong className="text-navy-900 dark:text-night-text">{confirmProposal.deliveryDays} days</strong>.
             </p>
-            <p className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
+            <p className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 p-3 text-xs text-emerald-900 dark:text-emerald-200">
               Confirming activates the order and unlocks the client&apos;s full pickup address,
               contact phone number, and Google Maps directions.
             </p>
@@ -281,7 +281,7 @@ export default function FreelancerProposalsPage() {
           </>
         }
       >
-        <p className="text-sm text-navy-600 leading-relaxed">
+        <p className="text-sm text-navy-600 dark:text-slate-300 leading-relaxed">
           If you decline, no order will be created, the full pickup address will stay hidden, and
           the client will be free to select another freelancer.
         </p>

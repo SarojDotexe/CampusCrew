@@ -61,7 +61,7 @@ export default function ChatSafetyModal({
       size="md"
       title={
         <span className="inline-flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <span>Tips for a Safe Deal</span>
@@ -85,7 +85,7 @@ export default function ChatSafetyModal({
         {error && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+            className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
           >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -96,12 +96,12 @@ export default function ChatSafetyModal({
           {SAFETY_TIPS.map(({ id, icon: Icon, text }) => (
             <li
               key={id}
-              className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/50 px-3.5 py-2.5"
+              className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50/50 px-3.5 py-2.5 dark:border-night-border dark:bg-night-surface"
             >
-              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-xs border border-navy-100">
+              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-xs border border-navy-100 dark:border-night-border dark:bg-night-card dark:text-brand-400">
                 <Icon className="h-4 w-4" />
               </span>
-              <p className="text-sm leading-snug text-navy-800">{text}</p>
+              <p className="text-sm leading-snug text-navy-800 dark:text-slate-200">{text}</p>
             </li>
           ))}
         </ul>

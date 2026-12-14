@@ -120,10 +120,10 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
       {successBanner && (
         <div
           role="status"
-          className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+          className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-900 dark:text-emerald-200"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <span>{successBanner}</span>
           </div>
           <button
@@ -144,8 +144,8 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
           className={cn(
             'min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-medium transition-colors',
             tab === 'active'
-              ? 'bg-navy-900 text-white'
-              : 'bg-navy-100 text-navy-700 hover:bg-navy-200'
+              ? 'bg-navy-900 dark:bg-brand-600 text-white'
+              : 'bg-navy-100 dark:bg-night-surface text-navy-700 dark:text-slate-300 hover:bg-navy-200 dark:hover:bg-night-hover'
           )}
         >
           Active ({activeOrders.length})
@@ -156,8 +156,8 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
           className={cn(
             'min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-medium transition-colors',
             tab === 'completed'
-              ? 'bg-navy-900 text-white'
-              : 'bg-navy-100 text-navy-700 hover:bg-navy-200'
+              ? 'bg-navy-900 dark:bg-brand-600 text-white'
+              : 'bg-navy-100 dark:bg-night-surface text-navy-700 dark:text-slate-300 hover:bg-navy-200 dark:hover:bg-night-hover'
           )}
         >
           Completed ({completedOrders.length})
@@ -199,20 +199,20 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                       {order.isPhysicalRequired ? 'Physical Task' : 'Online Task'}
                     </Badge>
                   </div>
-                  <h2 className="text-base sm:text-lg font-semibold text-navy-900">
+                  <h2 className="text-base sm:text-lg font-semibold text-navy-900 dark:text-night-text">
                     {order.taskTitle}
                   </h2>
-                  <p className="text-xs text-navy-500">
-                    Client: <span className="font-medium text-navy-700">{order.clientName}</span> •
+                  <p className="text-xs text-navy-500 dark:text-night-muted">
+                    Client: <span className="font-medium text-navy-700 dark:text-slate-300">{order.clientName}</span> •
                     Started {formatDate(order.createdAt)}
                   </p>
                 </div>
 
-                <div className="shrink-0 rounded-xl bg-navy-50 px-4 py-2.5 text-left sm:text-right">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                <div className="shrink-0 rounded-xl bg-navy-50 dark:bg-night-surface px-4 py-2.5 text-left sm:text-right">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
                     Agreed Price
                   </p>
-                  <p className="text-lg font-bold text-navy-900">
+                  <p className="text-lg font-bold text-navy-900 dark:text-night-text">
                     {formatCurrency(order.agreedPrice)}
                   </p>
                 </div>
@@ -221,12 +221,12 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
               {(() => {
                 const agreed = Number(order.agreedPrice || 0);
                 return (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-navy-200/80 bg-navy-50/50 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-navy-200/80 dark:border-night-border bg-navy-50/50 dark:bg-night-surface p-3 text-xs">
                     <div>
-                      <p className="text-navy-500">Your Earnings</p>
-                      <p className="font-semibold text-emerald-700">{formatCurrency(agreed)}</p>
+                      <p className="text-navy-500 dark:text-night-muted">Your Earnings</p>
+                      <p className="font-semibold text-emerald-700 dark:text-emerald-400">{formatCurrency(agreed)}</p>
                     </div>
-                    <p className="text-[11px] text-navy-500">
+                    <p className="text-[11px] text-navy-500 dark:text-night-muted">
                       Expected earnings (full agreed amount) &bull; Payments not processed in-app yet
                     </p>
                   </div>
@@ -241,17 +241,17 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
               )}
 
               {order.submission && (
-                <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-navy-700">
+                <div className="rounded-xl border border-navy-200 dark:border-night-border bg-navy-50/70 dark:bg-night-surface p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-navy-700 dark:text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
-                      <FileCheck2 className="h-4 w-4 text-brand-600" />
+                      <FileCheck2 className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                       Your Submitted Deliverable
                     </span>
-                    <span className="text-navy-500">
+                    <span className="text-navy-500 dark:text-night-muted">
                       {formatDate(order.submission.submittedAt)}
                     </span>
                   </div>
-                  <p className="text-sm text-navy-700">{order.submission.message}</p>
+                  <p className="text-sm text-navy-700 dark:text-slate-300">{order.submission.message}</p>
                   {order.submission.files?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {order.submission.files.map((f, i) =>
@@ -261,7 +261,7 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                             href={f.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center rounded-full border border-navy-200 bg-white px-2.5 py-0.5 text-xs font-medium text-brand-700 hover:bg-brand-50"
+                            className="inline-flex items-center rounded-full border border-navy-200 dark:border-night-border bg-white dark:bg-night-card px-2.5 py-0.5 text-xs font-medium text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-night-hover"
                           >
                             {f.fileName} ({f.fileSize})
                           </a>
@@ -277,17 +277,17 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
               )}
 
               {order.review && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/10 p-4 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
                     <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
                     Client Rated {order.review.rating}/5
                   </div>
-                  <p className="text-sm text-navy-700">{order.review.comment}</p>
+                  <p className="text-sm text-navy-700 dark:text-slate-300">{order.review.comment}</p>
                 </div>
               )}
 
-              <div className="flex flex-col gap-2.5 border-t border-navy-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs text-navy-500">
+              <div className="flex flex-col gap-2.5 border-t border-navy-100 dark:border-night-border pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs text-navy-500 dark:text-night-muted">
                   <Clock className="h-3.5 w-3.5" />
                   Delivery target: {order.deliveryDays} days
                 </span>
@@ -335,7 +335,7 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
           {formError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-3 text-sm text-rose-700 dark:text-rose-300"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{formError}</span>
@@ -345,9 +345,9 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
           <div>
             <label
               htmlFor="delivery-message"
-              className="mb-1.5 block text-sm font-medium text-navy-800"
+              className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
             >
-              Delivery Message <span className="text-rose-600">*</span>
+              Delivery Message <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <textarea
               id="delivery-message"
@@ -358,7 +358,7 @@ export default function FreelancerProjectsPage({ defaultTab = 'active' }) {
                 if (formError) setFormError('');
               }}
               placeholder="Summarize what you completed, include links or handover notes for the client..."
-              className="w-full rounded-lg border border-navy-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="w-full rounded-lg border border-navy-300 dark:border-night-border bg-white dark:bg-night-surface px-3.5 py-2.5 text-base sm:text-sm text-navy-900 dark:text-night-text placeholder:text-navy-400 dark:placeholder:text-night-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
           </div>
 

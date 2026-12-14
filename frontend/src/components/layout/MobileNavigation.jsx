@@ -10,7 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
 } from 'lucide-react';
-import { Avatar, Button } from '../common';
+import { Avatar, Button, ThemeToggle } from '../common';
 import { useAuth } from '../../hooks/useAuth';
 import { APP_NAME, APP_TAGLINE, USER_ROLES } from '../../utils/constants';
 import { cn } from '../../utils/cn';
@@ -64,24 +64,24 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-navy-950/50 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-navy-950/50 backdrop-blur-[1px] dark:bg-black/70"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Slide-out drawer */}
-      <nav className="relative ml-auto flex h-full w-[85vw] max-w-xs flex-col bg-white shadow-drawer">
+      <nav className="relative ml-auto flex h-full w-[85vw] max-w-xs flex-col bg-white shadow-drawer dark:border-l dark:border-night-border dark:bg-night-surface">
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-navy-100 px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-navy-100 px-4 py-3.5 dark:border-night-border">
           <Link to="/" onClick={onClose} className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white dark:bg-brand-600">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="font-display text-base font-bold text-navy-900 leading-tight">
+              <p className="font-display text-base font-bold text-navy-900 leading-tight dark:text-night-text">
                 {APP_NAME}
               </p>
-              <p className="truncate text-[11px] text-navy-500">{APP_TAGLINE}</p>
+              <p className="truncate text-[11px] text-navy-500 dark:text-night-muted">{APP_TAGLINE}</p>
             </div>
           </Link>
 
@@ -89,7 +89,7 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="touch-target inline-flex items-center justify-center rounded-lg text-navy-600 hover:bg-navy-100 hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="touch-target inline-flex items-center justify-center rounded-lg text-navy-600 hover:bg-navy-100 hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-night-muted dark:hover:bg-night-hover dark:hover:text-night-text"
           >
             <X className="h-5 w-5" />
           </button>
@@ -97,7 +97,7 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
 
         {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-navy-400">
+          <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-night-muted">
             Marketplace
           </p>
           {navItems.map((item) => {
@@ -122,8 +122,8 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
                 className={cn(
                   'flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-brand-50 text-brand-700 font-semibold'
-                    : 'text-navy-700 hover:bg-navy-100 hover:text-navy-900 active:bg-navy-200'
+                    ? 'bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/15 dark:text-brand-300'
+                    : 'text-navy-700 hover:bg-navy-100 hover:text-navy-900 active:bg-navy-200 dark:text-slate-300 dark:hover:bg-night-card dark:hover:text-night-text'
                 )}
               >
                 <span className="flex items-center gap-3">
@@ -134,17 +134,28 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
               </Link>
             );
           })}
+
+          <div className="mt-4 border-t border-navy-100 pt-4 px-3 dark:border-night-border space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-navy-400 dark:text-night-muted">
+              Appearance
+            </p>
+            <ThemeToggle variant="segmented" className="w-full grid grid-cols-2" />
+          </div>
         </div>
 
         {/* Bottom Auth Actions */}
-        <div className="border-t border-navy-100 bg-navy-50/70 p-4 space-y-2.5">
+        <div className="border-t border-navy-100 bg-navy-50/70 p-4 space-y-2.5 dark:border-night-border dark:bg-night-bg/80">
           {isAuthenticated && user ? (
             <>
               <div className="flex items-center gap-2.5 pb-1">
                 <Avatar src={user.avatar} name={user.fullName} size="sm" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-navy-900">{user.fullName}</p>
-                  <p className="truncate text-xs text-navy-500 capitalize">{user.role}</p>
+                  <p className="truncate text-sm font-semibold text-navy-900 dark:text-night-text">
+                    {user.fullName}
+                  </p>
+                  <p className="truncate text-xs text-navy-500 dark:text-night-muted capitalize">
+                    {user.role}
+                  </p>
                 </div>
               </div>
               <Link to={dashboardPath} onClick={onClose} className="block">

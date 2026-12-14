@@ -19,12 +19,14 @@ export default function EmptyState({
         className
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy-100 text-navy-500">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-navy-100 text-navy-500 dark:bg-night-surface dark:text-night-muted">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h3 className="text-base font-semibold text-navy-900">{title}</h3>
+      <h3 className="text-base font-semibold text-navy-900 dark:text-night-text">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-md text-sm text-navy-500 leading-relaxed">{description}</p>
+        <p className="mt-1.5 max-w-md text-sm text-navy-500 dark:text-night-muted leading-relaxed">
+          {description}
+        </p>
       )}
       {action && <div className="mt-5">{action}</div>}
     </div>

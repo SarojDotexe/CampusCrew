@@ -98,7 +98,7 @@ export default function UserProfilePage() {
         <div>
           <Link
             to="/explore"
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-navy-600 hover:text-brand-600"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-navy-600 dark:text-night-muted hover:text-brand-600 dark:hover:text-brand-400"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Marketplace</span>
@@ -124,16 +124,16 @@ export default function UserProfilePage() {
                 <div className="flex flex-col items-center text-center space-y-3">
                   <Avatar src={profile.avatar} name={profile.fullName} size="xl" />
                   <div className="space-y-1.5">
-                    <h1 className="text-xl font-bold text-navy-900">{profile.fullName}</h1>
+                    <h1 className="text-xl font-bold text-navy-900 dark:text-night-text">{profile.fullName}</h1>
                     <Badge variant="primary" size="sm" className="capitalize">
                       {profile.role}
                     </Badge>
-                    <p className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy-700 pt-1">
-                      <GraduationCap className="h-4 w-4 shrink-0 text-brand-600" />
+                    <p className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy-700 dark:text-slate-300 pt-1">
+                      <GraduationCap className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
                       <span>{profile.college || 'CampusCrew Student'}</span>
                     </p>
                     {profile.program && (
-                      <p className="text-xs text-navy-500">
+                      <p className="text-xs text-navy-500 dark:text-night-muted">
                         {profile.program}
                         {profile.academicYear ? ` • ${profile.academicYear}` : ''}
                       </p>
@@ -154,7 +154,7 @@ export default function UserProfilePage() {
                       {isAuthenticated ? 'Message' : 'Login to Message'}
                     </Button>
                     {chatError && (
-                      <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600">
+                      <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
                         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                         <span>{chatError}</span>
                       </p>
@@ -163,22 +163,22 @@ export default function UserProfilePage() {
                 )}
 
                 {isFreelancer && (
-                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 p-4 text-center">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 dark:bg-night-surface p-4 text-center">
                     <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
                         Avg Rating
                       </p>
-                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
+                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
                         <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
                         {profile.ratingAvg ? Number(profile.ratingAvg).toFixed(1) : 'New'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
                         Completed
                       </p>
-                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                         {profile.completedProjects || 0}
                       </p>
                     </div>
@@ -189,8 +189,8 @@ export default function UserProfilePage() {
 
             <div className="space-y-6 lg:col-span-8">
               <section className="card-surface p-6 space-y-3">
-                <h2 className="text-base font-semibold text-navy-900">About</h2>
-                <p className="text-sm sm:text-base text-navy-700 leading-relaxed">
+                <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">About</h2>
+                <p className="text-sm sm:text-base text-navy-700 dark:text-slate-300 leading-relaxed">
                   {profile.bio ||
                     (isFreelancer
                       ? 'Student freelancer ready to collaborate on campus projects.'
@@ -200,7 +200,7 @@ export default function UserProfilePage() {
 
               {isFreelancer && profile.skills?.length > 0 && (
                 <section className="card-surface p-6 space-y-3">
-                  <h2 className="text-base font-semibold text-navy-900">Verified Skills</h2>
+                  <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">Verified Skills</h2>
                   <div className="flex flex-wrap gap-1.5">
                     {profile.skills.map((skill) => (
                       <Badge key={skill} variant="primary" size="sm">
@@ -214,7 +214,7 @@ export default function UserProfilePage() {
               {isFreelancer && (
                 <section className="card-surface p-6 space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-semibold text-navy-900">
+                    <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">
                       Client Reviews ({reviews.length})
                     </h2>
                     <Award className="h-4 w-4 text-amber-500" />
@@ -223,7 +223,7 @@ export default function UserProfilePage() {
                     <EmptyState
                       title="No client reviews yet"
                       description="Reviews appear here automatically after this student completes an order."
-                      className="border-0 bg-navy-50/60 py-8 shadow-none"
+                      className="border-0 bg-navy-50/60 dark:bg-night-surface py-8 shadow-none"
                     />
                   ) : (
                     <div className="space-y-3">

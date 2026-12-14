@@ -51,7 +51,7 @@ export default function TaskCard({ task }) {
               )}
             </Badge>
           </div>
-          <span className="text-xs font-medium text-navy-500">
+          <span className="text-xs font-medium text-navy-500 dark:text-night-muted">
             Posted {formatDate(createdAt)}
           </span>
         </div>
@@ -62,11 +62,11 @@ export default function TaskCard({ task }) {
             to={`/tasks/${id}`}
             className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
           >
-            <h3 className="text-base sm:text-lg font-semibold text-navy-900 group-hover:text-brand-700 transition-colors line-clamp-2">
+            <h3 className="text-base sm:text-lg font-semibold text-navy-900 dark:text-night-text group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors line-clamp-2">
               {title}
             </h3>
           </Link>
-          <p className="mt-1.5 text-sm text-navy-600 line-clamp-2 leading-relaxed">
+          <p className="mt-1.5 text-sm text-navy-600 dark:text-night-muted line-clamp-2 leading-relaxed">
             {description}
           </p>
         </div>
@@ -84,22 +84,22 @@ export default function TaskCard({ task }) {
       </div>
 
       {/* Budget, Deadline & Client Footer */}
-      <div className="mt-5 space-y-3.5 border-t border-navy-100 pt-4">
-        <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50/80 p-3">
+      <div className="mt-5 space-y-3.5 border-t border-navy-100 dark:border-night-border pt-4">
+        <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50/80 dark:bg-night-surface p-3">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
               Budget
             </p>
-            <p className="mt-0.5 text-base font-bold text-navy-900">
+            <p className="mt-0.5 text-base font-bold text-navy-900 dark:text-night-text">
               {formatCurrency(budget)}
             </p>
           </div>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
               Deadline
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-navy-800">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+            <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-navy-800 dark:text-slate-200">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
               <span className="truncate">{formatDeadlineCountdown(deadline)}</span>
             </p>
           </div>
@@ -107,8 +107,8 @@ export default function TaskCard({ task }) {
 
         {/* Approximate Pickup Area (Public Safe) */}
         {isPhysicalRequired && pickupPreview?.locationName && (
-          <p className="flex items-center gap-1.5 text-xs font-medium text-amber-800 bg-amber-50/90 border border-amber-200/70 rounded-lg px-2.5 py-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+          <p className="flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-200 bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 rounded-lg px-2.5 py-1.5">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300" />
             <span className="truncate">
               Pickup area: {pickupPreview.locationName}
               {pickupPreview.city ? `, ${pickupPreview.city}` : ''}
@@ -123,11 +123,11 @@ export default function TaskCard({ task }) {
           >
             <Avatar src={clientAvatar || clientProfile?.avatar} name={clientName} size="sm" />
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-navy-900 hover:text-brand-700">
+              <p className="truncate text-xs font-semibold text-navy-900 dark:text-night-text hover:text-brand-700 dark:hover:text-brand-300">
                 {clientName}
               </p>
               {clientCollege && (
-                <p className="flex items-center gap-1 truncate text-[11px] text-navy-500">
+                <p className="flex items-center gap-1 truncate text-[11px] text-navy-500 dark:text-night-muted">
                   <GraduationCap className="h-3 w-3 shrink-0" />
                   <span className="truncate">{clientCollege}</span>
                 </p>
@@ -136,7 +136,7 @@ export default function TaskCard({ task }) {
           </Link>
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-navy-500">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-navy-500 dark:text-night-muted">
               <MessageSquare className="h-3.5 w-3.5" />
               {proposalCount} {proposalCount === 1 ? 'proposal' : 'proposals'}
             </span>
@@ -150,7 +150,7 @@ export default function TaskCard({ task }) {
         </div>
 
         {status !== 'Open' && (
-          <div className="flex items-center gap-1.5 text-xs text-navy-500">
+          <div className="flex items-center gap-1.5 text-xs text-navy-500 dark:text-night-muted">
             <FileText className="h-3.5 w-3.5" />
             <span>Status: {status}</span>
           </div>

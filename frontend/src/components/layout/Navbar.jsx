@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GraduationCap, LayoutDashboard, LogOut, Menu } from 'lucide-react';
-import { Avatar, Button } from '../common';
+import { Avatar, Button, ThemeToggle } from '../common';
 import { useAuth } from '../../hooks/useAuth';
 import { APP_NAME, USER_ROLES } from '../../utils/constants';
 import { cn } from '../../utils/cn';
@@ -40,17 +40,17 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-navy-200/80 bg-white/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-navy-200/80 bg-white/95 backdrop-blur-sm dark:border-night-border dark:bg-night-surface/95">
         <div className="container-app flex h-16 items-center justify-between gap-3">
           {/* Brand Logo */}
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white shadow-sm dark:bg-brand-600">
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
             </div>
-            <span className="font-display text-lg font-bold tracking-tight text-navy-900 whitespace-nowrap">
+            <span className="font-display text-lg font-bold tracking-tight text-navy-900 whitespace-nowrap dark:text-night-text">
               {APP_NAME}
             </span>
           </Link>
@@ -71,8 +71,8 @@ export default function Navbar() {
                   className={cn(
                     'inline-flex min-h-[40px] items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-navy-600 hover:bg-navy-100 hover:text-navy-900'
+                      ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
+                      : 'text-navy-600 hover:bg-navy-100 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-night-card dark:hover:text-night-text'
                   )}
                 >
                   {item.label}
@@ -81,8 +81,9 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Desktop Auth CTAs */}
+          {/* Desktop Auth CTAs + Theme Toggle */}
           <div className="hidden lg:flex shrink-0 items-center gap-2.5">
+            <ThemeToggle />
             {isAuthenticated && user ? (
               <>
                 <Link to={dashboardPath}>
@@ -123,16 +124,19 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile & Tablet Hamburger Trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileMenuOpen}
-            className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-white text-navy-700 hover:bg-navy-50 active:bg-navy-100 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          {/* Mobile & Tablet Controls */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="touch-target inline-flex items-center justify-center rounded-lg border border-navy-200 bg-white text-navy-700 hover:bg-navy-50 active:bg-navy-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-night-border dark:bg-night-card dark:text-slate-200 dark:hover:bg-night-hover"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </header>
 

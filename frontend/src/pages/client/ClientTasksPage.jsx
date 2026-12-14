@@ -157,16 +157,16 @@ export default function ClientTasksPage() {
       {bannerMessage && (
         <div
           role="status"
-          className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+          className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-900 dark:text-emerald-200"
         >
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <span>{bannerMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setBannerMessage('')}
-            className="text-xs font-semibold text-emerald-800 hover:underline shrink-0"
+            className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:underline shrink-0"
           >
             Dismiss
           </button>
@@ -190,8 +190,8 @@ export default function ClientTasksPage() {
               className={cn(
                 'min-h-[38px] rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors',
                 statusFilter === tab
-                  ? 'bg-navy-900 text-white'
-                  : 'bg-navy-100 text-navy-700 hover:bg-navy-200'
+                  ? 'bg-navy-900 dark:bg-brand-600 text-white'
+                  : 'bg-navy-100 dark:bg-night-surface text-navy-700 dark:text-slate-300 hover:bg-navy-200 dark:hover:bg-night-hover'
               )}
             >
               {tab}
@@ -230,21 +230,21 @@ export default function ClientTasksPage() {
                       <Badge variant={task.isPhysicalRequired ? 'warning' : 'info'} size="sm">
                         {task.isPhysicalRequired ? 'Physical Task' : 'Online Task'}
                       </Badge>
-                      <span className="text-xs text-navy-500">
+                      <span className="text-xs text-navy-500 dark:text-night-muted">
                         Posted {formatDate(task.createdAt)}
                       </span>
                     </div>
-                    <h2 className="text-base sm:text-lg font-semibold text-navy-900">
+                    <h2 className="text-base sm:text-lg font-semibold text-navy-900 dark:text-night-text">
                       {task.title}
                     </h2>
-                    <p className="text-sm text-navy-600 line-clamp-2">{task.description}</p>
+                    <p className="text-sm text-navy-600 dark:text-night-muted line-clamp-2">{task.description}</p>
                   </div>
 
-                  <div className="shrink-0 rounded-xl bg-navy-50 px-4 py-2.5 text-left sm:text-right">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                  <div className="shrink-0 rounded-xl bg-navy-50 dark:bg-night-surface px-4 py-2.5 text-left sm:text-right">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
                       {order ? 'Agreed Price' : 'Budget'}
                     </p>
-                    <p className="text-lg font-bold text-navy-900">
+                    <p className="text-lg font-bold text-navy-900 dark:text-night-text">
                       {formatCurrency(order ? order.agreedPrice : task.budget)}
                     </p>
                   </div>
@@ -262,13 +262,13 @@ export default function ClientTasksPage() {
                   const agreed = Number(order.agreedPrice || 0);
 
                   return (
-                    <div className="rounded-xl border border-navy-200 bg-navy-50/70 p-4 space-y-3">
+                    <div className="rounded-xl border border-navy-200 dark:border-night-border bg-navy-50/70 dark:bg-night-surface p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-navy-700">
+                        <span className="font-medium text-navy-700 dark:text-slate-300">
                           Assigned Freelancer:{' '}
                           <Link
                             to={`/freelancers/${order.freelancerId}`}
-                            className="font-semibold text-brand-600 hover:underline"
+                            className="font-semibold text-brand-600 dark:text-brand-400 hover:underline"
                           >
                             {order.freelancerName}
                           </Link>
@@ -278,25 +278,25 @@ export default function ClientTasksPage() {
                         </Badge>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navy-200/70 bg-white p-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navy-200/70 dark:border-night-border bg-white dark:bg-night-card p-3 text-xs">
                         <div>
-                          <p className="text-navy-500">Agreed Project Amount</p>
-                          <p className="font-semibold text-navy-900">
+                          <p className="text-navy-500 dark:text-night-muted">Agreed Project Amount</p>
+                          <p className="font-semibold text-navy-900 dark:text-night-text">
                             {formatCurrency(agreed)}
                           </p>
                         </div>
-                        <p className="text-[11px] text-navy-500">
+                        <p className="text-[11px] text-navy-500 dark:text-night-muted">
                           Payments not processed in-app yet
                         </p>
                       </div>
 
                       {order.submission && (
-                        <div className="rounded-lg border border-navy-200/70 bg-white p-3.5 space-y-2">
-                          <p className="flex items-center gap-1.5 text-xs font-semibold text-navy-800">
-                            <FileCheck2 className="h-4 w-4 text-emerald-600" />
+                        <div className="rounded-lg border border-navy-200/70 dark:border-night-border bg-white dark:bg-night-card p-3.5 space-y-2">
+                          <p className="flex items-center gap-1.5 text-xs font-semibold text-navy-800 dark:text-slate-200">
+                            <FileCheck2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                             Submitted Deliverable ({formatDate(order.submission.submittedAt)})
                           </p>
-                          <p className="text-sm text-navy-700">{order.submission.message}</p>
+                          <p className="text-sm text-navy-700 dark:text-slate-300">{order.submission.message}</p>
                           {order.submission.files?.length > 0 && (
                             <div className="flex flex-wrap gap-2 pt-1">
                               {order.submission.files.map((f, idx) => (
@@ -327,10 +327,10 @@ export default function ClientTasksPage() {
                   );
                 })()}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-navy-100 pt-3.5 text-xs text-navy-600">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-navy-100 dark:border-night-border pt-3.5 text-xs text-navy-600 dark:text-night-muted">
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-brand-600" />
+                      <Calendar className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
                       {formatDeadlineCountdown(task.deadline)}
                     </span>
                     <span>
@@ -362,8 +362,8 @@ export default function ClientTasksPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleCancelTask(task.id)}
-                          leftIcon={<XCircle className="h-4 w-4 text-rose-600" />}
-                          className="text-rose-600 hover:bg-rose-50"
+                          leftIcon={<XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+                          className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
                         >
                           Cancel
                         </Button>
@@ -420,7 +420,7 @@ export default function ClientTasksPage() {
           {reviewError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-3 text-sm text-rose-700 dark:text-rose-300"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{reviewError}</span>
@@ -428,8 +428,8 @@ export default function ClientTasksPage() {
           )}
 
           <div className="space-y-2">
-            <span className="block text-sm font-medium text-navy-800">
-              Rating (1 to 5 Stars) <span className="text-rose-600">*</span>
+            <span className="block text-sm font-medium text-navy-800 dark:text-slate-200">
+              Rating (1 to 5 Stars) <span className="text-rose-600 dark:text-rose-400">*</span>
             </span>
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((starValue) => (
@@ -438,28 +438,28 @@ export default function ClientTasksPage() {
                   type="button"
                   onClick={() => setRating(starValue)}
                   aria-label={`Rate ${starValue} out of 5 stars`}
-                  className="touch-target inline-flex items-center justify-center rounded-lg hover:bg-amber-50 transition-colors"
+                  className="touch-target inline-flex items-center justify-center rounded-lg hover:bg-amber-50 dark:hover:bg-amber-500/15 transition-colors"
                 >
                   <Star
                     className={cn(
                       'h-7 w-7',
                       starValue <= rating
                         ? 'fill-amber-500 text-amber-500'
-                        : 'text-navy-300'
+                        : 'text-navy-300 dark:text-slate-600'
                     )}
                   />
                 </button>
               ))}
-              <span className="ml-2 text-sm font-semibold text-navy-700">{rating} / 5</span>
+              <span className="ml-2 text-sm font-semibold text-navy-700 dark:text-slate-300">{rating} / 5</span>
             </div>
           </div>
 
           <div>
             <label
               htmlFor="review-comment"
-              className="mb-1.5 block text-sm font-medium text-navy-800"
+              className="mb-1.5 block text-sm font-medium text-navy-800 dark:text-slate-200"
             >
-              Written Review <span className="text-rose-600">*</span>
+              Written Review <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <textarea
               id="review-comment"
@@ -470,7 +470,7 @@ export default function ClientTasksPage() {
                 if (reviewError) setReviewError('');
               }}
               placeholder="Share feedback on quality, communication, and timely delivery..."
-              className="w-full rounded-lg border border-navy-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+              className="w-full rounded-lg border border-navy-300 dark:border-night-border bg-white dark:bg-night-surface px-3.5 py-2.5 text-base sm:text-sm text-navy-900 dark:text-night-text placeholder:text-navy-400 dark:placeholder:text-night-muted focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
             />
           </div>
 
@@ -501,7 +501,7 @@ export default function ClientTasksPage() {
           </Button>
         }
       >
-        <p className="text-sm text-navy-600 leading-relaxed">{downloadNotice}</p>
+        <p className="text-sm text-navy-600 dark:text-slate-300 leading-relaxed">{downloadNotice}</p>
       </Modal>
     </DashboardLayout>
   );

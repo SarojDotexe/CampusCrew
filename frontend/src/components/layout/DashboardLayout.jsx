@@ -9,7 +9,7 @@ export default function DashboardLayout({ title, subtitle, action, children }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-navy-50 text-navy-900">
+    <div className="flex min-h-screen bg-navy-50 text-navy-900 dark:bg-night-bg dark:text-night-text">
       <DashboardSidebar
         isMobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}

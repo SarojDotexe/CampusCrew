@@ -45,7 +45,7 @@ export default function ChatBox({
 
   if (!conversation) {
     return (
-      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-navy-500">
+      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-navy-500 dark:text-night-muted">
         Select a conversation from the list to start messaging.
       </div>
     );
@@ -138,15 +138,15 @@ export default function ChatBox({
   const activeError = pickerError || sendError;
 
   return (
-    <div className="flex h-full flex-col bg-navy-50/50">
+    <div className="flex h-full flex-col bg-navy-50/50 dark:bg-night-bg/60">
       {/* Chat Header */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-navy-200 bg-white px-3 py-3 sm:px-5">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-navy-200 bg-white px-3 py-3 dark:border-night-border dark:bg-night-surface sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={onBackMobile}
             aria-label="Back to conversations"
-            className="touch-target inline-flex shrink-0 items-center justify-center rounded-lg text-navy-600 hover:bg-navy-100 md:hidden"
+            className="touch-target inline-flex shrink-0 items-center justify-center rounded-lg text-navy-600 hover:bg-navy-100 dark:text-slate-300 dark:hover:bg-night-hover md:hidden"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -157,18 +157,22 @@ export default function ChatBox({
               {peerId ? (
                 <Link
                   to={peerProfilePath}
-                  className="truncate text-sm font-semibold text-navy-900 hover:text-brand-600"
+                  className="truncate text-sm font-semibold text-navy-900 hover:text-brand-600 dark:text-night-text dark:hover:text-brand-400"
                 >
                   {peerName}
                 </Link>
               ) : (
-                <p className="truncate text-sm font-semibold text-navy-900">{peerName}</p>
+                <p className="truncate text-sm font-semibold text-navy-900 dark:text-night-text">
+                  {peerName}
+                </p>
               )}
-              <span className="shrink-0 text-[11px] font-medium text-navy-400">
+              <span className="shrink-0 text-[11px] font-medium text-navy-400 dark:text-night-muted">
                 • {peerRoleLabel}
               </span>
             </div>
-            <p className="truncate text-xs text-navy-500">{contextSubtitle}</p>
+            <p className="truncate text-xs text-navy-500 dark:text-night-muted">
+              {contextSubtitle}
+            </p>
           </div>
         </div>
 
@@ -177,9 +181,9 @@ export default function ChatBox({
             type="button"
             onClick={onOpenSafetyTips}
             aria-label="View safety tips"
-            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-navy-200 bg-navy-50/70 px-2.5 py-1 text-xs font-medium text-navy-700 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800 transition-colors"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-navy-200 bg-navy-50/70 px-2.5 py-1 text-xs font-medium text-navy-700 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-800 dark:border-night-border dark:bg-night-card dark:text-slate-200 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/15 dark:hover:text-amber-300 transition-colors"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
             <span className="hidden sm:inline">Safety Tips</span>
           </button>
         )}
@@ -199,11 +203,11 @@ export default function ChatBox({
       </div>
 
       {/* Fixed Bottom Input Composer */}
-      <div className="shrink-0 border-t border-navy-200 bg-white p-3 sm:p-4 space-y-2">
+      <div className="shrink-0 border-t border-navy-200 bg-white p-3 dark:border-night-border dark:bg-night-surface sm:p-4 space-y-2">
         {activeError && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+            className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
           >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{activeError}</span>
@@ -211,13 +215,13 @@ export default function ChatBox({
         )}
 
         {attachment && (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs text-brand-800">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs text-brand-800 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-200">
             <span className="inline-flex items-center gap-2 truncate">
               {attachment.previewUrl ? (
                 <img
                   src={attachment.previewUrl}
                   alt={attachment.fileName}
-                  className="h-8 w-8 rounded object-cover border border-brand-200"
+                  className="h-8 w-8 rounded object-cover border border-brand-200 dark:border-brand-500/40"
                 />
               ) : (
                 <Paperclip className="h-3.5 w-3.5 shrink-0" />
@@ -230,7 +234,7 @@ export default function ChatBox({
               type="button"
               onClick={clearAttachment}
               aria-label="Remove attachment"
-              className="inline-flex h-7 w-7 items-center justify-center rounded text-brand-700 hover:bg-brand-100"
+              className="inline-flex h-7 w-7 items-center justify-center rounded text-brand-700 hover:bg-brand-100 dark:text-brand-300 dark:hover:bg-brand-500/25"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -251,7 +255,7 @@ export default function ChatBox({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             aria-label="Attach file"
-            className="touch-target inline-flex shrink-0 items-center justify-center rounded-xl border border-navy-200 bg-navy-50 text-navy-600 hover:bg-navy-100"
+            className="touch-target inline-flex shrink-0 items-center justify-center rounded-xl border border-navy-200 bg-navy-50 text-navy-600 hover:bg-navy-100 dark:border-night-border dark:bg-night-card dark:text-slate-300 dark:hover:bg-night-hover"
           >
             <Paperclip className="h-4 w-4" />
           </button>
@@ -262,7 +266,7 @@ export default function ChatBox({
             onChange={(e) => setText(e.target.value)}
             placeholder="Write a message..."
             aria-label="Message text"
-            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-navy-300 bg-white px-3.5 py-2 text-base sm:text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-navy-300 bg-white px-3.5 py-2 text-base sm:text-sm text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-night-border dark:bg-night-card dark:text-night-text dark:placeholder:text-slate-500 dark:focus:border-brand-400"
           />
 
           <Button
@@ -302,7 +306,7 @@ export default function ChatBox({
         }
       >
         {previewImage?.url && (
-          <div className="flex justify-center rounded-xl bg-navy-950/5 p-2">
+          <div className="flex justify-center rounded-xl bg-navy-950/5 p-2 dark:bg-night-bg">
             <img
               src={previewImage.url}
               alt={previewImage.fileName}

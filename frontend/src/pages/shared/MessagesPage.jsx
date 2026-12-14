@@ -239,20 +239,20 @@ export default function MessagesPage() {
           {/* Conversation List Pane */}
           <aside
             className={cn(
-              'h-full w-full overflow-y-auto border-navy-200 bg-white md:w-80 md:shrink-0 md:border-r',
+              'h-full w-full overflow-y-auto border-navy-200 bg-white dark:border-night-border dark:bg-night-card md:w-80 md:shrink-0 md:border-r',
               mobileShowChat ? 'hidden md:block' : 'block'
             )}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-navy-100 px-4 py-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy-500">
+            <div className="flex items-center justify-between gap-2 border-b border-navy-100 px-4 py-3 dark:border-night-border">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-night-muted">
                 Active Chats ({conversations.length})
               </h2>
               <button
                 type="button"
                 onClick={openSafetyInfo}
-                className="inline-flex items-center gap-1 text-xs font-medium text-navy-600 hover:text-amber-700"
+                className="inline-flex items-center gap-1 text-xs font-medium text-navy-600 hover:text-amber-700 dark:text-slate-300 dark:hover:text-amber-300"
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+                <ShieldCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 <span>Safety Tips</span>
               </button>
             </div>

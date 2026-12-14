@@ -57,23 +57,23 @@ export default function ProposalCard({
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to={`/freelancers/${proposal.freelancerId}`}
-                  className="text-base font-semibold text-navy-900 hover:text-brand-600 transition-colors"
+                  className="text-base font-semibold text-navy-900 dark:text-night-text hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
                   {proposal.freelancerName}
                 </Link>
                 {Number(proposal.freelancerRating) > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                     <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
                     {Number(proposal.freelancerRating).toFixed(1)}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-navy-600">
-                <GraduationCap className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-navy-600 dark:text-slate-300">
+                <GraduationCap className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
                 <span className="truncate">{proposal.freelancerCollege}</span>
               </p>
               {proposal.freelancerProgram && (
-                <p className="mt-0.5 truncate text-xs text-navy-500">
+                <p className="mt-0.5 truncate text-xs text-navy-500 dark:text-night-muted">
                   {proposal.freelancerProgram}
                   {proposal.freelancerYear ? ` • ${proposal.freelancerYear}` : ''}
                   {` • ${proposal.freelancerCompleted || 0} completed`}
@@ -102,20 +102,20 @@ export default function ProposalCard({
                   </span>
                 )}
               </Badge>
-              <span className="text-xs text-navy-500">
+              <span className="text-xs text-navy-500 dark:text-night-muted">
                 Submitted {formatDate(proposal.createdAt)}
               </span>
             </div>
             <Link
               to={`/tasks/${proposal.taskId}`}
-              className="block text-base font-semibold text-navy-900 hover:text-brand-600 transition-colors"
+              className="block text-base font-semibold text-navy-900 dark:text-night-text hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
             >
               {proposal.taskTitle}
             </Link>
             {proposal.clientId && (
               <Link
                 to={`/clients/${proposal.clientId}`}
-                className="text-xs text-brand-600 hover:underline inline-block"
+                className="text-xs text-brand-600 dark:text-brand-400 hover:underline inline-block"
               >
                 View Client Profile
               </Link>
@@ -142,13 +142,13 @@ export default function ProposalCard({
 
       {/* Task link in Client mode */}
       {mode === 'client' && (
-        <div className="rounded-xl bg-navy-50/80 px-3.5 py-2.5 text-xs text-navy-600 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl bg-navy-50/80 dark:bg-night-surface px-3.5 py-2.5 text-xs text-navy-600 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2">
           <span className="flex flex-wrap items-center gap-2 truncate">
             <span>
               For task:{' '}
               <Link
                 to={`/tasks/${proposal.taskId}`}
-                className="font-semibold text-navy-900 hover:text-brand-600"
+                className="font-semibold text-navy-900 dark:text-night-text hover:text-brand-600 dark:hover:text-brand-400"
               >
                 {proposal.taskTitle}
               </Link>
@@ -157,7 +157,7 @@ export default function ProposalCard({
               {proposal.taskIsPhysicalRequired ? 'Physical Task' : 'Online Task'}
             </Badge>
           </span>
-          <span className="shrink-0 text-navy-500">
+          <span className="shrink-0 text-navy-500 dark:text-night-muted">
             Task budget: {formatCurrency(proposal.taskBudget)}
           </span>
         </div>
@@ -165,46 +165,46 @@ export default function ProposalCard({
 
       {/* Price & Delivery Comparison Strip */}
       <div
-        className={`grid grid-cols-2 gap-3 rounded-xl border border-navy-200/70 bg-white p-3.5 ${
+        className={`grid grid-cols-2 gap-3 rounded-xl border border-navy-200/70 dark:border-night-border bg-white dark:bg-night-surface p-3.5 ${
           hasNegotiatedPrice ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
         }`}
       >
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
             Proposed Price
           </p>
-          <p className="mt-0.5 text-base font-bold text-navy-900">
+          <p className="mt-0.5 text-base font-bold text-navy-900 dark:text-night-text">
             {formatCurrency(proposal.proposedPrice)}
           </p>
         </div>
 
         {hasNegotiatedPrice && (
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-700">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Agreed Price
             </p>
-            <p className="mt-0.5 text-base font-bold text-emerald-700">
+            <p className="mt-0.5 text-base font-bold text-emerald-700 dark:text-emerald-400">
               {formatCurrency(proposal.agreedPrice)}
             </p>
           </div>
         )}
 
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
             Delivery Time
           </p>
-          <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-navy-900">
-            <Clock className="h-3.5 w-3.5 text-brand-600" />
+          <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-navy-900 dark:text-night-text">
+            <Clock className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
             {proposal.deliveryDays} {proposal.deliveryDays === 1 ? 'day' : 'days'}
           </p>
         </div>
 
         <div className={hasNegotiatedPrice ? 'col-span-2 sm:col-span-1' : 'col-span-2 sm:col-span-1'}>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
             Submitted On
           </p>
-          <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-navy-700">
-            <Calendar className="h-3.5 w-3.5 text-navy-400" />
+          <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-navy-700 dark:text-slate-300">
+            <Calendar className="h-3.5 w-3.5 text-navy-400 dark:text-slate-400" />
             {formatDate(proposal.createdAt)}
           </p>
         </div>
@@ -212,22 +212,22 @@ export default function ProposalCard({
 
       {/* Cover Message */}
       <div className="space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-navy-500">
+        <p className="text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-night-muted">
           Cover Message
         </p>
-        <p className="text-sm text-navy-700 leading-relaxed whitespace-pre-line">
+        <p className="text-sm text-navy-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
           {proposal.coverMessage}
         </p>
       </div>
 
       {/* Freelancer Mutual Confirmation Prompt (Physical Tasks) */}
       {mode === 'freelancer' && isAwaitingFreelancer && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50/90 p-4 space-y-3">
+        <div className="rounded-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50/90 dark:bg-amber-500/10 p-4 space-y-3">
           <div className="space-y-1">
-            <p className="text-sm font-bold text-amber-950">
+            <p className="text-sm font-bold text-amber-950 dark:text-amber-200">
               Agreement Confirmation Requested
             </p>
-            <p className="text-xs text-amber-900 leading-relaxed">
+            <p className="text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed">
               The client selected your proposal for{' '}
               <strong>{formatCurrency(proposal.agreedPrice ?? proposal.proposedPrice)}</strong>
               {proposal.taskDeadline ? ` (Deadline: ${formatDate(proposal.taskDeadline)})` : ''}.
@@ -237,12 +237,12 @@ export default function ProposalCard({
           </div>
 
           {proposal.taskPickupPreview && (
-            <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-white p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 rounded-lg border border-amber-200 dark:border-amber-500/25 bg-white dark:bg-night-card p-3 text-xs sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-semibold text-navy-900">
+                <p className="font-semibold text-navy-900 dark:text-night-text">
                   Approximate Pickup: {proposal.taskPickupPreview.locationName}
                 </p>
-                <p className="text-navy-600">
+                <p className="text-navy-600 dark:text-night-muted">
                   {[proposal.taskPickupPreview.city, proposal.taskPickupPreview.state]
                     .filter(Boolean)
                     .join(', ')}
@@ -271,8 +271,8 @@ export default function ProposalCard({
               size="sm"
               disabled={isProcessing}
               onClick={() => onDeclineAgreement?.(proposal)}
-              leftIcon={<XCircle className="h-4 w-4 text-rose-600" />}
-              className="border-rose-200 text-rose-600 hover:bg-rose-50"
+              leftIcon={<XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+              className="border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
             >
               Decline Agreement
             </Button>
@@ -292,7 +292,7 @@ export default function ProposalCard({
 
       {/* Client Pending Confirmation Notice */}
       {mode === 'client' && isAwaitingFreelancer && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200">
           Waiting for <strong>{proposal.freelancerName}</strong> to confirm the agreement (
           <strong>{formatCurrency(proposal.agreedPrice ?? proposal.proposedPrice)}</strong>). Your
           full pickup address and phone remain private until they confirm.
@@ -300,7 +300,7 @@ export default function ProposalCard({
       )}
 
       {/* Actions */}
-      <div className="flex flex-col gap-2.5 border-t border-navy-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 border-t border-navy-100 dark:border-night-border pt-3.5 sm:flex-row sm:items-center sm:justify-between">
         {mode === 'client' ? (
           <>
             <div className="flex flex-wrap gap-2">
@@ -329,8 +329,8 @@ export default function ProposalCard({
                   size="sm"
                   disabled={isProcessing}
                   onClick={() => onReject?.(proposal)}
-                  leftIcon={<XCircle className="h-4 w-4 text-rose-600" />}
-                  className="text-rose-600 border-rose-200 hover:bg-rose-50"
+                  leftIcon={<XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
+                  className="text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30 hover:bg-rose-50 dark:hover:bg-rose-500/10"
                 >
                   Reject
                 </Button>

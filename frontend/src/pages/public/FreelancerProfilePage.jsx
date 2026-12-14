@@ -94,7 +94,7 @@ export default function FreelancerProfilePage() {
         <div>
           <Link
             to="/explore"
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-navy-600 hover:text-brand-600"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-navy-600 dark:text-night-muted hover:text-brand-600 dark:hover:text-brand-400"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Marketplace</span>
@@ -121,12 +121,12 @@ export default function FreelancerProfilePage() {
                 <div className="flex flex-col items-center text-center space-y-3">
                   <Avatar src={profile.avatar} name={profile.fullName} size="xl" />
                   <div className="space-y-1">
-                    <h1 className="text-xl font-bold text-navy-900">{profile.fullName}</h1>
-                    <p className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy-700">
-                      <GraduationCap className="h-4 w-4 shrink-0 text-brand-600" />
+                    <h1 className="text-xl font-bold text-navy-900 dark:text-night-text">{profile.fullName}</h1>
+                    <p className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy-700 dark:text-slate-300">
+                      <GraduationCap className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
                       <span>{profile.college || 'University Student'}</span>
                     </p>
-                    <p className="text-xs text-navy-500">
+                    <p className="text-xs text-navy-500 dark:text-night-muted">
                       {profile.program}
                       {profile.academicYear ? ` • ${profile.academicYear}` : ''}
                     </p>
@@ -146,7 +146,7 @@ export default function FreelancerProfilePage() {
                       {isAuthenticated ? 'Message' : 'Login to Message'}
                     </Button>
                     {chatError && (
-                      <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600">
+                      <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
                         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                         <span>{chatError}</span>
                       </p>
@@ -155,34 +155,34 @@ export default function FreelancerProfilePage() {
                 )}
 
                 {/* Rating & Completed KPI Strip */}
-                <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 p-4 text-center">
+                <div className="grid grid-cols-2 gap-3 rounded-xl bg-navy-50 dark:bg-night-surface p-4 text-center">
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
                       Avg Rating
                     </p>
-                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
+                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
                       <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
                       {profile.ratingAvg ? Number(profile.ratingAvg).toFixed(1) : 'New'}
                     </p>
-                    <p className="text-[11px] text-navy-500">
+                    <p className="text-[11px] text-navy-500 dark:text-night-muted">
                       ({profile.ratingCount || reviews.length} reviews)
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-navy-500 dark:text-night-muted">
                       Completed
                     </p>
-                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <p className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-navy-900 dark:text-night-text">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                       {profile.completedProjects || 0}
                     </p>
-                    <p className="text-[11px] text-navy-500">projects</p>
+                    <p className="text-[11px] text-navy-500 dark:text-night-muted">projects</p>
                   </div>
                 </div>
 
                 {/* Skills */}
-                <div className="space-y-2.5 border-t border-navy-100 pt-4">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-navy-500">
+                <div className="space-y-2.5 border-t border-navy-100 dark:border-night-border pt-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-navy-500 dark:text-night-muted">
                     Verified Skills
                   </h2>
                   {profile.skills?.length > 0 ? (
@@ -194,7 +194,7 @@ export default function FreelancerProfilePage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-navy-500">No skills listed yet.</p>
+                    <p className="text-xs text-navy-500 dark:text-night-muted">No skills listed yet.</p>
                   )}
                 </div>
               </section>
@@ -204,8 +204,8 @@ export default function FreelancerProfilePage() {
             <div className="space-y-6 lg:col-span-8">
               {/* About */}
               <section className="card-surface p-6 space-y-3">
-                <h2 className="text-base font-semibold text-navy-900">About</h2>
-                <p className="text-sm sm:text-base text-navy-700 leading-relaxed">
+                <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">About</h2>
+                <p className="text-sm sm:text-base text-navy-700 dark:text-slate-300 leading-relaxed">
                   {profile.bio || 'Student freelancer ready to collaborate on campus projects.'}
                 </p>
               </section>
@@ -213,24 +213,24 @@ export default function FreelancerProfilePage() {
               {/* Previous Work Samples */}
               <section className="card-surface p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-navy-900">Previous Work Samples</h2>
-                  <Briefcase className="h-4 w-4 text-navy-400" />
+                  <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">Previous Work Samples</h2>
+                  <Briefcase className="h-4 w-4 text-navy-400 dark:text-slate-400" />
                 </div>
 
                 {!profile.portfolio || profile.portfolio.length === 0 ? (
-                  <p className="text-sm text-navy-500">No work samples uploaded yet.</p>
+                  <p className="text-sm text-navy-500 dark:text-night-muted">No work samples uploaded yet.</p>
                 ) : (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {profile.portfolio.map((sample, idx) => (
                       <div
                         key={`${sample.title}_${idx}`}
-                        className="rounded-xl border border-navy-200/80 bg-navy-50/50 p-4 space-y-2"
+                        className="rounded-xl border border-navy-200/80 dark:border-night-border bg-navy-50/50 dark:bg-night-surface p-4 space-y-2"
                       >
                         <Badge variant="default" size="sm">
                           {sample.category}
                         </Badge>
-                        <h3 className="text-sm font-semibold text-navy-900">{sample.title}</h3>
-                        <p className="text-xs text-navy-600 leading-relaxed">
+                        <h3 className="text-sm font-semibold text-navy-900 dark:text-night-text">{sample.title}</h3>
+                        <p className="text-xs text-navy-600 dark:text-night-muted leading-relaxed">
                           {sample.description}
                         </p>
                       </div>
@@ -242,7 +242,7 @@ export default function FreelancerProfilePage() {
               {/* Reviews */}
               <section className="card-surface p-6 space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-navy-900">
+                  <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">
                     Client Reviews ({reviews.length})
                   </h2>
                   <Award className="h-4 w-4 text-amber-500" />
@@ -252,7 +252,7 @@ export default function FreelancerProfilePage() {
                   <EmptyState
                     title="No client reviews yet"
                     description="Reviews appear here automatically after this student completes an order."
-                    className="border-0 bg-navy-50/60 py-8 shadow-none"
+                    className="border-0 bg-navy-50/60 dark:bg-night-surface py-8 shadow-none"
                   />
                 ) : (
                   <div className="space-y-3">

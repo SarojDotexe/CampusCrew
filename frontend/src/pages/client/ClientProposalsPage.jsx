@@ -172,15 +172,15 @@ export default function ClientProposalsPage() {
           className={cn(
             'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-xl border p-4 text-sm',
             feedback.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200'
+              : 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
           )}
         >
           <div className="flex items-start gap-2.5">
             {feedback.type === 'error' ? (
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             ) : (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             )}
             <span>{feedback.text}</span>
           </div>
@@ -212,8 +212,8 @@ export default function ClientProposalsPage() {
                 className={cn(
                   'min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors',
                   statusFilter === tab
-                    ? 'bg-navy-900 text-white'
-                    : 'bg-navy-100 text-navy-700 hover:bg-navy-200'
+                    ? 'bg-navy-900 dark:bg-brand-600 text-white'
+                    : 'bg-navy-100 dark:bg-night-surface text-navy-700 dark:text-slate-300 hover:bg-navy-200 dark:hover:bg-night-hover'
                 )}
               >
                 {tab}
@@ -283,10 +283,10 @@ export default function ClientProposalsPage() {
         }
       >
         {confirmAcceptProposal && (
-          <div className="space-y-4 text-sm text-navy-600 leading-relaxed">
+          <div className="space-y-4 text-sm text-navy-600 dark:text-slate-300 leading-relaxed">
             <p>
               Selected freelancer:{' '}
-              <strong className="text-navy-900">{confirmAcceptProposal.freelancerName}</strong>{' '}
+              <strong className="text-navy-900 dark:text-night-text">{confirmAcceptProposal.freelancerName}</strong>{' '}
               (Original quote: <strong>{formatCurrency(confirmAcceptProposal.proposedPrice)}</strong>
               , Delivery: <strong>{confirmAcceptProposal.deliveryDays} days</strong>).
             </p>
@@ -308,14 +308,14 @@ export default function ClientProposalsPage() {
             />
 
             {confirmAcceptProposal.taskIsPhysicalRequired ? (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <p className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200">
                 <strong>Physical Task Mutual Agreement:</strong>{' '}
                 {confirmAcceptProposal.freelancerName} will review the final agreed price and
                 approximate pickup area first. Your full pickup address and phone number are shared{' '}
                 <strong>only after they confirm</strong>.
               </p>
             ) : (
-              <p className="rounded-xl bg-navy-50 p-3 text-xs text-navy-600">
+              <p className="rounded-xl bg-navy-50 dark:bg-night-surface p-3 text-xs text-navy-600 dark:text-slate-300">
                 Accepting creates an active project order, activates direct messaging, marks the task{' '}
                 <strong>In Progress</strong>, and rejects any other pending proposals for this task.
               </p>

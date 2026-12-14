@@ -53,18 +53,18 @@ function SidebarContent({
   onClose,
 }) {
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-white dark:bg-night-surface">
       {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between border-b border-navy-200/80 px-4">
+      <div className="flex h-16 items-center justify-between border-b border-navy-200/80 px-4 dark:border-night-border">
         <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white dark:bg-brand-600">
             <GraduationCap className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="font-display text-base font-bold text-navy-900 leading-tight">
+            <p className="font-display text-base font-bold text-navy-900 leading-tight dark:text-night-text">
               {APP_NAME}
             </p>
-            <p className="text-[11px] font-medium capitalize text-brand-600">
+            <p className="text-[11px] font-medium capitalize text-brand-600 dark:text-brand-400">
               {user?.role} Portal
             </p>
           </div>
@@ -75,7 +75,7 @@ function SidebarContent({
             type="button"
             onClick={onClose}
             aria-label="Close dashboard menu"
-            className="touch-target inline-flex items-center justify-center rounded-lg text-navy-600 hover:bg-navy-100 lg:hidden"
+            className="touch-target inline-flex items-center justify-center rounded-lg text-navy-600 hover:bg-navy-100 dark:text-night-muted dark:hover:bg-night-hover dark:hover:text-night-text lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -104,8 +104,8 @@ function SidebarContent({
                 cn(
                   'flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-brand-50 text-brand-700 font-semibold'
-                    : 'text-navy-600 hover:bg-navy-100 hover:text-navy-900'
+                    ? 'bg-brand-50 text-brand-700 font-semibold dark:bg-brand-500/15 dark:text-brand-300'
+                    : 'text-navy-600 hover:bg-navy-100 hover:text-navy-900 dark:text-slate-300 dark:hover:bg-night-card dark:hover:text-night-text'
                 )
               }
             >
@@ -116,7 +116,7 @@ function SidebarContent({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'absolute -right-1 -top-1 h-2 w-2 rounded-full ring-2 ring-white',
+                        'absolute -right-1 -top-1 h-2 w-2 rounded-full ring-2 ring-white dark:ring-night-surface',
                         isFreelancerProposals ? 'bg-emerald-500' : 'bg-rose-500'
                       )}
                     />
@@ -140,11 +140,13 @@ function SidebarContent({
       </nav>
 
       {/* User & Logout Footer */}
-      <div className="border-t border-navy-200/80 p-3.5 space-y-3">
-        <div className="flex items-center gap-2.5 rounded-xl bg-navy-50 p-2.5">
+      <div className="border-t border-navy-200/80 p-3.5 space-y-3 dark:border-night-border">
+        <div className="flex items-center gap-2.5 rounded-xl bg-navy-50 p-2.5 dark:bg-night-card">
           <Avatar src={user?.avatar} name={user?.fullName} size="sm" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-navy-900">{user?.fullName}</p>
+            <p className="truncate text-xs font-semibold text-navy-900 dark:text-night-text">
+              {user?.fullName}
+            </p>
             <Badge variant="primary" size="sm" className="mt-0.5 capitalize">
               {user?.role}
             </Badge>
@@ -154,7 +156,7 @@ function SidebarContent({
         <button
           type="button"
           onClick={onLogout}
-          className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 active:bg-rose-100 transition-colors"
+          className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 active:bg-rose-100 dark:text-rose-400 dark:hover:bg-rose-500/15 dark:active:bg-rose-500/20 transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>Logout</span>
@@ -197,7 +199,7 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
   return (
     <>
       {/* Desktop Static Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-navy-200/80 lg:bg-white">
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-navy-200/80 lg:bg-white dark:lg:border-night-border dark:lg:bg-night-surface">
         <div className="sticky top-0 h-screen">
           <SidebarContent
             items={items}
@@ -218,11 +220,11 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
           aria-label="Dashboard navigation drawer"
         >
           <div
-            className="fixed inset-0 bg-navy-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-navy-950/50 backdrop-blur-[1px] dark:bg-black/70"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative flex h-full w-[82vw] max-w-xs flex-col shadow-drawer">
+          <aside className="relative flex h-full w-[82vw] max-w-xs flex-col shadow-drawer dark:border-r dark:border-night-border">
             <SidebarContent
               items={items}
               user={user}

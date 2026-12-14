@@ -54,12 +54,12 @@ export default function ClientDashboardPage() {
       ) : (
         <>
           {/* Quick Banner */}
-          <section className="card-surface flex flex-col gap-4 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <section className="card-surface flex flex-col gap-4 bg-white dark:bg-night-card p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <h2 className="text-base font-semibold text-navy-900">
+              <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">
                 Need help with an assignment, drawing sheet, or coding project?
               </h2>
-              <p className="text-sm text-navy-600">
+              <p className="text-sm text-navy-600 dark:text-night-muted">
                 Post your task requirements and start receiving proposals from verified peers.
               </p>
             </div>
@@ -107,10 +107,10 @@ export default function ClientDashboardPage() {
             {/* Recent Tasks */}
             <section className="card-surface p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-navy-900">Recent Tasks</h2>
+                <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">Recent Tasks</h2>
                 <Link
                   to="/client/tasks"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                 >
                   View all <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -127,25 +127,25 @@ export default function ClientDashboardPage() {
                       </Button>
                     </Link>
                   }
-                  className="border-0 bg-navy-50/60 py-8 shadow-none"
+                  className="border-0 bg-navy-50/60 dark:bg-night-surface py-8 shadow-none"
                 />
               ) : (
                 <div className="space-y-3">
                   {overview.recentTasks.map((task) => (
                     <div
                       key={task.id}
-                      className="rounded-xl border border-navy-200/80 bg-navy-50/40 p-4 space-y-2"
+                      className="rounded-xl border border-navy-200/80 dark:border-night-border bg-navy-50/40 dark:bg-night-surface p-4 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge variant={getStatusBadgeVariant(task.status)} size="sm" dot>
                           {task.status}
                         </Badge>
-                        <span className="text-sm font-bold text-navy-900">
+                        <span className="text-sm font-bold text-navy-900 dark:text-night-text">
                           {formatCurrency(task.budget)}
                         </span>
                       </div>
-                      <h3 className="text-sm font-semibold text-navy-900">{task.title}</h3>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-navy-500">
+                      <h3 className="text-sm font-semibold text-navy-900 dark:text-night-text">{task.title}</h3>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-navy-500 dark:text-night-muted">
                         <span>{task.category}</span>
                         <span>
                           {task.proposalCount} proposals • {formatDeadlineCountdown(task.deadline)}
@@ -160,10 +160,10 @@ export default function ClientDashboardPage() {
             {/* Recent Proposals */}
             <section className="card-surface p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-navy-900">Recent Proposals</h2>
+                <h2 className="text-base font-semibold text-navy-900 dark:text-night-text">Recent Proposals</h2>
                 <Link
                   to="/client/proposals"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                 >
                   Manage <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -173,14 +173,14 @@ export default function ClientDashboardPage() {
                 <EmptyState
                   title="No proposals received yet"
                   description="Proposals submitted by student freelancers on your open tasks will show up here."
-                  className="border-0 bg-navy-50/60 py-8 shadow-none"
+                  className="border-0 bg-navy-50/60 dark:bg-night-surface py-8 shadow-none"
                 />
               ) : (
                 <div className="space-y-3">
                   {overview.recentProposals.map((proposal) => (
                     <div
                       key={proposal.id}
-                      className="rounded-xl border border-navy-200/80 bg-navy-50/40 p-4 space-y-2.5"
+                      className="rounded-xl border border-navy-200/80 dark:border-night-border bg-navy-50/40 dark:bg-night-surface p-4 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2.5">
@@ -190,10 +190,10 @@ export default function ClientDashboardPage() {
                             size="sm"
                           />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-navy-900">
+                            <p className="truncate text-sm font-semibold text-navy-900 dark:text-night-text">
                               {proposal.freelancerName}
                             </p>
-                            <p className="truncate text-xs text-navy-500">
+                            <p className="truncate text-xs text-navy-500 dark:text-night-muted">
                               {proposal.freelancerCollege}
                             </p>
                           </div>
@@ -202,11 +202,11 @@ export default function ClientDashboardPage() {
                           {proposal.status}
                         </Badge>
                       </div>
-                      <p className="truncate text-xs font-medium text-navy-700">
+                      <p className="truncate text-xs font-medium text-navy-700 dark:text-slate-300">
                         Task: {proposal.taskTitle}
                       </p>
-                      <div className="flex items-center justify-between text-xs text-navy-600">
-                        <span className="font-semibold text-navy-900">
+                      <div className="flex items-center justify-between text-xs text-navy-600 dark:text-night-muted">
+                        <span className="font-semibold text-navy-900 dark:text-night-text">
                           {formatCurrency(proposal.proposedPrice)}
                         </span>
                         <span>Delivery in {proposal.deliveryDays} days</span>
