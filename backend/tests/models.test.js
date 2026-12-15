@@ -29,7 +29,7 @@ describe('Mongoose Models & Constraints (Phase 3)', () => {
       name: 'Bad Role',
       email: 'bad@campus.edu',
       passwordHash: 'hash',
-      role: 'admin',
+      role: 'superadmin',
     });
     await expect(invalidUser.validate()).rejects.toThrow();
   });

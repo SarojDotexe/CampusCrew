@@ -5,6 +5,8 @@ import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { toUserDTO } from '../utils/userDto.js';
+import { assertUserCanAuthenticate } from '../utils/sessionGuard.js';
+import { platformSettingsService } from './platformSettingsService.js';
 
 const SALT_ROUNDS = 10;
 
@@ -16,6 +18,7 @@ function signAuthToken(user) {
     {
       sub: String(user._id),
       role: user.role,
+      ver: Number(user.tokenVersion ?? 0),
     },
     env.jwtSecret,
     { expiresIn: env.jwtExpiresIn }
@@ -24,6 +27,23 @@ function signAuthToken(user) {
 
 export const authService = {
   async registerUser(payload) {
+    const settings = await platformSettingsService.getEffectiveSettings();
+    if (settings.maintenanceMode) {
+      throw new AppError(
+        settings.maintenanceMessage ||
+          'CampusCrew is currently undergoing scheduled maintenance.',
+        503,
+        'MAINTENANCE_MODE'
+      );
+    }
+    if (!settings.registrationsEnabled) {
+      throw new AppError(
+        'New account registrations are temporarily paused by the administrator.',
+        403,
+        'REGISTRATIONS_DISABLED'
+      );
+    }
+
     const existing = await User.findOne({ email: payload.email });
     if (existing) {
       throw new AppError('An account with this email already exists.', 409, 'EMAIL_EXISTS');
@@ -63,6 +83,18 @@ export const authService = {
     const passwordValid = await bcrypt.compare(password, user.passwordHash);
     if (!passwordValid) {
       throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
+    }
+
+    await assertUserCanAuthenticate(user);
+
+    const settings = await platformSettingsService.getEffectiveSettings();
+    if (settings.maintenanceMode && user.role !== 'admin') {
+      throw new AppError(
+        settings.maintenanceMessage ||
+          'CampusCrew is currently undergoing scheduled maintenance.',
+        503,
+        'MAINTENANCE_MODE'
+      );
     }
 
     const token = signAuthToken(user);

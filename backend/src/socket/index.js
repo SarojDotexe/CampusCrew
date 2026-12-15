@@ -5,6 +5,7 @@ import { env } from '../config/env.js';
 import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
 import { Conversation } from '../models/Conversation.js';
 import { User } from '../models/User.js';
+import { assertUserCanAuthenticate } from '../utils/sessionGuard.js';
 
 let ioInstance = null;
 
@@ -76,17 +77,15 @@ export function initSocketServer(httpServer) {
 
       const decoded = jwt.verify(token, env.jwtSecret);
       const user = await User.findById(decoded.sub);
-      if (!user) {
-        return next(new Error('Authenticated user not found.'));
-      }
+      await assertUserCanAuthenticate(user, decoded);
 
       socket.user = {
         id: String(user._id),
         role: user.role,
       };
       return next();
-    } catch {
-      return next(new Error('Invalid or expired session token.'));
+    } catch (err) {
+      return next(new Error(err?.message || 'Invalid or expired session token.'));
     }
   });
 
@@ -132,6 +131,11 @@ export function getIO() {
 export function emitToUser(userId, event, payload) {
   if (!ioInstance || !userId) return;
   ioInstance.to(`user:${userId}`).emit(event, payload);
+}
+
+export function disconnectUserSockets(userId) {
+  if (!ioInstance || !userId) return;
+  ioInstance.in(`user:${userId}`).disconnectSockets(true);
 }
 
 export function emitToConversation(conversationId, event, payload) {

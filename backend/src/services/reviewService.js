@@ -886,7 +886,10 @@ export const reviewService = {
   },
 
   async listFeaturedFreelancers(limit = 8) {
-    const docs = await User.find({ role: 'freelancer' })
+    const docs = await User.find({
+      role: 'freelancer',
+      accountStatus: { $nin: ['suspended', 'banned'] },
+    })
       .sort({ 'rating.average': -1, completedJobs: -1, createdAt: -1 })
       .limit(limit);
     return docs.map(toPublicFreelancerDTO);
@@ -894,7 +897,7 @@ export const reviewService = {
 
   async getFreelancerProfile(freelancerId) {
     const user = await User.findById(freelancerId);
-    if (!user || user.role !== 'freelancer') {
+    if (!user || user.role !== 'freelancer' || user.accountStatus === 'banned') {
       throw new AppError('Freelancer profile not found.', 404, 'FREELANCER_NOT_FOUND');
     }
 
@@ -908,7 +911,7 @@ export const reviewService = {
 
   async getPublicUserProfile(userId) {
     const user = await User.findById(userId);
-    if (!user) {
+    if (!user || user.role === 'admin' || user.accountStatus === 'banned') {
       throw new AppError('User profile not found.', 404, 'USER_NOT_FOUND');
     }
 

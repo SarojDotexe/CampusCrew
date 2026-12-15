@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Loader } from '../common';
 import { useAuth } from '../../hooks/useAuth';
-import { USER_ROLES } from '../../utils/constants';
+import { getRoleDashboardPath } from '../../utils/constants';
 
 /**
  * Role-based route guard.
@@ -21,9 +21,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const ownDashboard =
-      user.role === USER_ROLES.FREELANCER ? '/freelancer/dashboard' : '/client/dashboard';
-    return <Navigate to={ownDashboard} replace />;
+    return <Navigate to={getRoleDashboardPath(user.role)} replace />;
   }
 
   return children;

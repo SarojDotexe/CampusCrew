@@ -6,6 +6,7 @@ export { default as ReviewCard } from './ReviewCard';
 export { default as ReviewModal } from './ReviewModal';
 export { default as OrderReviewSection } from './OrderReviewSection';
 export { default as ReportReviewModal } from './ReportReviewModal';
+export { default as ReportTargetModal } from './ReportTargetModal';
 export { default as ProfileReviewsSection } from './ProfileReviewsSection';
 export { default as PendingReviewsBanner } from './PendingReviewsBanner';
 export { default as TaskMarketplaceView } from './TaskMarketplaceView';

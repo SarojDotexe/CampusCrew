@@ -8,6 +8,7 @@ import {
   Clock,
   Download,
   FileText,
+  Flag,
   GraduationCap,
   IndianRupee,
   Laptop,
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader, Modal } from '../../components/common';
-import { PickupPointCard } from '../../components/marketplace';
+import { PickupPointCard, ReportTargetModal } from '../../components/marketplace';
 import { ProposalForm } from '../../components/forms';
 import { useAuth } from '../../hooks/useAuth';
 import { taskService } from '../../services/taskService';
@@ -46,6 +47,7 @@ export default function TaskDetailsPage() {
   const [proposalError, setProposalError] = useState('');
   const [proposalSuccess, setProposalSuccess] = useState('');
   const [attachmentNotice, setAttachmentNotice] = useState('');
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -362,6 +364,19 @@ export default function TaskDetailsPage() {
                     {isAuthenticated ? 'Submit Proposal' : 'Login to Submit Proposal'}
                   </Button>
                 )}
+
+                {isAuthenticated && !isOwner && user?.role !== USER_ROLES.ADMIN && (
+                  <div className="border-t border-navy-100 dark:border-night-border pt-3">
+                    <button
+                      type="button"
+                      onClick={() => setReportModalOpen(true)}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-navy-500 hover:bg-navy-100 hover:text-rose-600 dark:text-night-muted dark:hover:bg-night-hover dark:hover:text-rose-400 transition-colors"
+                    >
+                      <Flag className="h-3.5 w-3.5" />
+                      <span>Report Task</span>
+                    </button>
+                  </div>
+                )}
               </section>
 
               {/* Client Profile Card */}
@@ -484,6 +499,13 @@ export default function TaskDetailsPage() {
       >
         <p className="text-sm text-navy-600 dark:text-slate-300 leading-relaxed">{attachmentNotice}</p>
       </Modal>
+      <ReportTargetModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        targetType="task"
+        targetId={task?.id}
+        targetLabel={task?.title}
+      />
     </PublicLayout>
   );
 }

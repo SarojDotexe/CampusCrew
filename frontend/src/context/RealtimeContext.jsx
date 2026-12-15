@@ -11,6 +11,7 @@ import { useAuth } from '../hooks/useAuth';
 import api, { getAuthToken } from '../services/api';
 import { messageService } from '../services/messageService';
 import { proposalService } from '../services/proposalService';
+import { USER_ROLES } from '../utils/constants';
 
 const RealtimeContext = createContext(null);
 
@@ -24,6 +25,7 @@ export function RealtimeProvider({ children }) {
   const socketRef = useRef(null);
   const messageListenersRef = useRef(new Set());
   const proposalListenersRef = useRef(new Set());
+  const platformListenersRef = useRef(new Set());
 
   const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const [unreadByConversation, setUnreadByConversation] = useState({});
@@ -34,7 +36,7 @@ export function RealtimeProvider({ children }) {
   const [connectionStatus, setConnectionStatus] = useState('disconnected');
 
   const refreshNotifications = useCallback(async () => {
-    if (!isAuthenticated || !user?.id) {
+    if (!isAuthenticated || !user?.id || user?.role === USER_ROLES.ADMIN) {
       setUnreadMessagesCount(0);
       setUnreadByConversation({});
       setAcceptedProposalsCount(0);
@@ -190,6 +192,23 @@ export function RealtimeProvider({ children }) {
     socket.on('review:counterpart_submitted', handleReviewOrCompletionEvent);
     socket.on('review:published', handleReviewOrCompletionEvent);
 
+    const handlePlatformUpdate = (eventName) => (payload) => {
+      platformListenersRef.current.forEach((handler) => {
+        try {
+          handler(eventName, payload);
+        } catch {
+          // Ignore individual subscriber error
+        }
+      });
+    };
+
+    socket.on('platform:announcement', handlePlatformUpdate('platform:announcement'));
+    socket.on(
+      'platform:announcement_deactivated',
+      handlePlatformUpdate('platform:announcement_deactivated')
+    );
+    socket.on('platform:settings_updated', handlePlatformUpdate('platform:settings_updated'));
+
     return () => {
       socket.disconnect();
       if (socketRef.current === socket) {
@@ -251,6 +270,13 @@ export function RealtimeProvider({ children }) {
     };
   }, []);
 
+  const subscribeToPlatform = useCallback((handler) => {
+    platformListenersRef.current.add(handler);
+    return () => {
+      platformListenersRef.current.delete(handler);
+    };
+  }, []);
+
   return (
     <RealtimeContext.Provider
       value={{
@@ -268,6 +294,7 @@ export function RealtimeProvider({ children }) {
         leaveConversation,
         subscribeToMessages,
         subscribeToProposals,
+        subscribeToPlatform,
       }}
     >
       {children}
@@ -293,6 +320,7 @@ export function useRealtime() {
       leaveConversation: () => {},
       subscribeToMessages: () => () => {},
       subscribeToProposals: () => () => {},
+      subscribeToPlatform: () => () => {},
     };
   }
   return ctx;

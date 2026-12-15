@@ -154,6 +154,10 @@ export const proposalService = {
       throw new AppError('You cannot submit a proposal to your own task.', 400, 'SELF_BID_NOT_ALLOWED');
     }
 
+    if (task.moderationStatus === 'hidden' || task.moderationStatus === 'removed') {
+      throw new AppError('This task is no longer available for proposals.', 400, 'TASK_UNAVAILABLE');
+    }
+
     if (task.status !== 'Open') {
       throw new AppError('This task is no longer accepting proposals.', 400, 'TASK_NOT_OPEN');
     }

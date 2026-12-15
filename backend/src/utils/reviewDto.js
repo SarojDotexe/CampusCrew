@@ -6,8 +6,10 @@ export function toReviewDTO(reviewDoc) {
   if (!reviewDoc) return null;
   const r = typeof reviewDoc.toObject === 'function' ? reviewDoc.toObject() : { ...reviewDoc };
 
-  // Unconditional defense-in-depth strip of platform-only private feedback
+  // Unconditional defense-in-depth strip of platform-only private feedback & internal moderation metadata
   delete r.privateFeedback;
+  delete r.moderationReason;
+  delete r.moderatedBy;
 
   const reviewerRole = r.reviewerRole || 'client';
   const isPopReviewer = r.reviewerId && typeof r.reviewerId === 'object' && r.reviewerId.name;

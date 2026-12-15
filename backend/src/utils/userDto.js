@@ -52,12 +52,14 @@ export function toUserDTO(userDoc) {
     completedJobs: user.completedJobs ?? 0,
     hasAcknowledgedChatSafety: Boolean(user.hasAcknowledgedChatSafety),
     chatSafetyAcknowledgedAt: user.chatSafetyAcknowledgedAt || null,
+    accountStatus: user.accountStatus || 'active',
+    suspendedUntil: user.suspendedUntil || null,
     createdAt: user.createdAt,
   };
 }
 
 /**
- * Public-safe freelancer DTO (omits private email address).
+ * Public-safe user DTO (omits private email address and account moderation internals).
  */
 export function toPublicFreelancerDTO(userDoc) {
   const full = toUserDTO(userDoc);
@@ -66,7 +68,26 @@ export function toPublicFreelancerDTO(userDoc) {
     email: _omitted,
     hasAcknowledgedChatSafety: _ackOmitted,
     chatSafetyAcknowledgedAt: _ackAtOmitted,
+    accountStatus: _statusOmitted,
+    suspendedUntil: _suspendedUntilOmitted,
     ...publicProfile
   } = full;
   return publicProfile;
+}
+
+/**
+ * Admin-only user DTO including account moderation fields while still omitting passwordHash.
+ */
+export function toAdminUserDTO(userDoc) {
+  const full = toUserDTO(userDoc);
+  if (!full) return null;
+  const raw = typeof userDoc.toObject === 'function' ? userDoc.toObject() : userDoc;
+  return {
+    ...full,
+    accountStatus: raw.accountStatus || 'active',
+    suspendedUntil: raw.suspendedUntil || null,
+    moderationReason: raw.moderationReason || '',
+    moderatedAt: raw.moderatedAt || null,
+    tokenVersion: Number(raw.tokenVersion ?? 0),
+  };
 }

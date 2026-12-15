@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { assertUserCanAuthenticate } from '../utils/sessionGuard.js';
 
 export const AUTH_COOKIE_NAME = 'campuscrew_token';
 
@@ -38,9 +39,7 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   }
 
   const user = await User.findById(decoded.sub);
-  if (!user) {
-    throw new AppError('Authenticated user no longer exists.', 401, 'USER_NOT_FOUND');
-  }
+  await assertUserCanAuthenticate(user, decoded);
 
   req.user = {
     id: String(user._id),
@@ -63,13 +62,12 @@ export const optionalAuth = asyncHandler(async (req, _res, next) => {
   try {
     const decoded = jwt.verify(token, env.jwtSecret);
     const user = await User.findById(decoded.sub);
-    if (user) {
-      req.user = {
-        id: String(user._id),
-        role: user.role,
-        doc: user,
-      };
-    }
+    await assertUserCanAuthenticate(user, decoded);
+    req.user = {
+      id: String(user._id),
+      role: user.role,
+      doc: user,
+    };
   } catch {
     req.user = null;
   }

@@ -4,12 +4,10 @@ import { AlertCircle, Eye, EyeOff, GraduationCap, Lock, Mail } from 'lucide-reac
 import { PublicLayout } from '../../components/layout';
 import { Button, Input, Modal } from '../../components/common';
 import { useAuth } from '../../hooks/useAuth';
-import { USER_ROLES } from '../../utils/constants';
+import { getRoleDashboardPath } from '../../utils/constants';
 import { validateLoginForm } from '../../utils/validators';
 
-function getRoleDashboardPath(role) {
-  return role === USER_ROLES.FREELANCER ? '/freelancer/dashboard' : '/client/dashboard';
-}
+// Route redirection uses centralized getRoleDashboardPath(role)
 
 export default function LoginPage() {
   const navigate = useNavigate();

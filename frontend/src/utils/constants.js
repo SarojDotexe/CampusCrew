@@ -4,7 +4,14 @@ export const APP_TAGLINE = 'Students. Skills. Opportunities.';
 export const USER_ROLES = {
   CLIENT: 'client',
   FREELANCER: 'freelancer',
+  ADMIN: 'admin',
 };
+
+export function getRoleDashboardPath(role) {
+  if (role === USER_ROLES.ADMIN) return '/admin/dashboard';
+  if (role === USER_ROLES.FREELANCER) return '/freelancer/dashboard';
+  return '/client/dashboard';
+}
 
 export const TASK_CATEGORIES = [
   'Programming & Development',
@@ -116,4 +123,15 @@ export const REVIEW_REPORT_REASONS = [
   { value: 'private_info_leak', label: 'Shares phone number, address, or private info' },
   { value: 'off_platform_solicitation', label: 'Promotes off-platform scam or suspicious link' },
   { value: 'other', label: 'Other policy violation' },
+];
+
+export const REPORT_CATEGORIES = [
+  { value: 'fraud_scam', label: 'Fraud or Scam Attempt' },
+  { value: 'off_platform_payment', label: 'Off-Platform Payment Solicitation' },
+  { value: 'harassment', label: 'Harassment or Abusive Conduct' },
+  { value: 'fake_listing', label: 'Fake or Misleading Task Listing' },
+  { value: 'spam', label: 'Spam or Duplicate Promotions' },
+  { value: 'inappropriate_content', label: 'Inappropriate or Prohibited Content' },
+  { value: 'non_delivery', label: 'Non-Delivery or Agreement Breach' },
+  { value: 'other', label: 'Other Policy Violation' },
 ];

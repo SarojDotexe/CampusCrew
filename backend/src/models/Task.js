@@ -17,6 +17,8 @@ export const TASK_STATUS_ENUM = [
   'Cancelled',
 ];
 
+export const TASK_MODERATION_STATUS_ENUM = ['visible', 'hidden', 'removed'];
+
 const attachmentSchema = new mongoose.Schema(
   {
     url: { type: String, required: true },
@@ -98,6 +100,29 @@ const taskSchema = new mongoose.Schema(
       ref: 'Proposal',
       default: null,
     },
+    moderationStatus: {
+      type: String,
+      enum: TASK_MODERATION_STATUS_ENUM,
+      default: 'visible',
+      index: true,
+    },
+    moderationReason: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 500,
+      select: false,
+    },
+    moderatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      select: false,
+    },
+    moderatedAt: {
+      type: Date,
+      default: null,
+    },
     isPhysicalRequired: {
       type: Boolean,
       default: false,
@@ -122,6 +147,8 @@ const taskSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: {
       transform(_doc, ret) {
+        delete ret.moderationReason;
+        delete ret.moderatedBy;
         delete ret.__v;
         return ret;
       },

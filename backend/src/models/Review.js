@@ -163,12 +163,31 @@ const reviewSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    moderationReason: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 500,
+      select: false,
+    },
+    moderatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      select: false,
+    },
+    moderatedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
     toJSON: {
       transform(_doc, ret) {
         delete ret.privateFeedback;
+        delete ret.moderationReason;
+        delete ret.moderatedBy;
         delete ret.__v;
         return ret;
       },

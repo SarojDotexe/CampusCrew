@@ -131,6 +131,138 @@ async function upgradeLegacyReviewIndexes({ reviewsCollection, dryRun, logger })
   return { droppedLegacyIndex, syncedIndexes };
 }
 
+export async function inspectPreMigrationState() {
+  if (mongoose.connection.readyState !== 1) {
+    return { skipped: true, reason: 'not_connected' };
+  }
+
+  const reviewsCollection = mongoose.connection.collection('reviews');
+  const ordersCollection = mongoose.connection.collection('orders');
+  const usersCollection = mongoose.connection.collection('users');
+
+  const [reviewIndexes, orderIndexes, userIndexes] = await Promise.all([
+    listCollectionIndexesSafe(reviewsCollection),
+    listCollectionIndexesSafe(ordersCollection),
+    listCollectionIndexesSafe(usersCollection),
+  ]);
+
+  const [totalReviews, totalCompletedOrders, totalUsers] = await Promise.all([
+    reviewsCollection.countDocuments(),
+    ordersCollection.countDocuments({ orderStatus: 'Completed' }),
+    usersCollection.countDocuments(),
+  ]);
+
+  const duplicateOrderReviewerPairs = await reviewsCollection
+    .aggregate([
+      {
+        $project: {
+          orderId: 1,
+          effectiveReviewerId: {
+            $ifNull: [
+              '$reviewerId',
+              {
+                $cond: [
+                  { $eq: ['$reviewerRole', 'freelancer'] },
+                  '$freelancerId',
+                  '$clientId',
+                ],
+              },
+            ],
+          },
+        },
+      },
+      {
+        $match: {
+          orderId: { $ne: null },
+          effectiveReviewerId: { $ne: null },
+        },
+      },
+      {
+        $group: {
+          _id: { orderId: '$orderId', reviewerId: '$effectiveReviewerId' },
+          count: { $sum: 1 },
+          reviewIds: { $push: '$_id' },
+        },
+      },
+      { $match: { count: { $gt: 1 } } },
+    ])
+    .toArray();
+
+  const duplicateOrderRolePairs = await reviewsCollection
+    .aggregate([
+      {
+        $project: {
+          orderId: 1,
+          effectiveReviewerRole: {
+            $cond: [
+              { $eq: ['$reviewerRole', 'freelancer'] },
+              'freelancer',
+              'client',
+            ],
+          },
+        },
+      },
+      { $match: { orderId: { $ne: null } } },
+      {
+        $group: {
+          _id: { orderId: '$orderId', reviewerRole: '$effectiveReviewerRole' },
+          count: { $sum: 1 },
+          reviewIds: { $push: '$_id' },
+        },
+      },
+      { $match: { count: { $gt: 1 } } },
+    ])
+    .toArray();
+
+  const orphanReviews = await reviewsCollection
+    .aggregate([
+      {
+        $lookup: {
+          from: 'orders',
+          localField: 'orderId',
+          foreignField: '_id',
+          as: 'orderDoc',
+        },
+      },
+      { $match: { orderDoc: { $size: 0 } } },
+      { $project: { _id: 1, orderId: 1 } },
+    ])
+    .toArray();
+
+  const formatIndexes = (list) =>
+    list.map((idx) => ({
+      name: idx.name,
+      key: idx.key,
+      unique: Boolean(idx.unique),
+    }));
+
+  return {
+    skipped: false,
+    indexes: {
+      reviews: formatIndexes(reviewIndexes),
+      orders: formatIndexes(orderIndexes),
+      users: formatIndexes(userIndexes),
+    },
+    counts: {
+      totalReviews,
+      totalCompletedOrders,
+      totalUsers,
+    },
+    conflicts: {
+      duplicateOrderReviewerPairsCount: duplicateOrderReviewerPairs.length,
+      duplicateOrderReviewerPairs: duplicateOrderReviewerPairs.slice(0, 10),
+      duplicateOrderRolePairsCount: duplicateOrderRolePairs.length,
+      duplicateOrderRolePairs: duplicateOrderRolePairs.slice(0, 10),
+      orphanReviewsCount: orphanReviews.length,
+      orphanReviews: orphanReviews.slice(0, 10),
+      hasConflicts:
+        duplicateOrderReviewerPairs.length > 0 ||
+        duplicateOrderRolePairs.length > 0 ||
+        orphanReviews.length > 0,
+    },
+  };
+}
+
 async function backfillLegacyCompletedOrders({ ordersCollection, dryRun, affectedUserIds }) {
   const legacyOrders = await ordersCollection
     .find({

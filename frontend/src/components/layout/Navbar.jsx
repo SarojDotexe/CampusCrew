@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GraduationCap, LayoutDashboard, LogOut, Menu } from 'lucide-react';
 import { Avatar, Button, ThemeToggle } from '../common';
 import { useAuth } from '../../hooks/useAuth';
-import { APP_NAME, USER_ROLES } from '../../utils/constants';
+import { APP_NAME, getRoleDashboardPath } from '../../utils/constants';
 import { cn } from '../../utils/cn';
 import MobileNavigation from './MobileNavigation';
 
@@ -23,8 +23,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
 
-  const dashboardPath =
-    user?.role === USER_ROLES.FREELANCER ? '/freelancer/dashboard' : '/client/dashboard';
+  const dashboardPath = getRoleDashboardPath(user?.role);
 
   const handleLogout = () => {
     logout();

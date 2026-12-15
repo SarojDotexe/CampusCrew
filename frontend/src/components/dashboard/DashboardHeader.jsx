@@ -19,6 +19,7 @@ export default function DashboardHeader({ title, subtitle, action, onOpenSidebar
     pendingReviews,
   } = useRealtime();
 
+  const isAdmin = user?.role === USER_ROLES.ADMIN;
   const isFreelancer = user?.role === USER_ROLES.FREELANCER;
   const messagesPath = isFreelancer ? '/freelancer/messages' : '/client/messages';
   const primaryReviewOrderId = pendingReviews?.[0]?.orderId;
@@ -60,7 +61,7 @@ export default function DashboardHeader({ title, subtitle, action, onOpenSidebar
 
           <ThemeToggle />
 
-          {pendingReviewsCount > 0 && (
+          {!isAdmin && pendingReviewsCount > 0 && (
             <Link
               to={pendingReviewPath}
               aria-label={`${pendingReviewsCount} completed project pending your review`}
@@ -74,7 +75,7 @@ export default function DashboardHeader({ title, subtitle, action, onOpenSidebar
             </Link>
           )}
 
-          {isFreelancer && acceptedProposalsCount > 0 && (
+          {!isAdmin && isFreelancer && acceptedProposalsCount > 0 && (
             <Link
               to="/freelancer/proposals"
               aria-label={`${acceptedProposalsCount} accepted proposal notification`}
@@ -88,27 +89,29 @@ export default function DashboardHeader({ title, subtitle, action, onOpenSidebar
             </Link>
           )}
 
-          <Link
-            to={messagesPath}
-            aria-label={
-              unreadMessagesCount > 0
-                ? `Inbox (${unreadMessagesCount} unread messages)`
-                : 'Inbox'
-            }
-            title={
-              unreadMessagesCount > 0
-                ? `${unreadMessagesCount} unread message(s)`
-                : 'Messages'
-            }
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-navy-200 bg-white text-navy-700 hover:bg-navy-50 dark:border-night-border dark:bg-night-card dark:text-slate-200 dark:hover:bg-night-hover transition-colors"
-          >
-            <MessageSquare className="h-4 w-4" />
-            {unreadMessagesCount > 0 && (
-              <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
-                {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
-              </span>
-            )}
-          </Link>
+          {!isAdmin && (
+            <Link
+              to={messagesPath}
+              aria-label={
+                unreadMessagesCount > 0
+                  ? `Inbox (${unreadMessagesCount} unread messages)`
+                  : 'Inbox'
+              }
+              title={
+                unreadMessagesCount > 0
+                  ? `${unreadMessagesCount} unread message(s)`
+                  : 'Messages'
+              }
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-navy-200 bg-white text-navy-700 hover:bg-navy-50 dark:border-night-border dark:bg-night-card dark:text-slate-200 dark:hover:bg-night-hover transition-colors"
+            >
+              <MessageSquare className="h-4 w-4" />
+              {unreadMessagesCount > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                  {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
+                </span>
+              )}
+            </Link>
+          )}
 
           <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-navy-200 dark:border-night-border">
             <Avatar src={user?.avatar} name={user?.fullName} size="sm" />

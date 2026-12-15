@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { apiRateLimiter } from './middleware/rateLimiter.js';
+import { enforceMaintenanceMode } from './middleware/maintenance.js';
 import { sanitizeRequestInput } from './middleware/sanitize.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import healthRoutes from './routes/healthRoutes.js';
@@ -15,6 +16,9 @@ import uploadRoutes from './routes/uploadRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import freelancerRoutes from './routes/freelancerRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
+import platformRoutes from './routes/platformRoutes.js';
 import { AppError } from './utils/AppError.js';
 
 const app = express();
@@ -60,14 +64,17 @@ app.get('/', (_req, res) => {
 });
 
 app.use('/api/health', healthRoutes);
+app.use('/api/platform', platformRoutes);
 app.use('/api/auth', authRoutes);
-app.use('/api/tasks', taskRoutes);
-app.use('/api/proposals', proposalRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/uploads', uploadRoutes);
-app.use('/api/messages', messageRoutes);
-app.use('/api/reviews', reviewRoutes);
-app.use('/api/freelancers', freelancerRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/tasks', enforceMaintenanceMode, taskRoutes);
+app.use('/api/proposals', enforceMaintenanceMode, proposalRoutes);
+app.use('/api/orders', enforceMaintenanceMode, orderRoutes);
+app.use('/api/uploads', enforceMaintenanceMode, uploadRoutes);
+app.use('/api/messages', enforceMaintenanceMode, messageRoutes);
+app.use('/api/reviews', enforceMaintenanceMode, reviewRoutes);
+app.use('/api/freelancers', enforceMaintenanceMode, freelancerRoutes);
+app.use('/api/reports', enforceMaintenanceMode, reportRoutes);
 
 // 404 & global error handler
 app.use(notFoundHandler);

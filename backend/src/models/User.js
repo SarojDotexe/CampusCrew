@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+export const USER_ROLE_ENUM = ['client', 'freelancer', 'admin'];
+export const ACCOUNT_STATUS_ENUM = ['active', 'suspended', 'banned'];
+
 const portfolioItemSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },
@@ -33,9 +36,41 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['client', 'freelancer'],
+      enum: USER_ROLE_ENUM,
       required: [true, 'Role is required'],
       index: true,
+    },
+    accountStatus: {
+      type: String,
+      enum: ACCOUNT_STATUS_ENUM,
+      default: 'active',
+      index: true,
+    },
+    suspendedUntil: {
+      type: Date,
+      default: null,
+    },
+    moderationReason: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 500,
+      select: false,
+    },
+    moderatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      select: false,
+    },
+    moderatedAt: {
+      type: Date,
+      default: null,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     collegeName: {
       type: String,
@@ -106,6 +141,8 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.passwordHash;
+        delete ret.moderationReason;
+        delete ret.moderatedBy;
         delete ret.__v;
         return ret;
       },

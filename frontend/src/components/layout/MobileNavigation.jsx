@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Avatar, Button, ThemeToggle } from '../common';
 import { useAuth } from '../../hooks/useAuth';
-import { APP_NAME, APP_TAGLINE, USER_ROLES } from '../../utils/constants';
+import { APP_NAME, APP_TAGLINE, getRoleDashboardPath } from '../../utils/constants';
 import { cn } from '../../utils/cn';
 
 /**
@@ -23,8 +23,7 @@ export default function MobileNavigation({ isOpen, onClose, navItems = [] }) {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
 
-  const dashboardPath =
-    user?.role === USER_ROLES.FREELANCER ? '/freelancer/dashboard' : '/client/dashboard';
+  const dashboardPath = getRoleDashboardPath(user?.role);
 
   const handleLogout = () => {
     logout();

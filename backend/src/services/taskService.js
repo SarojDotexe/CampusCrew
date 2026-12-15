@@ -4,6 +4,7 @@ import { Task } from '../models/Task.js';
 import { AppError } from '../utils/AppError.js';
 import { rupeesToPaise } from '../utils/money.js';
 import { toTaskDTO } from '../utils/taskDto.js';
+import { platformSettingsService } from './platformSettingsService.js';
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -14,6 +15,23 @@ const CLIENT_POPULATE_FIELDS =
 
 export const taskService = {
   async createTask(payload, clientId) {
+    const settings = await platformSettingsService.getEffectiveSettings();
+    if (settings.maintenanceMode) {
+      throw new AppError(
+        settings.maintenanceMessage ||
+          'CampusCrew is currently undergoing scheduled maintenance.',
+        503,
+        'MAINTENANCE_MODE'
+      );
+    }
+    if (!settings.taskPostingEnabled) {
+      throw new AppError(
+        'New task posting is temporarily disabled by the administrator.',
+        403,
+        'TASK_POSTING_DISABLED'
+      );
+    }
+
     const task = await Task.create({
       title: payload.title,
       description: payload.description,
@@ -33,7 +51,9 @@ export const taskService = {
   },
 
   async listTasks(filters) {
-    const query = {};
+    const query = {
+      moderationStatus: { $nin: ['hidden', 'removed'] },
+    };
 
     if (filters.status && filters.status !== 'All') {
       query.status = filters.status;
@@ -114,8 +134,16 @@ export const taskService = {
       throw new AppError('Task not found.', 404, 'TASK_NOT_FOUND');
     }
 
-    let includePickupDetails = false;
     const ownerId = String(task.clientId?._id || task.clientId);
+    const modStatus = task.moderationStatus || 'visible';
+    if (modStatus === 'removed') {
+      throw new AppError('Task not found.', 404, 'TASK_NOT_FOUND');
+    }
+    if (modStatus === 'hidden' && String(viewerUserId || '') !== ownerId) {
+      throw new AppError('Task not found.', 404, 'TASK_NOT_FOUND');
+    }
+
+    let includePickupDetails = false;
 
     if (task.isPhysicalRequired && viewerUserId) {
       if (String(viewerUserId) === ownerId) {
@@ -145,6 +173,14 @@ export const taskService = {
 
     if (String(task.clientId) !== String(clientId)) {
       throw new AppError('Only the task owner can modify this task.', 403, 'FORBIDDEN');
+    }
+
+    if (task.moderationStatus === 'hidden' || task.moderationStatus === 'removed') {
+      throw new AppError(
+        'This task has been moderated by platform safety and cannot be edited.',
+        403,
+        'TASK_MODERATED'
+      );
     }
 
     if (task.status !== 'Open') {

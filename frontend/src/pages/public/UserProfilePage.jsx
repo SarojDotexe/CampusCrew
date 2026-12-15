@@ -4,13 +4,14 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Flag,
   GraduationCap,
   MessageSquare,
   Star,
 } from 'lucide-react';
 import { PublicLayout } from '../../components/layout';
 import { Avatar, Badge, Button, EmptyState, Loader } from '../../components/common';
-import { ProfileReviewsSection } from '../../components/marketplace';
+import { ProfileReviewsSection, ReportTargetModal } from '../../components/marketplace';
 import { ChatSafetyModal } from '../../components/messaging';
 import { useAuth } from '../../hooks/useAuth';
 import { useChatSafetyGate } from '../../hooks/useChatSafetyGate';
@@ -34,6 +35,7 @@ export default function UserProfilePage() {
   const [error, setError] = useState('');
   const [isStartingChat, setIsStartingChat] = useState(false);
   const [chatError, setChatError] = useState('');
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -154,6 +156,18 @@ export default function UserProfilePage() {
                     >
                       {isAuthenticated ? 'Message' : 'Login to Message'}
                     </Button>
+                    {isAuthenticated && user?.role !== USER_ROLES.ADMIN && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        fullWidth
+                        onClick={() => setReportModalOpen(true)}
+                        leftIcon={<Flag className="h-3.5 w-3.5" />}
+                      >
+                        Report User
+                      </Button>
+                    )}
                     {chatError && (
                       <p role="alert" className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400">
                         <AlertCircle className="h-3.5 w-3.5 shrink-0" />
@@ -233,6 +247,13 @@ export default function UserProfilePage() {
         onConfirm={confirmSafetyModal}
         isConfirming={isConfirmingSafety}
         error={safetyModalError}
+      />
+      <ReportTargetModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        targetType="user"
+        targetId={profile?.id}
+        targetLabel={profile?.fullName}
       />
     </PublicLayout>
   );

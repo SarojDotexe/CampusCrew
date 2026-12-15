@@ -96,6 +96,7 @@ export function toTaskDTO(taskDoc, { includePickupDetails = false } = {}) {
     deadline: task.deadline,
     attachments: Array.isArray(task.attachments) ? task.attachments : [],
     status: task.status,
+    moderationStatus: task.moderationStatus || 'visible',
     proposalCount: task.proposalCount ?? 0,
     acceptedProposalId: task.acceptedProposalId ? String(task.acceptedProposalId) : null,
     isPhysicalRequired,

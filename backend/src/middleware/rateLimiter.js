@@ -42,3 +42,17 @@ export const reviewActionRateLimiter = rateLimit({
     message: 'Too many review actions submitted. Please wait a few minutes and try again.',
   },
 });
+
+/**
+ * Dedicated rate limiter for authenticated /api/admin endpoints.
+ */
+export const adminRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.isTest ? 1000 : 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many admin requests. Please slow down and try again shortly.',
+  },
+});

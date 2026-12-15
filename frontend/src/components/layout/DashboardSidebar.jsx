@@ -5,14 +5,19 @@ import {
   CheckCircle2,
   Compass,
   FilePlus2,
+  Flag,
   FolderKanban,
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   MessageSquare,
+  ScrollText,
   Send,
   Settings,
+  Star,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import { Avatar, Badge } from '../common';
@@ -40,6 +45,18 @@ const FREELANCER_NAV_ITEMS = [
   { label: 'Messages', to: '/freelancer/messages', icon: MessageSquare },
   { label: 'My Profile', to: '/freelancer/profile', icon: User },
   { label: 'Settings', to: '/freelancer/settings', icon: Settings },
+];
+
+const ADMIN_NAV_ITEMS = [
+  { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard, end: true },
+  { label: 'Users', to: '/admin/users', icon: Users },
+  { label: 'Tasks', to: '/admin/tasks', icon: FolderKanban },
+  { label: 'Orders', to: '/admin/orders', icon: Briefcase },
+  { label: 'Reviews', to: '/admin/reviews', icon: Star },
+  { label: 'Reports', to: '/admin/reports', icon: Flag },
+  { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
+  { label: 'Audit Logs', to: '/admin/audit-logs', icon: ScrollText },
+  { label: 'Settings', to: '/admin/settings', icon: Settings },
 ];
 
 function SidebarContent({
@@ -189,7 +206,11 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
   const navigate = useNavigate();
 
   const items =
-    user?.role === USER_ROLES.FREELANCER ? FREELANCER_NAV_ITEMS : CLIENT_NAV_ITEMS;
+    user?.role === USER_ROLES.ADMIN
+      ? ADMIN_NAV_ITEMS
+      : user?.role === USER_ROLES.FREELANCER
+        ? FREELANCER_NAV_ITEMS
+        : CLIENT_NAV_ITEMS;
 
   useEffect(() => {
     if (!isMobileOpen) return undefined;
