@@ -27,6 +27,22 @@ export function formatDate(dateStr) {
 }
 
 /**
+ * Format an ISO timestamp with both date and time (e.g., 16 Dec 2026, 4:32 pm).
+ */
+export function formatDateTime(dateStr) {
+  if (!dateStr) return '—';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
+}
+
+/**
  * Compute human-friendly days remaining until a deadline.
  */
 export function formatDeadlineCountdown(dateStr) {

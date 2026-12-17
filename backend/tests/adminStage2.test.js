@@ -455,6 +455,8 @@ describe('Stage 2 Admin API, RBAC, Audit Logging & Read-Only Order Oversight', (
     expect(metrics.reports.pending).toBe(2);
     expect(recentAuditLogs).toHaveLength(1);
     expect(recentAuditLogs[0].action).toBe('user_suspended');
+    expect(recentAuditLogs[0].targetLabel).toBe('Ananya Dev (ananya@campus.edu)');
+    expect(recentAuditLogs[0].targetSummary?.email).toBe('ananya@campus.edu');
   });
 
   it('lists and inspects users without exposing passwordHash and safely validates IDs', async () => {
@@ -572,6 +574,14 @@ describe('Stage 2 Admin API, RBAC, Audit Logging & Read-Only Order Oversight', (
     expect(logsRes.status).toBe(200);
     expect(logsRes.body.logs).toHaveLength(1);
     expect(logsRes.body.logs[0].reason).toBe('Hidden after suspicious links check');
+    expect(logsRes.body.logs[0].targetLabel).toBe('Handwritten Physics Assignment');
+
+    const byTargetEmailRes = await request(app)
+      .get('/api/admin/audit-logs?search=ananya@campus.edu')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(byTargetEmailRes.status).toBe(200);
+    expect(byTargetEmailRes.body.logs).toHaveLength(1);
+    expect(byTargetEmailRes.body.logs[0].action).toBe('user_suspended');
 
     // Audit log mutation routes must not exist
     const deleteAttempt = await request(app)

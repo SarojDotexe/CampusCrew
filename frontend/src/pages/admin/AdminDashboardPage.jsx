@@ -14,7 +14,7 @@ import { DashboardLayout } from '../../components/layout';
 import { StatCard } from '../../components/dashboard';
 import { Badge, Button, EmptyState, Loader } from '../../components/common';
 import { adminService } from '../../services/adminService';
-import { formatDate } from '../../utils/formatters';
+import { formatDateTime } from '../../utils/formatters';
 
 export default function AdminDashboardPage() {
   const [dashboard, setDashboard] = useState(null);
@@ -174,6 +174,7 @@ export default function AdminDashboardPage() {
                         </Badge>
                         <span className="text-xs font-medium text-navy-500 dark:text-night-muted capitalize">
                           {log.targetType.replaceAll('_', ' ')}
+                          {log.targetLabel ? `: ${log.targetLabel}` : ''}
                         </span>
                       </div>
                       <p className="text-sm text-navy-900 dark:text-night-text line-clamp-1">
@@ -184,7 +185,7 @@ export default function AdminDashboardPage() {
                       </p>
                     </div>
                     <span className="shrink-0 text-xs text-navy-500 dark:text-night-muted">
-                      {formatDate(log.createdAt)}
+                      {formatDateTime(log.createdAt)}
                     </span>
                   </div>
                 ))}

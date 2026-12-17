@@ -117,6 +117,8 @@ async function applyUserModeration({
     targetId: user._id,
     reason,
     metadata: {
+      targetName: user.name || '',
+      targetEmail: user.email || '',
       previousStatus,
       nextStatus: user.accountStatus || 'active',
       suspendedUntil: user.suspendedUntil || null,
