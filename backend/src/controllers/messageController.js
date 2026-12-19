@@ -1,9 +1,12 @@
+import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
+import { env } from '../config/env.js';
 import { messageService } from '../services/messageService.js';
 import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
 import {
   buildContentDispositionHeader,
   ensureFilenameWithExtension,
+  parseCloudinaryAsset,
   resolveAttachmentMimeType,
 } from '../utils/attachmentFilename.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -89,6 +92,69 @@ export const sendMessage = asyncHandler(async (req, res) => {
   });
 });
 
+async function fetchAttachmentUpstream(attachment) {
+  const candidateUrls = [attachment.url];
+
+  if (isCloudinaryConfigured()) {
+    const cldAsset = parseCloudinaryAsset(attachment.url, attachment.publicId);
+    if (cldAsset?.publicId) {
+      const expiresAt = Math.floor(Date.now() / 1000) + 300;
+      const privateDownloadUrl = cloudinary.utils.private_download_url(
+        cldAsset.publicId,
+        cldAsset.format,
+        {
+          resource_type: cldAsset.resourceType,
+          type: cldAsset.deliveryType,
+          attachment: true,
+          expires_at: expiresAt,
+        }
+      );
+      if (privateDownloadUrl) {
+        candidateUrls.push(privateDownloadUrl);
+      }
+
+      const signedCdnUrl = cloudinary.url(cldAsset.publicId, {
+        resource_type: cldAsset.resourceType,
+        type: cldAsset.deliveryType,
+        sign_url: true,
+        secure: true,
+        ...(cldAsset.format ? { format: cldAsset.format } : {}),
+      });
+      if (signedCdnUrl && !candidateUrls.includes(signedCdnUrl)) {
+        candidateUrls.push(signedCdnUrl);
+      }
+    }
+  }
+
+  let lastStatus = null;
+  let lastError = null;
+
+  for (const url of candidateUrls) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        return response;
+      }
+      lastStatus = response.status;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (!env.isTest) {
+    console.error('[Attachment Download] Upstream storage fetch failed', {
+      status: lastStatus,
+      error: lastError?.message || null,
+    });
+  }
+
+  throw new AppError(
+    'Unable to fetch attachment from cloud storage.',
+    502,
+    'UPSTREAM_FETCH_ERROR'
+  );
+}
+
 export const downloadMessageAttachment = asyncHandler(async (req, res) => {
   const attachment = await messageService.getAttachmentForDownload(req.params, req.user.id);
 
@@ -102,10 +168,7 @@ export const downloadMessageAttachment = asyncHandler(async (req, res) => {
     throw new AppError('Attachment URL protocol is not allowed.', 502, 'UPSTREAM_FETCH_ERROR');
   }
 
-  const upstream = await fetch(attachment.url);
-  if (!upstream.ok) {
-    throw new AppError('Unable to fetch attachment from cloud storage.', 502, 'UPSTREAM_FETCH_ERROR');
-  }
+  const upstream = await fetchAttachmentUpstream(attachment);
 
   const upstreamContentType = upstream.headers.get('content-type') || '';
   const contentType = resolveAttachmentMimeType(

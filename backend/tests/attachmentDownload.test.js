@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../src/app.js';
+import * as cloudinaryConfig from '../src/config/cloudinary.js';
 import { env } from '../src/config/env.js';
 import { Conversation } from '../src/models/Conversation.js';
 import { Message } from '../src/models/Message.js';
@@ -10,6 +11,7 @@ import { User } from '../src/models/User.js';
 import {
   buildContentDispositionHeader,
   ensureFilenameWithExtension,
+  parseCloudinaryAsset,
   resolveAttachmentMimeType,
   sanitizeDownloadFilename,
   sanitizeUploadFilenameOverride,
@@ -82,6 +84,34 @@ describe('Attachment filename & MIME helpers', () => {
     const header = buildContentDispositionHeader('Résumé Notes #1.pdf');
     expect(header).toContain('attachment; filename="Resume Notes #1.pdf";');
     expect(header).toContain("filename*=UTF-8''R%C3%A9sum%C3%A9%20Notes%20%231.pdf");
+  });
+
+  it('parses Cloudinary raw and image asset metadata from delivery URLs', () => {
+    expect(
+      parseCloudinaryAsset(
+        'https://res.cloudinary.com/demo/raw/upload/v17345/campuscrew/messages/u1/file_c7g14w',
+        'campuscrew/messages/u1/file_c7g14w'
+      )
+    ).toEqual({
+      resourceType: 'raw',
+      deliveryType: 'upload',
+      publicId: 'campuscrew/messages/u1/file_c7g14w',
+      format: '',
+    });
+
+    expect(
+      parseCloudinaryAsset(
+        'https://res.cloudinary.com/demo/image/upload/v17345/campuscrew/messages/u1/sketch.png',
+        ''
+      )
+    ).toEqual({
+      resourceType: 'image',
+      deliveryType: 'upload',
+      publicId: 'campuscrew/messages/u1/sketch',
+      format: 'png',
+    });
+
+    expect(parseCloudinaryAsset('https://example.com/files/notes.pdf')).toBeNull();
   });
 });
 
@@ -274,5 +304,101 @@ describe('Chat attachment download endpoint & CORS', () => {
       .set('Authorization', `Bearer ${receiverToken}`);
     expect(emptyErr.status).toBe(502);
     expect(emptyErr.body.code).toBe('UPSTREAM_FETCH_ERROR');
+  });
+
+  it('falls back to Cloudinary authenticated private_download_url when public CDN returns 401 for PDFs', async () => {
+    const pdfBytes = Buffer.from('%PDF-1.4\nClass Note 5 content\n%%EOF');
+    const msgRec = {
+      _id: msgId,
+      conversationId: convId,
+      senderId: sender._id,
+      receiverId: receiver._id,
+      attachments: [
+        {
+          url: 'https://res.cloudinary.com/demo/raw/upload/v17345/campuscrew/messages/u1/file_c7g14w',
+          publicId: 'campuscrew/messages/u1/file_c7g14w',
+          fileName: 'Class Note 5.pdf',
+          mimeType: 'application/pdf',
+        },
+      ],
+    };
+    vi.spyOn(Message, 'findById').mockImplementation(async () => makeDoc(msgRec));
+    vi.spyOn(cloudinaryConfig, 'isCloudinaryConfigured').mockReturnValue(true);
+    const privateSpy = vi
+      .spyOn(cloudinaryConfig.cloudinary.utils, 'private_download_url')
+      .mockReturnValue('https://api.cloudinary.com/v1_1/demo/raw/download?signature=signed');
+    vi.spyOn(cloudinaryConfig.cloudinary, 'url').mockReturnValue('');
+
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        headers: { get: () => 'text/plain' },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/octet-stream' },
+        arrayBuffer: async () =>
+          pdfBytes.buffer.slice(pdfBytes.byteOffset, pdfBytes.byteOffset + pdfBytes.byteLength),
+      });
+
+    const res = await request(app)
+      .get(`/api/messages/${convId}/attachments/${msgId}/0/download`)
+      .set('Authorization', `Bearer ${receiverToken}`)
+      .buffer(true)
+      .parse(binaryParser);
+
+    expect(res.status).toBe(200);
+    expect(privateSpy).toHaveBeenCalledWith(
+      'campuscrew/messages/u1/file_c7g14w',
+      '',
+      expect.objectContaining({
+        resource_type: 'raw',
+        type: 'upload',
+        attachment: true,
+      })
+    );
+    expect(res.headers['content-type']).toBe('application/pdf');
+    expect(res.headers['content-disposition']).toContain('filename="Class Note 5.pdf"');
+    expect(Buffer.compare(res.body, pdfBytes)).toBe(0);
+  });
+
+  it('streams DOCX and XLSX files with accurate MIME types and intact binary bytes', async () => {
+    const zipBytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00]);
+    const xlsxMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const msgRec = {
+      _id: msgId,
+      conversationId: convId,
+      senderId: sender._id,
+      receiverId: receiver._id,
+      attachments: [
+        {
+          url: 'https://res.cloudinary.com/demo/raw/upload/v1/campuscrew/messages/u1/sheet.xlsx',
+          fileName: 'Budget Sheet.xlsx',
+          mimeType: xlsxMime,
+        },
+      ],
+    };
+    vi.spyOn(Message, 'findById').mockImplementation(async () => makeDoc(msgRec));
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'application/octet-stream' },
+      arrayBuffer: async () =>
+        zipBytes.buffer.slice(zipBytes.byteOffset, zipBytes.byteOffset + zipBytes.byteLength),
+    });
+
+    const res = await request(app)
+      .get(`/api/messages/${convId}/attachments/${msgId}/0/download`)
+      .set('Authorization', `Bearer ${receiverToken}`)
+      .buffer(true)
+      .parse(binaryParser);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe(xlsxMime);
+    expect(res.headers['content-disposition']).toContain('filename="Budget Sheet.xlsx"');
+    expect(Buffer.compare(res.body, zipBytes)).toBe(0);
   });
 });

@@ -172,3 +172,57 @@ export function buildContentDispositionHeader(fileName) {
 
   return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeRFC5987ValueChars(safe)}`;
 }
+
+/**
+ * Extracts Cloudinary asset metadata (resourceType, deliveryType, publicId, format)
+ * from a Cloudinary delivery URL and optional stored publicId.
+ */
+export function parseCloudinaryAsset(rawUrl, storedPublicId = '') {
+  if (!rawUrl) return null;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+
+  if (!parsed.hostname.endsWith('.cloudinary.com')) {
+    return null;
+  }
+
+  const match = parsed.pathname.match(
+    /^\/[^/]+\/(image|video|raw)\/(upload|authenticated|private)\/(?:.*?\/)?(?:v\d+\/)?(.+)$/
+  );
+  if (!match) {
+    return null;
+  }
+
+  const resourceType = match[1];
+  const deliveryType = match[2];
+  let urlPublicPart = match[3];
+  try {
+    urlPublicPart = decodeURIComponent(urlPublicPart);
+  } catch {
+    // Keep raw path segment if percent-decoding fails
+  }
+
+  if (resourceType === 'raw') {
+    return {
+      resourceType,
+      deliveryType,
+      publicId: storedPublicId || urlPublicPart,
+      format: '',
+    };
+  }
+
+  const ext = path.posix.extname(urlPublicPart);
+  const format = ext ? ext.slice(1).toLowerCase() : '';
+  const strippedUrlId = ext ? urlPublicPart.slice(0, -ext.length) : urlPublicPart;
+
+  return {
+    resourceType,
+    deliveryType,
+    publicId: storedPublicId || strippedUrlId,
+    format,
+  };
+}
