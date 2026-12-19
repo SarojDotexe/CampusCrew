@@ -59,14 +59,31 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error.code === 'ECONNABORTED') {
       return Promise.reject(
         new Error('The server is waking up or timed out. Please wait a moment and try again.')
       );
     }
+
+    let responseMessage = error?.response?.data?.message;
+    if (!responseMessage && typeof Blob !== 'undefined' && error?.response?.data instanceof Blob) {
+      const blobType = (error.response.data.type || '').toLowerCase();
+      if (blobType.includes('json')) {
+        try {
+          const text = await error.response.data.text();
+          const parsed = JSON.parse(text);
+          if (parsed?.message) {
+            responseMessage = parsed.message;
+          }
+        } catch {
+          // Fall through to generic Axios error message
+        }
+      }
+    }
+
     const message =
-      error?.response?.data?.message ||
+      responseMessage ||
       error?.message ||
       'An unexpected network error occurred.';
     return Promise.reject(new Error(message));

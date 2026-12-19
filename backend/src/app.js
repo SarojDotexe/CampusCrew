@@ -42,6 +42,7 @@ app.use(
       return callback(new AppError(`CORS blocked request from origin: ${origin}`, 403, 'CORS_ERROR'));
     },
     credentials: true,
+    exposedHeaders: ['Content-Disposition', 'Content-Type'],
   })
 );
 

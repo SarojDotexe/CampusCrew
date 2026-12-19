@@ -14,6 +14,8 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.ms-powerpoint',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   'text/plain',
   'application/zip',
   'application/x-zip-compressed',
@@ -29,6 +31,8 @@ const ALLOWED_EXTENSIONS = new Set([
   '.docx',
   '.ppt',
   '.pptx',
+  '.xls',
+  '.xlsx',
   '.txt',
   '.zip',
 ]);
@@ -43,7 +47,7 @@ function fileFilter(_req, file, cb) {
   if (!mimeAllowed || !extAllowed) {
     return cb(
       new AppError(
-        `Unsupported file type (${file.originalname}). Allowed: PDF, DOC/DOCX, PPT/PPTX, TXT, JPG/PNG/WEBP, ZIP.`,
+        `Unsupported file type (${file.originalname}). Allowed: PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, TXT, JPG/PNG/WEBP, ZIP.`,
         400,
         'INVALID_FILE_TYPE'
       )

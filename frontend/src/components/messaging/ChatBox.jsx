@@ -6,7 +6,7 @@ import { messageService } from '../../services/messageService';
 import MessageBubble from './MessageBubble';
 
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
-const ALLOWED_CHAT_EXT_REGEX = /\.(jpg|jpeg|png|webp|pdf|doc|docx|ppt|pptx|txt|zip)$/i;
+const ALLOWED_CHAT_EXT_REGEX = /\.(jpg|jpeg|png|webp|pdf|doc|docx|ppt|pptx|xls|xlsx|txt|zip)$/i;
 
 /**
  * Responsive ChatBox with sticky peer header, real-time message list,
@@ -85,7 +85,7 @@ export default function ChatBox({
 
     setPickerError('');
     if (!ALLOWED_CHAT_EXT_REGEX.test(file.name)) {
-      setPickerError('Unsupported file type. Allowed: JPG, PNG, WEBP, PDF, DOC/DOCX, PPT/PPTX, TXT, ZIP.');
+      setPickerError('Unsupported file type. Allowed: JPG, PNG, WEBP, PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, TXT, ZIP.');
       return;
     }
     if (file.size > MAX_ATTACHMENT_BYTES) {
@@ -245,7 +245,7 @@ export default function ChatBox({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.ppt,.pptx,.txt,.zip"
+            accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"
             onChange={handleFilePick}
             className="sr-only"
             aria-label="Attach file to message"

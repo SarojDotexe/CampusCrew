@@ -11,8 +11,10 @@ import { User } from '../src/models/User.js';
 describe('Cloud File Uploads (Phase 8)', () => {
   let student;
   let token;
+  let capturedUploadOptions;
 
   beforeEach(() => {
+    capturedUploadOptions = [];
     student = {
       _id: new mongoose.Types.ObjectId(),
       name: 'Ananya Roy',
@@ -27,11 +29,12 @@ describe('Cloud File Uploads (Phase 8)', () => {
     });
 
     vi.spyOn(cloudinary.uploader, 'upload_stream').mockImplementation((options, callback) => {
+      capturedUploadOptions.push(options);
       const stream = new PassThrough();
       stream.on('finish', () => {
         callback(null, {
-          secure_url: `https://res.cloudinary.com/campuscrew-demo/${options.resource_type}/upload/v1/${options.folder}/sample`,
-          public_id: `${options.folder}/sample`,
+          secure_url: `https://res.cloudinary.com/campuscrew-demo/${options.resource_type}/upload/v1/${options.folder}/${options.filename_override || 'sample'}`,
+          public_id: `${options.folder}/${options.filename_override || 'sample'}`,
         });
       });
       return stream;
@@ -97,5 +100,38 @@ describe('Cloud File Uploads (Phase 8)', () => {
     });
     expect(res.body.files[0].url).toContain(`campuscrew/deliverables/${student._id}`);
     expect(res.body.files[1].url).toContain('/image/upload/');
+    expect(capturedUploadOptions[0]).toMatchObject({
+      resource_type: 'raw',
+      use_filename: true,
+      unique_filename: true,
+      filename_override: 'eg-sheet-2.pdf',
+    });
+    expect(capturedUploadOptions[1]).toMatchObject({
+      resource_type: 'image',
+      use_filename: true,
+      unique_filename: true,
+      filename_override: 'sketch',
+    });
+  });
+
+  it('accepts XLSX uploads and preserves extension and MIME metadata', async () => {
+    const xlsxMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const res = await request(app)
+      .post('/api/uploads?purpose=messages')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('files', Buffer.from('PK\x03\x04fake-xlsx'), {
+        filename: 'Expense Sheet.xlsx',
+        contentType: xlsxMime,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.files[0]).toMatchObject({
+      fileName: 'Expense Sheet.xlsx',
+      mimeType: xlsxMime,
+    });
+    expect(capturedUploadOptions[0]).toMatchObject({
+      resource_type: 'raw',
+      filename_override: 'Expense_Sheet.xlsx',
+    });
   });
 });

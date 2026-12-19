@@ -1,11 +1,12 @@
 import { messageService } from '../services/messageService.js';
 import { emitToUser } from '../socket/index.js';
 import { AppError } from '../utils/AppError.js';
+import {
+  buildContentDispositionHeader,
+  ensureFilenameWithExtension,
+  resolveAttachmentMimeType,
+} from '../utils/attachmentFilename.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-
-function sanitizeDownloadFilename(name = 'attachment') {
-  return String(name).replace(/["\r\n\\/]/g, '_').slice(0, 180) || 'attachment';
-}
 
 export const getConversations = asyncHandler(async (req, res) => {
   const conversations = await messageService.getMyConversations(req.user.id);
@@ -91,19 +92,57 @@ export const sendMessage = asyncHandler(async (req, res) => {
 export const downloadMessageAttachment = asyncHandler(async (req, res) => {
   const attachment = await messageService.getAttachmentForDownload(req.params, req.user.id);
 
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(attachment.url);
+  } catch {
+    throw new AppError('Attachment URL is invalid.', 502, 'UPSTREAM_FETCH_ERROR');
+  }
+  if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+    throw new AppError('Attachment URL protocol is not allowed.', 502, 'UPSTREAM_FETCH_ERROR');
+  }
+
   const upstream = await fetch(attachment.url);
   if (!upstream.ok) {
     throw new AppError('Unable to fetch attachment from cloud storage.', 502, 'UPSTREAM_FETCH_ERROR');
   }
 
+  const upstreamContentType = upstream.headers.get('content-type') || '';
+  const contentType = resolveAttachmentMimeType(
+    attachment.fileName,
+    attachment.mimeType,
+    upstreamContentType
+  );
+  const downloadFilename = ensureFilenameWithExtension(
+    attachment.fileName,
+    contentType,
+    attachment.url
+  );
+  const finalContentType = resolveAttachmentMimeType(
+    downloadFilename,
+    attachment.mimeType,
+    upstreamContentType
+  );
+
+  const normalizedUpstreamType = upstreamContentType.split(';')[0].trim().toLowerCase();
+  if (normalizedUpstreamType === 'text/html' && !finalContentType.startsWith('text/html')) {
+    throw new AppError(
+      'Unable to download attachment file from cloud storage.',
+      502,
+      'UPSTREAM_FETCH_ERROR'
+    );
+  }
+
   const arrayBuf = await upstream.arrayBuffer();
   const buffer = Buffer.from(arrayBuf);
-  const safeName = sanitizeDownloadFilename(attachment.fileName);
+  if (buffer.length === 0) {
+    throw new AppError('Downloaded attachment file is empty.', 502, 'UPSTREAM_FETCH_ERROR');
+  }
 
-  res.setHeader(
-    'Content-Type',
-    attachment.mimeType || upstream.headers.get('content-type') || 'application/octet-stream'
-  );
-  res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+  res.setHeader('Content-Type', finalContentType);
+  res.setHeader('Content-Disposition', buildContentDispositionHeader(downloadFilename));
+  res.setHeader('Content-Length', String(buffer.length));
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, no-store');
   res.status(200).send(buffer);
 });

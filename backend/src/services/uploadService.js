@@ -1,6 +1,12 @@
+import path from 'node:path';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
+import {
+  resolveAttachmentMimeType,
+  sanitizeDownloadFilename,
+  sanitizeUploadFilenameOverride,
+} from '../utils/attachmentFilename.js';
 
 const ALLOWED_PURPOSES = new Set(['tasks', 'deliverables', 'messages', 'avatars']);
 
@@ -39,20 +45,28 @@ export const uploadService = {
 
     const uploaded = await Promise.all(
       files.map(async (file) => {
-        const isImage = (file.mimetype || '').startsWith('image/');
+        const originalName = sanitizeDownloadFilename(
+          path.posix.basename(String(file.originalname || 'attachment').replace(/\\/g, '/')),
+          'attachment'
+        );
+        const resolvedMimeType = resolveAttachmentMimeType(originalName, file.mimetype, '');
+        const isImage = resolvedMimeType.startsWith('image/');
+        const filenameOverride = sanitizeUploadFilenameOverride(originalName, isImage);
+
         const result = await uploadStreamPromise(file.buffer, {
           folder,
           resource_type: isImage ? 'image' : 'raw',
           use_filename: true,
           unique_filename: true,
+          filename_override: filenameOverride,
         });
 
         return {
           url: result.secure_url,
           publicId: result.public_id,
-          fileName: file.originalname,
+          fileName: originalName,
           fileSize: formatBytes(file.size),
-          mimeType: file.mimetype,
+          mimeType: resolvedMimeType,
         };
       })
     );
